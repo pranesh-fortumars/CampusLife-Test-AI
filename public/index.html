@@ -752,6 +752,35 @@
                         </div>
 
                         <div class="flex flex-wrap items-center gap-3 text-[11px] text-slate-400">
+                            <div class="inline-flex items-center rounded-xl bg-slate-900/90 border border-slate-700 p-0.5 shadow-sm" role="group" aria-label="Chart zoom controls">
+                                <button type="button"
+                                        id="chartZoomOutBtn"
+                                        aria-label="Zoom out chart"
+                                        title="Zoom out chart (-25%)"
+                                        class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-semibold text-slate-300 hover:text-white hover:bg-slate-800 transition cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed focus:outline-none focus:ring-2 focus:ring-sky-400">
+                                    <svg class="w-3.5 h-3.5 text-sky-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-4.35-4.35M11 8a3 3 0 100 6 3 3 0 000-6zm-3 3h6"/>
+                                    </svg>
+                                    <span>Zoom Out</span>
+                                </button>
+                                <button type="button"
+                                        id="chartZoomResetBtn"
+                                        title="Reset chart zoom to 100%"
+                                        aria-label="Current chart zoom 100%, click to reset"
+                                        class="px-2 py-1 text-[11px] font-extrabold text-sky-300 hover:text-white tabular-nums transition cursor-pointer focus:outline-none focus:ring-2 focus:ring-sky-400 rounded-md">
+                                    100%
+                                </button>
+                                <button type="button"
+                                        id="chartZoomInBtn"
+                                        aria-label="Zoom in chart"
+                                        title="Zoom in chart (+25%)"
+                                        class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-semibold text-slate-300 hover:text-white hover:bg-slate-800 transition cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed focus:outline-none focus:ring-2 focus:ring-sky-400">
+                                    <svg class="w-3.5 h-3.5 text-sky-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-4.35-4.35M11 8v6m-3-3h6"/>
+                                    </svg>
+                                    <span>Zoom In</span>
+                                </button>
+                            </div>
                             <span id="subjectDragPriorityHint" class="inline-flex items-center gap-1 text-slate-400">
                                 <svg class="w-3.5 h-3.5 text-sky-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 9l4-4 4 4m0 6l-4 4-4-4"/>
@@ -818,8 +847,8 @@
                         </div>
                     </div>
 
-                    <div class="w-full overflow-x-auto">
-                    <svg id="subjectChartSvg" viewBox="0 0 650 242" class="w-full h-60 min-w-[500px]">
+                    <div id="subjectChartViewport" class="w-full overflow-auto rounded-xl">
+                    <svg id="subjectChartSvg" viewBox="0 0 650 242" data-zoom="1" class="w-full h-60 min-w-[500px]">
                         <!-- Weekly Activity Density Heat-Map Background Layer (Mon–Sun × 3 Intensity Bands, darker blue = peak study) -->
                         <g id="weeklyActivityHeatmapLayer" class="pointer-events-none" aria-hidden="true">
                             <!-- Mon (2.2h) -->
@@ -6037,6 +6066,135 @@
                     closeSettingsModal();
                 });
             }
+        })();
+
+        (function initSubjectChartZoom() {
+            const zoomInBtn = document.getElementById('chartZoomInBtn');
+            const zoomOutBtn = document.getElementById('chartZoomOutBtn');
+            const zoomResetBtn = document.getElementById('chartZoomResetBtn');
+            const viewport = document.getElementById('subjectChartViewport');
+            const chartSvg = document.getElementById('subjectChartSvg');
+            const tooltip = document.getElementById('subjectChartTooltip');
+
+            if (!zoomInBtn || !zoomOutBtn || !viewport || !chartSvg) return;
+
+            const MIN_ZOOM = 0.5;
+            const MAX_ZOOM = 2.5;
+            const ZOOM_STEP = 0.25;
+            let currentZoom = 1.0;
+            let resizeRaf = null;
+
+            function hideTooltip() {
+                if (tooltip) {
+                    tooltip.classList.add('hidden');
+                    tooltip.setAttribute('aria-hidden', 'true');
+                }
+            }
+
+            function updateZoomButtons() {
+                const pct = Math.round(currentZoom * 100);
+                if (zoomResetBtn) {
+                    zoomResetBtn.textContent = pct + '%';
+                    zoomResetBtn.setAttribute('aria-label', 'Current chart zoom ' + pct + '%, click to reset to 100%');
+                }
+                zoomOutBtn.disabled = currentZoom <= MIN_ZOOM + 0.001;
+                zoomInBtn.disabled = currentZoom >= MAX_ZOOM - 0.001;
+            }
+
+            function applyChartZoom(nextZoom, options) {
+                const opts = options || {};
+                const prevScrollRatioX = viewport.scrollWidth > viewport.clientWidth
+                    ? (viewport.scrollLeft + viewport.clientWidth / 2) / viewport.scrollWidth
+                    : 0.5;
+                const prevScrollRatioY = viewport.scrollHeight > viewport.clientHeight
+                    ? (viewport.scrollTop + viewport.clientHeight / 2) / viewport.scrollHeight
+                    : 0.5;
+
+                const clamped = Math.max(MIN_ZOOM, Math.min(MAX_ZOOM, nextZoom));
+                currentZoom = Math.round(clamped * 100) / 100;
+                chartSvg.setAttribute('data-zoom', String(currentZoom));
+
+                hideTooltip();
+
+                const isFocus = document.body.classList.contains('chart-focus-mode');
+                const baseH = isFocus ? (window.innerWidth >= 768 ? 448 : 384) : 240;
+
+                if (Math.abs(currentZoom - 1.0) < 0.01) {
+                    currentZoom = 1.0;
+                    chartSvg.style.width = '';
+                    chartSvg.style.minWidth = '';
+                    chartSvg.style.height = '';
+                    chartSvg.classList.remove('mx-auto');
+                    viewport.classList.remove('max-h-[440px]', 'sm:max-h-[540px]');
+                } else if (currentZoom > 1.0) {
+                    const viewportW = viewport.clientWidth || 650;
+                    const baseW = Math.max(viewportW, 500);
+                    const targetW = Math.round(baseW * currentZoom);
+                    const targetH = Math.round(baseH * currentZoom);
+
+                    chartSvg.style.width = targetW + 'px';
+                    chartSvg.style.minWidth = targetW + 'px';
+                    chartSvg.style.height = targetH + 'px';
+                    chartSvg.classList.remove('mx-auto');
+                    viewport.classList.add('max-h-[440px]', 'sm:max-h-[540px]');
+
+                    if (opts.preserveCenter !== false) {
+                        viewport.scrollLeft = Math.max(0, Math.round(targetW * prevScrollRatioX - viewport.clientWidth / 2));
+                        viewport.scrollTop = Math.max(0, Math.round(targetH * prevScrollRatioY - viewport.clientHeight / 2));
+                    }
+                } else {
+                    const viewportW = viewport.clientWidth || 500;
+                    const baseW = Math.max(viewportW, 320);
+                    const targetW = Math.round(baseW * currentZoom);
+                    const targetH = Math.round(baseH * currentZoom);
+
+                    chartSvg.style.width = targetW + 'px';
+                    chartSvg.style.minWidth = '0px';
+                    chartSvg.style.height = targetH + 'px';
+                    chartSvg.classList.add('mx-auto');
+                    viewport.classList.remove('max-h-[440px]', 'sm:max-h-[540px]');
+                }
+
+                updateZoomButtons();
+            }
+
+            zoomInBtn.addEventListener('click', () => {
+                applyChartZoom(currentZoom + ZOOM_STEP, { preserveCenter: true });
+            });
+
+            zoomOutBtn.addEventListener('click', () => {
+                applyChartZoom(currentZoom - ZOOM_STEP, { preserveCenter: true });
+            });
+
+            if (zoomResetBtn) {
+                zoomResetBtn.addEventListener('click', () => {
+                    applyChartZoom(1.0, { preserveCenter: false });
+                });
+            }
+
+            viewport.addEventListener('scroll', hideTooltip, { passive: true });
+
+            window.addEventListener('resize', () => {
+                if (Math.abs(currentZoom - 1.0) < 0.01) return;
+                if (resizeRaf) cancelAnimationFrame(resizeRaf);
+                resizeRaf = requestAnimationFrame(() => {
+                    applyChartZoom(currentZoom, { preserveCenter: false });
+                });
+            });
+
+            if (typeof MutationObserver !== 'undefined') {
+                const bodyClassObserver = new MutationObserver(() => {
+                    if (Math.abs(currentZoom - 1.0) >= 0.01) {
+                        applyChartZoom(currentZoom, { preserveCenter: false });
+                    }
+                });
+                bodyClassObserver.observe(document.body, {
+                    attributes: true,
+                    attributeFilter: ['class']
+                });
+            }
+
+            updateZoomButtons();
         })();
     </script>
 
