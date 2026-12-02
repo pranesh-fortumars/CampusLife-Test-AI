@@ -386,6 +386,114 @@
                                 Weekly Trend 📈
                             </button>
                         </div>
+
+                        <!-- Custom Timeframe Date Range Picker -->
+                        <div class="relative inline-block text-left z-30" id="dateRangePickerWrap">
+                            <button type="button"
+                                    id="dateRangePickerBtn"
+                                    aria-haspopup="dialog"
+                                    aria-expanded="false"
+                                    aria-controls="dateRangePopover"
+                                    title="Select a custom date range or preset timeframe for analytics"
+                                    class="inline-flex items-center gap-2 px-3 py-2 rounded-xl bg-slate-900/90 hover:bg-slate-800 text-slate-200 hover:text-white text-xs font-semibold border border-slate-700 hover:border-sky-400/60 shadow-sm transition cursor-pointer focus:outline-none focus:ring-2 focus:ring-sky-400">
+                                <svg class="w-3.5 h-3.5 text-sky-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/>
+                                </svg>
+                                <span id="dateRangePickerLabel" class="whitespace-nowrap">This Week · Nov 30 – Dec 6</span>
+                                <span id="dateRangeSpanBadge" class="px-1.5 py-0.5 rounded-md bg-sky-500/20 text-sky-300 border border-sky-500/30 text-[10px] font-bold">7d</span>
+                                <svg id="dateRangeChevron" class="w-3.5 h-3.5 text-slate-400 transition-transform duration-200 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/>
+                                </svg>
+                            </button>
+
+                            <div id="dateRangePopover"
+                                 role="dialog"
+                                 aria-modal="false"
+                                 aria-hidden="true"
+                                 aria-label="Select custom analytics timeframe"
+                                 class="hidden absolute left-0 sm:left-auto sm:right-0 mt-2 w-80 sm:w-[340px] max-w-[calc(100vw-2rem)] rounded-2xl bg-slate-900 border border-slate-700 shadow-2xl shadow-black/70 p-4 space-y-3.5 z-40">
+                                <div class="flex items-center justify-between pb-2 border-b border-slate-800">
+                                    <div>
+                                        <p class="text-xs font-extrabold text-white">Analytics Timeframe</p>
+                                        <p class="text-[11px] text-slate-400">Choose a preset or custom start &amp; end dates</p>
+                                    </div>
+                                    <button type="button"
+                                            id="closeDateRangePopoverBtn"
+                                            aria-label="Close date range picker"
+                                            class="p-1 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 transition cursor-pointer focus:outline-none focus:ring-2 focus:ring-sky-400">
+                                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+                                        </svg>
+                                    </button>
+                                </div>
+
+                                <div>
+                                    <p class="text-[10px] uppercase tracking-wider font-bold text-slate-400 mb-1.5">Quick Presets</p>
+                                    <div class="grid grid-cols-2 gap-1.5" role="group" aria-label="Timeframe presets">
+                                        <button type="button" data-date-preset="this_week" class="date-preset-btn px-2.5 py-1.5 rounded-xl text-[11px] font-bold bg-sky-600 text-white border border-sky-400/50 text-left transition cursor-pointer">
+                                            This Week (7d)
+                                        </button>
+                                        <button type="button" data-date-preset="last_week" class="date-preset-btn px-2.5 py-1.5 rounded-xl text-[11px] font-semibold bg-slate-800/80 hover:bg-slate-800 text-slate-300 border border-slate-700 text-left transition cursor-pointer">
+                                            Last Week (7d)
+                                        </button>
+                                        <button type="button" data-date-preset="last_14" class="date-preset-btn px-2.5 py-1.5 rounded-xl text-[11px] font-semibold bg-slate-800/80 hover:bg-slate-800 text-slate-300 border border-slate-700 text-left transition cursor-pointer">
+                                            Last 14 Days
+                                        </button>
+                                        <button type="button" data-date-preset="last_30" class="date-preset-btn px-2.5 py-1.5 rounded-xl text-[11px] font-semibold bg-slate-800/80 hover:bg-slate-800 text-slate-300 border border-slate-700 text-left transition cursor-pointer">
+                                            Last 30 Days
+                                        </button>
+                                        <button type="button" data-date-preset="semester" class="col-span-2 date-preset-btn px-2.5 py-1.5 rounded-xl text-[11px] font-semibold bg-slate-800/80 hover:bg-slate-800 text-slate-300 border border-slate-700 text-left transition cursor-pointer">
+                                            Semester to Date (Sep 1 – Dec 2)
+                                        </button>
+                                    </div>
+                                </div>
+
+                                <div class="pt-1 border-t border-slate-800 space-y-2.5">
+                                    <p class="text-[10px] uppercase tracking-wider font-bold text-slate-400">Custom Date Range</p>
+                                    <div class="grid grid-cols-2 gap-2.5">
+                                        <div>
+                                            <label for="dateRangeStartInput" class="block text-[10px] font-semibold text-slate-400 mb-1">Start Date</label>
+                                            <input type="date"
+                                                   id="dateRangeStartInput"
+                                                   min="2026-06-01"
+                                                   max="2026-12-31"
+                                                   value="2026-11-30"
+                                                   style="color-scheme: dark;"
+                                                   class="w-full px-2.5 py-1.5 rounded-xl bg-slate-800 border border-slate-700 focus:border-sky-400 text-xs font-semibold text-white focus:outline-none" />
+                                        </div>
+                                        <div>
+                                            <label for="dateRangeEndInput" class="block text-[10px] font-semibold text-slate-400 mb-1">End Date</label>
+                                            <input type="date"
+                                                   id="dateRangeEndInput"
+                                                   min="2026-06-01"
+                                                   max="2026-12-31"
+                                                   value="2026-12-06"
+                                                   style="color-scheme: dark;"
+                                                   class="w-full px-2.5 py-1.5 rounded-xl bg-slate-800 border border-slate-700 focus:border-sky-400 text-xs font-semibold text-white focus:outline-none" />
+                                        </div>
+                                    </div>
+                                    <p id="dateRangeErrorMsg" class="hidden text-[11px] font-semibold text-rose-400 bg-rose-950/50 border border-rose-500/30 rounded-lg px-2.5 py-1.5"></p>
+                                    <div class="flex items-center justify-between text-[11px] bg-slate-800/60 border border-slate-700/70 rounded-xl px-2.5 py-1.5">
+                                        <span class="text-slate-400">Selected span:</span>
+                                        <span id="dateRangePopoverMeta" class="font-bold text-sky-300">7 days (1.0× weekly goal)</span>
+                                    </div>
+                                </div>
+
+                                <div class="flex items-center justify-between gap-2 pt-2 border-t border-slate-800">
+                                    <button type="button"
+                                            id="dateRangeResetBtn"
+                                            class="px-3 py-1.5 rounded-xl text-[11px] font-semibold text-slate-300 hover:text-white hover:bg-slate-800 border border-slate-700 transition cursor-pointer">
+                                        This Week
+                                    </button>
+                                    <button type="button"
+                                            id="dateRangeApplyBtn"
+                                            class="px-3.5 py-1.5 rounded-xl text-[11px] font-bold bg-sky-600 hover:bg-sky-500 text-white shadow-sm border border-sky-400/40 transition cursor-pointer focus:outline-none focus:ring-2 focus:ring-sky-400">
+                                        Apply Range
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+
                         <button type="button"
                                 id="copyShareLinkBtn"
                                 title="Copy a unique permalink to the current filtered and sorted analytics view"
@@ -611,7 +719,7 @@
                             </div>
                             <div id="comparePrevWeekLegend" class="hidden flex items-center space-x-1.5">
                                 <span class="w-3 h-3 rounded bg-slate-400/30 border border-dashed border-slate-300 inline-block"></span>
-                                <span class="text-slate-300 font-semibold">Last Week</span>
+                                <span id="comparePrevWeekLegendLabel" class="text-slate-300 font-semibold">Last Week</span>
                             </div>
                             <div id="heatmapDensityLegend"
                                  class="flex items-center space-x-1.5"
@@ -747,7 +855,7 @@
                                        id="compareLastWeekCheckbox"
                                        aria-controls="subjectChartSvg"
                                        class="w-4 h-4 rounded border-slate-600 bg-slate-800 text-indigo-500 focus:ring-indigo-500 focus:ring-offset-slate-900 accent-indigo-500 cursor-pointer" />
-                                <span class="text-xs font-semibold text-slate-300 whitespace-nowrap">Compare with last week's goal</span>
+                                <span id="compareLastWeekLabel" class="text-xs font-semibold text-slate-300 whitespace-nowrap">Compare with last week's goal</span>
                             </label>
                         </div>
 
@@ -894,10 +1002,10 @@
                         <line x1="40" y1="165" x2="620" y2="165" stroke="#334155" />
                         
                         <!-- Y Axis labels -->
-                        <text x="30" y="34" fill="#94a3b8" font-size="10" text-anchor="end">8h</text>
-                        <text x="30" y="79" fill="#94a3b8" font-size="10" text-anchor="end">5h</text>
-                        <text x="30" y="124" fill="#94a3b8" font-size="9" text-anchor="end">2.5h</text>
-                        <text x="30" y="169" fill="#94a3b8" font-size="10" text-anchor="end">0h</text>
+                        <text id="subjectYAxisTop" x="30" y="34" fill="#94a3b8" font-size="10" text-anchor="end">8h</text>
+                        <text id="subjectYAxisUpper" x="30" y="79" fill="#94a3b8" font-size="10" text-anchor="end">5h</text>
+                        <text id="subjectYAxisLower" x="30" y="124" fill="#94a3b8" font-size="9" text-anchor="end">2.5h</text>
+                        <text id="subjectYAxisZero" x="30" y="169" fill="#94a3b8" font-size="10" text-anchor="end">0h</text>
 
                         <!-- Drag-and-Drop Target Slot Indicator -->
                         <rect id="dragSlotIndicator" x="67" y="24" width="71" height="184" rx="10" fill="rgba(56, 189, 248, 0.08)" stroke="#38bdf8" stroke-width="1.5" stroke-dasharray="4 3" class="hidden pointer-events-none" />
@@ -1281,7 +1389,7 @@
                         <div class="flex items-center space-x-4">
                             <div class="flex items-center space-x-1.5">
                                 <span class="w-3 h-3 rounded bg-teal-400 inline-block"></span>
-                                <span class="text-slate-300">Daily Study Hours</span>
+                                <span id="weeklyChartLegendSeriesLabel" class="text-slate-300">Daily Study Hours</span>
                             </div>
                             <div class="flex items-center space-x-1.5">
                                 <span class="w-3 h-0.5 bg-amber-400 inline-block"></span>
@@ -1289,7 +1397,7 @@
                             </div>
                         </div>
                     </div>
-                    <svg viewBox="0 0 650 220" class="w-full h-56 min-w-[500px]">
+                    <svg id="weeklyChartSvg" viewBox="0 0 650 220" class="w-full h-56 min-w-[500px]">
                         <!-- Grid Lines -->
                         <line x1="40" y1="30" x2="620" y2="30" stroke="#334155" stroke-dasharray="3 3" />
                         <line x1="40" y1="75" x2="620" y2="75" stroke="#334155" stroke-dasharray="3 3" />
@@ -1297,55 +1405,55 @@
                         <line x1="40" y1="165" x2="620" y2="165" stroke="#334155" />
                         
                         <!-- Y Axis labels (Max 4.0h) -->
-                        <text x="30" y="34" fill="#94a3b8" font-size="10" text-anchor="end">4.0h</text>
-                        <text x="30" y="79" fill="#94a3b8" font-size="10" text-anchor="end">3.0h</text>
+                        <text id="weeklyYAxisTop" x="30" y="34" fill="#94a3b8" font-size="10" text-anchor="end">4.0h</text>
+                        <text id="weeklyYAxisUpper" x="30" y="79" fill="#94a3b8" font-size="10" text-anchor="end">3.0h</text>
                         <text id="svgGoalLabel" x="30" y="99" fill="#fbbf24" font-size="9" font-weight="bold" text-anchor="end">2.0h (Goal)</text>
-                        <text x="30" y="169" fill="#94a3b8" font-size="10" text-anchor="end">0h</text>
+                        <text id="weeklyYAxisZero" x="30" y="169" fill="#94a3b8" font-size="10" text-anchor="end">0h</text>
 
                         <!-- Goal Line at 2.0h (y = 97.5) -->
                         <line id="svgGoalLine" x1="40" y1="97" x2="620" y2="97" stroke="#fbbf24" stroke-width="1.5" stroke-dasharray="4 4" />
 
                         <!-- Mon (2.2h) -->
-                        <rect x="55" y="90" width="40" height="75" rx="5" fill="url(#weeklyGrad)" />
-                        <text x="75" y="82" fill="#38bdf8" font-size="10" font-weight="bold" text-anchor="middle">2.2h</text>
+                        <rect data-weekly-bar-day="0" x="55" y="90" width="40" height="75" rx="5" fill="url(#weeklyGrad)" />
+                        <text data-weekly-val-day="0" x="75" y="82" fill="#38bdf8" font-size="10" font-weight="bold" text-anchor="middle">2.2h</text>
                         <text x="75" y="185" fill="#e2e8f0" font-size="10" font-weight="bold" text-anchor="middle">Mon</text>
-                        <text x="75" y="200" fill="#64748b" font-size="9" text-anchor="middle">CS201</text>
+                        <text data-weekly-sub-day="0" x="75" y="200" fill="#64748b" font-size="9" text-anchor="middle">CS201</text>
 
                         <!-- Tue (1.8h) -->
-                        <rect x="135" y="104" width="40" height="61" rx="5" fill="url(#weeklyGrad)" />
-                        <text x="155" y="96" fill="#38bdf8" font-size="10" font-weight="bold" text-anchor="middle">1.8h</text>
+                        <rect data-weekly-bar-day="1" x="135" y="104" width="40" height="61" rx="5" fill="url(#weeklyGrad)" />
+                        <text data-weekly-val-day="1" x="155" y="96" fill="#38bdf8" font-size="10" font-weight="bold" text-anchor="middle">1.8h</text>
                         <text x="155" y="185" fill="#e2e8f0" font-size="10" font-weight="bold" text-anchor="middle">Tue</text>
-                        <text x="155" y="200" fill="#64748b" font-size="9" text-anchor="middle">MATH204</text>
+                        <text data-weekly-sub-day="1" x="155" y="200" fill="#64748b" font-size="9" text-anchor="middle">MATH204</text>
 
                         <!-- Wed (3.1h) -->
-                        <rect x="215" y="60" width="40" height="105" rx="5" fill="url(#weeklyGrad)" />
-                        <text x="235" y="52" fill="#38bdf8" font-size="10" font-weight="bold" text-anchor="middle">3.1h</text>
+                        <rect data-weekly-bar-day="2" x="215" y="60" width="40" height="105" rx="5" fill="url(#weeklyGrad)" />
+                        <text data-weekly-val-day="2" x="235" y="52" fill="#38bdf8" font-size="10" font-weight="bold" text-anchor="middle">3.1h</text>
                         <text x="235" y="185" fill="#e2e8f0" font-size="10" font-weight="bold" text-anchor="middle">Wed</text>
-                        <text x="235" y="200" fill="#64748b" font-size="9" text-anchor="middle">CS310</text>
+                        <text data-weekly-sub-day="2" x="235" y="200" fill="#64748b" font-size="9" text-anchor="middle">CS310</text>
 
                         <!-- Thu (2.5h) -->
-                        <rect x="295" y="80" width="40" height="85" rx="5" fill="url(#weeklyGrad)" />
-                        <text x="315" y="72" fill="#38bdf8" font-size="10" font-weight="bold" text-anchor="middle">2.5h</text>
+                        <rect data-weekly-bar-day="3" x="295" y="80" width="40" height="85" rx="5" fill="url(#weeklyGrad)" />
+                        <text data-weekly-val-day="3" x="315" y="72" fill="#38bdf8" font-size="10" font-weight="bold" text-anchor="middle">2.5h</text>
                         <text x="315" y="185" fill="#e2e8f0" font-size="10" font-weight="bold" text-anchor="middle">Thu</text>
-                        <text x="315" y="200" fill="#64748b" font-size="9" text-anchor="middle">CS201</text>
+                        <text data-weekly-sub-day="3" x="315" y="200" fill="#64748b" font-size="9" text-anchor="middle">CS201</text>
 
                         <!-- Fri (2.0h) -->
-                        <rect x="375" y="97" width="40" height="68" rx="5" fill="url(#weeklyGrad)" />
-                        <text x="395" y="89" fill="#38bdf8" font-size="10" font-weight="bold" text-anchor="middle">2.0h</text>
+                        <rect data-weekly-bar-day="4" x="375" y="97" width="40" height="68" rx="5" fill="url(#weeklyGrad)" />
+                        <text data-weekly-val-day="4" x="395" y="89" fill="#38bdf8" font-size="10" font-weight="bold" text-anchor="middle">2.0h</text>
                         <text x="395" y="185" fill="#e2e8f0" font-size="10" font-weight="bold" text-anchor="middle">Fri</text>
-                        <text x="395" y="200" fill="#64748b" font-size="9" text-anchor="middle">PHY102</text>
+                        <text data-weekly-sub-day="4" x="395" y="200" fill="#64748b" font-size="9" text-anchor="middle">PHY102</text>
 
                         <!-- Sat (3.4h) -->
-                        <rect x="455" y="50" width="40" height="115" rx="5" fill="url(#weeklyGrad)" />
-                        <text x="475" y="42" fill="#38bdf8" font-size="10" font-weight="bold" text-anchor="middle">3.4h</text>
+                        <rect data-weekly-bar-day="5" x="455" y="50" width="40" height="115" rx="5" fill="url(#weeklyGrad)" />
+                        <text data-weekly-val-day="5" x="475" y="42" fill="#38bdf8" font-size="10" font-weight="bold" text-anchor="middle">3.4h</text>
                         <text x="475" y="185" fill="#e2e8f0" font-size="10" font-weight="bold" text-anchor="middle">Sat</text>
-                        <text x="475" y="200" fill="#64748b" font-size="9" text-anchor="middle">CS201</text>
+                        <text data-weekly-sub-day="5" x="475" y="200" fill="#64748b" font-size="9" text-anchor="middle">CS201</text>
 
                         <!-- Sun (1.9h) -->
-                        <rect x="535" y="101" width="40" height="64" rx="5" fill="url(#weeklyGrad)" />
-                        <text x="555" y="93" fill="#38bdf8" font-size="10" font-weight="bold" text-anchor="middle">1.9h</text>
+                        <rect data-weekly-bar-day="6" x="535" y="101" width="40" height="64" rx="5" fill="url(#weeklyGrad)" />
+                        <text data-weekly-val-day="6" x="555" y="93" fill="#38bdf8" font-size="10" font-weight="bold" text-anchor="middle">1.9h</text>
                         <text x="555" y="185" fill="#e2e8f0" font-size="10" font-weight="bold" text-anchor="middle">Sun</text>
-                        <text x="555" y="200" fill="#64748b" font-size="9" text-anchor="middle">ENG215</text>
+                        <text data-weekly-sub-day="6" x="555" y="200" fill="#64748b" font-size="9" text-anchor="middle">ENG215</text>
 
                         <defs>
                             <linearGradient id="weeklyGrad" x1="0%" y1="0%" x2="0%" y2="100%">
@@ -1467,6 +1575,8 @@
             const weeklyBar = document.getElementById('weeklyConsistencyBar');
             const heading = document.getElementById('chartHeading');
             const subheading = document.getElementById('chartSubheading');
+            const rangeInfo = typeof window.getAnalyticsDateRange === 'function' ? window.getAnalyticsDateRange() : null;
+            const rangeSuffix = (rangeInfo && rangeInfo.preset !== 'this_week') ? (' (' + rangeInfo.shortLabel + ')') : '';
 
             if (mode === 'weekly') {
                 btnWeekly.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold bg-indigo-600 text-white shadow-sm transition';
@@ -1474,47 +1584,123 @@
                 subjectContainer.classList.add('hidden');
                 weeklyContainer.classList.remove('hidden');
                 weeklyBar.classList.remove('hidden');
-                heading.textContent = 'Weekly Study Trends (Mon–Sun Consistency)';
-                subheading.textContent = 'Track day-by-day study hours against your 2.0h daily goal with consistency scoring';
+                heading.textContent = 'Weekly Study Trends (Mon–Sun Consistency)' + rangeSuffix;
+                subheading.textContent = 'Track day-by-day study hours against your ' + currentDailyGoal.toFixed(1) + 'h daily goal with consistency scoring';
             } else {
                 btnSubject.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold bg-indigo-600 text-white shadow-sm transition';
                 btnWeekly.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-400 hover:text-white transition';
                 subjectContainer.classList.remove('hidden');
                 weeklyContainer.classList.add('hidden');
                 weeklyBar.classList.add('hidden');
-                heading.textContent = 'Study Hours by Subject (Recharts Visualization)';
-                subheading.textContent = 'Live analytics accumulated from Room database Pomodoro study sessions';
+                heading.textContent = 'Study Hours by Subject (Recharts Visualization)' + rangeSuffix;
+                subheading.textContent = rangeInfo && rangeInfo.preset !== 'this_week'
+                    ? ('Showing study analytics for ' + rangeInfo.fullLabel + ' (' + rangeInfo.days + ' days)')
+                    : 'Live analytics accumulated from Room database Pomodoro study sessions';
             }
         }
 
         let currentDailyGoal = 2.0;
         const dailyRecordedHours = [2.2, 1.8, 3.1, 2.5, 2.0, 3.4, 1.9];
+        const DEFAULT_WEEKLY_SUB_LABELS = ['CS201', 'MATH204', 'CS310', 'CS201', 'PHY102', 'CS201', 'ENG215'];
+        let weeklyChartYMax = 4.0;
+        let weeklyTrendMeta = { days: 7, isAveraged: false, activeWeekdays: 7, topSubjects: DEFAULT_WEEKLY_SUB_LABELS.slice() };
 
-        function adjustDailyGoal(delta) {
-            currentDailyGoal = Math.max(0.5, Math.min(3.8, Math.round((currentDailyGoal + delta) * 10) / 10));
-            document.getElementById('currentGoalLabel').textContent = currentDailyGoal.toFixed(1) + 'h';
-            document.getElementById('legendGoalText').textContent = 'Daily Goal (' + currentDailyGoal.toFixed(1) + 'h)';
-            
-            // Recompute SVG goal line y coordinate: top=30 (4h), bottom=165 (0h), height=135
+        window.refreshWeeklyTrendChart = function () {
+            const maxVal = Math.max(4.0, currentDailyGoal + 0.4, ...dailyRecordedHours.map((h) => h * 1.12));
+            weeklyChartYMax = maxVal <= 4.0 ? 4.0 : Math.ceil(maxVal * 2) / 2;
+
+            const topLbl = document.getElementById('weeklyYAxisTop');
+            const upperLbl = document.getElementById('weeklyYAxisUpper');
+            if (topLbl) topLbl.textContent = weeklyChartYMax.toFixed(1) + 'h';
+            if (upperLbl) upperLbl.textContent = (weeklyChartYMax * 0.667).toFixed(1) + 'h';
+
             const goalLine = document.getElementById('svgGoalLine');
             const goalLabel = document.getElementById('svgGoalLabel');
             if (goalLine && goalLabel) {
-                const yPos = 165 - (currentDailyGoal / 4.0) * 135;
-                goalLine.setAttribute('y1', yPos);
-                goalLine.setAttribute('y2', yPos);
-                goalLabel.setAttribute('y', yPos + 2);
+                const yPos = Math.max(24, Math.min(162, 165 - (currentDailyGoal / weeklyChartYMax) * 135));
+                goalLine.setAttribute('y1', yPos.toFixed(1));
+                goalLine.setAttribute('y2', yPos.toFixed(1));
+                goalLabel.setAttribute('y', (yPos + 2).toFixed(1));
                 goalLabel.textContent = currentDailyGoal.toFixed(1) + 'h (Goal)';
             }
 
-            // Update consistency score in weeklyConsistencyBar
-            const daysMet = dailyRecordedHours.filter(h => h >= currentDailyGoal).length;
-            const pct = Math.round((daysMet / 7) * 100);
-            const scoreEl = document.querySelector('#weeklyConsistencyBar .text-emerald-400');
-            if (scoreEl) {
-                scoreEl.textContent = pct + '% (' + daysMet + '/7 Met)';
+            const seriesLabelEl = document.getElementById('weeklyChartLegendSeriesLabel');
+            if (seriesLabelEl) {
+                seriesLabelEl.textContent = weeklyTrendMeta.isAveraged
+                    ? 'Avg Hours / Weekday'
+                    : 'Daily Study Hours';
             }
+
+            for (let i = 0; i < 7; i++) {
+                const hrs = Math.max(0, dailyRecordedHours[i] || 0);
+                const barH = hrs > 0 ? Math.max(6, Math.min(135, Math.round((hrs / weeklyChartYMax) * 135))) : 2;
+                const barY = 165 - barH;
+                const barEl = document.querySelector('#weeklyChartSvg rect[data-weekly-bar-day="' + i + '"]');
+                const valEl = document.querySelector('#weeklyChartSvg text[data-weekly-val-day="' + i + '"]');
+                const subEl = document.querySelector('#weeklyChartSvg text[data-weekly-sub-day="' + i + '"]');
+
+                if (barEl) {
+                    barEl.setAttribute('y', String(barY));
+                    barEl.setAttribute('height', String(barH));
+                    barEl.setAttribute('opacity', hrs > 0 ? '1' : '0.28');
+                }
+                if (valEl) {
+                    valEl.setAttribute('y', String(Math.max(16, barY - 8)));
+                    valEl.textContent = hrs.toFixed(1) + 'h';
+                    valEl.setAttribute('fill', hrs >= currentDailyGoal ? '#34d399' : '#38bdf8');
+                }
+                if (subEl) {
+                    const topSubj = (weeklyTrendMeta.topSubjects && weeklyTrendMeta.topSubjects[i]) || DEFAULT_WEEKLY_SUB_LABELS[i];
+                    subEl.textContent = hrs > 0 ? topSubj : '—';
+                }
+            }
+
+            const denom = Math.max(1, weeklyTrendMeta.activeWeekdays || 7);
+            const activeDays = dailyRecordedHours.filter((h) => h > 0.05).length;
+            const daysMet = dailyRecordedHours.filter((h) => h >= currentDailyGoal).length;
+            const avgDaily = dailyRecordedHours.reduce((a, b) => a + b, 0) / denom;
+            const pct = Math.round((daysMet / denom) * 100);
+
+            const streakEl = document.querySelector('#weeklyConsistencyBar .text-white');
+            const scoreEl = document.querySelector('#weeklyConsistencyBar .text-emerald-400');
+            const avgEl = document.querySelector('#weeklyConsistencyBar .text-purple-300');
+            if (streakEl) {
+                streakEl.textContent = activeDays + ' / ' + denom + ' Days 🔥';
+            }
+            if (scoreEl) {
+                scoreEl.textContent = pct + '% (' + daysMet + '/' + denom + ' Met)';
+            }
+            if (avgEl) {
+                avgEl.textContent = avgDaily.toFixed(1) + 'h / day';
+            }
+        };
+
+        window.setWeeklyRecordedHoursData = function (hoursArray, meta) {
+            if (Array.isArray(hoursArray) && hoursArray.length === 7) {
+                for (let i = 0; i < 7; i++) {
+                    dailyRecordedHours[i] = Math.round((hoursArray[i] || 0) * 10) / 10;
+                }
+            }
+            if (meta && typeof meta === 'object') {
+                weeklyTrendMeta = {
+                    days: meta.days || 7,
+                    isAveraged: Boolean(meta.isAveraged),
+                    activeWeekdays: meta.activeWeekdays || 7,
+                    topSubjects: Array.isArray(meta.topSubjects) ? meta.topSubjects : DEFAULT_WEEKLY_SUB_LABELS.slice()
+                };
+            }
+            window.refreshWeeklyTrendChart();
+        };
+
+        function adjustDailyGoal(delta) {
+            const maxGoal = Math.max(3.8, Math.round((weeklyChartYMax - 0.2) * 10) / 10);
+            currentDailyGoal = Math.max(0.5, Math.min(maxGoal, Math.round((currentDailyGoal + delta) * 10) / 10));
+            document.getElementById('currentGoalLabel').textContent = currentDailyGoal.toFixed(1) + 'h';
+            document.getElementById('legendGoalText').textContent = 'Daily Goal (' + currentDailyGoal.toFixed(1) + 'h)';
+            window.refreshWeeklyTrendChart();
         }
 
+        document.addEventListener('DOMContentLoaded', function () {
         (function initSubjectFilterDropdown() {
             const container = document.getElementById('subjectChartContainer');
             if (!container) return;
@@ -1769,7 +1955,9 @@
                     tooltipTrendEl.textContent = (isDurationDecreasing ? 'Decreasing ' : 'Increasing ') + deltaFormatted;
                 }
                 if (tooltipDurationComparisonEl) {
-                    tooltipDurationComparisonEl.textContent = 'Prev week: ' + prevHours + 'h → Current: ' + hours + ' (' + pctDeltaFormatted + ')';
+                    const rangeState = typeof window.getAnalyticsDateRange === 'function' ? window.getAnalyticsDateRange() : null;
+                    const isCustomRange = Boolean(rangeState && rangeState.preset !== 'this_week');
+                    tooltipDurationComparisonEl.textContent = (isCustomRange ? 'Prior period: ' : 'Prev week: ') + prevHours + 'h → ' + (isCustomRange ? 'Selected: ' : 'Current: ') + hours + ' (' + pctDeltaFormatted + ')';
                 }
 
                 if (tooltipBadgeEl) {
@@ -1858,12 +2046,20 @@
             };
 
             const SUBJECT_META = [
-                { code: 'CS201', title: 'Data Structures', logged: 5.5, prevLogged: 4.2, loggedStr: '5.5h', gradId: 'gradCS201', labelColor: '#a5b4fc' },
-                { code: 'MATH204', title: 'Linear Algebra', logged: 4.0, prevLogged: 3.5, loggedStr: '4.0h', gradId: 'gradMATH204', labelColor: '#d8b4fe' },
-                { code: 'CS310', title: 'Operating Systems', logged: 3.5, prevLogged: 3.8, loggedStr: '3.5h', gradId: 'gradCS310', labelColor: '#67e8f9' },
-                { code: 'PHY102', title: 'Engineering Physics', logged: 2.5, prevLogged: 2.0, loggedStr: '2.5h', gradId: 'gradPHY102', labelColor: '#fcd34d' },
-                { code: 'ENG215', title: 'Technical Writing', logged: 1.5, prevLogged: 2.3, loggedStr: '1.5h', gradId: 'gradENG215', labelColor: '#fda4af' }
+                { code: 'CS201', title: 'Data Structures', logged: 5.5, prevLogged: 4.2, sessions: 11, loggedStr: '5.5h', gradId: 'gradCS201', labelColor: '#a5b4fc' },
+                { code: 'MATH204', title: 'Linear Algebra', logged: 4.0, prevLogged: 3.5, sessions: 8, loggedStr: '4.0h', gradId: 'gradMATH204', labelColor: '#d8b4fe' },
+                { code: 'CS310', title: 'Operating Systems', logged: 3.5, prevLogged: 3.8, sessions: 7, loggedStr: '3.5h', gradId: 'gradCS310', labelColor: '#67e8f9' },
+                { code: 'PHY102', title: 'Engineering Physics', logged: 2.5, prevLogged: 2.0, sessions: 5, loggedStr: '2.5h', gradId: 'gradPHY102', labelColor: '#fcd34d' },
+                { code: 'ENG215', title: 'Technical Writing', logged: 1.5, prevLogged: 2.3, sessions: 3, loggedStr: '1.5h', gradId: 'gradENG215', labelColor: '#fda4af' }
             ];
+
+            let currentPeriodDays = 7;
+            let currentGoalFactor = 1.0;
+            let currentScale = { yMax: 7.5, pxPerHour: 18, baselineY: 165, topY: 30, periodDays: 7, goalFactor: 1.0 };
+
+            window.getSubjectChartScale = function () {
+                return Object.assign({}, currentScale);
+            };
 
             const currentGoals = Object.assign({}, DEFAULT_GOALS);
             let snapshotBeforeOpen = Object.assign({}, DEFAULT_GOALS);
@@ -1872,6 +2068,48 @@
             function formatHours(val) {
                 const rounded = Math.round(val * 10) / 10;
                 return (Number.isInteger(rounded) ? String(rounded) : rounded.toFixed(1).replace(/\.0$/, '')) + 'h';
+            }
+
+            function computeNiceYMax(rawMax) {
+                const target = Math.max(7.5, rawMax * 1.12);
+                const steps = [7.5, 10, 12, 15, 18, 21, 24, 30, 36, 45, 60, 75, 90, 120, 150, 200];
+                for (let i = 0; i < steps.length; i++) {
+                    if (steps[i] >= target) return steps[i];
+                }
+                return Math.ceil(target / 25) * 25;
+            }
+
+            function updateSubjectYAxisScale() {
+                let maxChartVal = 0;
+                SUBJECT_META.forEach((subj) => {
+                    const baseGoal = Math.max(0.5, Math.min(20, currentGoals[subj.code] || DEFAULT_GOALS[subj.code]));
+                    const scaledGoal = Math.round(baseGoal * currentGoalFactor * 10) / 10;
+                    maxChartVal = Math.max(maxChartVal, subj.logged, subj.prevLogged, scaledGoal);
+                });
+
+                const yAxisTop = document.getElementById('subjectYAxisTop');
+                const yAxisUpper = document.getElementById('subjectYAxisUpper');
+                const yAxisLower = document.getElementById('subjectYAxisLower');
+
+                if (currentPeriodDays === 7 && maxChartVal <= 7.5) {
+                    currentScale = { yMax: 7.5, pxPerHour: 18, baselineY: 165, topY: 30, periodDays: 7, goalFactor: 1.0 };
+                    if (yAxisTop) yAxisTop.textContent = '8h';
+                    if (yAxisUpper) yAxisUpper.textContent = '5h';
+                    if (yAxisLower) yAxisLower.textContent = '2.5h';
+                } else {
+                    const niceMax = computeNiceYMax(maxChartVal);
+                    currentScale = {
+                        yMax: niceMax,
+                        pxPerHour: 135 / niceMax,
+                        baselineY: 165,
+                        topY: 30,
+                        periodDays: currentPeriodDays,
+                        goalFactor: currentGoalFactor
+                    };
+                    if (yAxisTop) yAxisTop.textContent = formatHours(niceMax);
+                    if (yAxisUpper) yAxisUpper.textContent = formatHours(niceMax * 2 / 3);
+                    if (yAxisLower) yAxisLower.textContent = formatHours(niceMax / 3);
+                }
             }
 
             function updateSliderVisual(slider, goalVal, status) {
@@ -1895,6 +2133,9 @@
                 const changedCodesSet = Array.isArray(opts.changedCodes) ? new Set(opts.changedCodes) : null;
                 const goalDeltas = opts.goalDeltas || {};
 
+                updateSubjectYAxisScale();
+                const pxPerHour = currentScale.pxPerHour;
+
                 function getCurrentCssTranslateY(el) {
                     if (!el || typeof window.getComputedStyle !== 'function') return 0;
                     const tf = window.getComputedStyle(el).transform;
@@ -1912,11 +2153,15 @@
 
                 SUBJECT_META.forEach((subj) => {
                     const code = subj.code;
-                    const goal = Math.max(0.5, Math.min(20, currentGoals[code] || DEFAULT_GOALS[code]));
-                    totalTargetHours += goal;
+                    const weeklyGoal = Math.max(0.5, Math.min(20, currentGoals[code] || DEFAULT_GOALS[code]));
+                    const goal = currentPeriodDays === 7
+                        ? weeklyGoal
+                        : Math.max(0.5, Math.round(weeklyGoal * currentGoalFactor * 10) / 10);
+                    totalTargetHours += weeklyGoal;
+                    const weeklyGoalStr = formatHours(weeklyGoal);
                     const goalStr = formatHours(goal);
-                    const pct = Math.round((subj.logged / goal) * 100);
-                    const prevPct = Math.round((subj.prevLogged / goal) * 100);
+                    const pct = goal > 0 ? Math.round((subj.logged / goal) * 100) : 0;
+                    const prevPct = goal > 0 ? Math.round((subj.prevLogged / goal) * 100) : 0;
                     const deltaPct = pct - prevPct;
                     const isTrendingDown = deltaPct < 0;
                     const trendLabel = isTrendingDown ? ('▼ ' + deltaPct + '%') : ('▲ +' + deltaPct + '%');
@@ -1938,16 +2183,20 @@
                     // 1. Update slider modal row value, fill track, & preview badge
                     const sliderEl = form.querySelector('.subject-goal-slider[data-goal-subject="' + code + '"]');
                     if (sliderEl) {
-                        if (parseFloat(sliderEl.value) !== goal) {
-                            sliderEl.value = String(goal);
+                        if (parseFloat(sliderEl.value) !== weeklyGoal) {
+                            sliderEl.value = String(weeklyGoal);
                         }
-                        sliderEl.setAttribute('aria-valuetext', goalStr);
-                        updateSliderVisual(sliderEl, goal, status);
+                        sliderEl.setAttribute('aria-valuetext', weeklyGoalStr);
+                        updateSliderVisual(sliderEl, weeklyGoal, status);
                     }
 
                     const valueBadgeEl = document.getElementById('goalValue' + code);
                     if (valueBadgeEl) {
-                        valueBadgeEl.textContent = goalStr;
+                        valueBadgeEl.textContent = weeklyGoalStr;
+                    }
+                    const modalLoggedEl = document.getElementById('goalLogged' + code);
+                    if (modalLoggedEl) {
+                        modalLoggedEl.textContent = '(' + subj.loggedStr + ' logged)';
                     }
 
                     const previewEl = document.getElementById('goalPreview' + code);
@@ -1988,6 +2237,7 @@
                     const goalLine = chartSvg.querySelector('line[data-subject="' + code + '"][data-role="goal-line"]');
                     const ratioText = chartSvg.querySelector('text[data-subject="' + code + '"][data-role="ratio"]');
                     const nameText = chartSvg.querySelector('text[data-subject="' + code + '"][data-role="name"]');
+                    const nameTrendArrow = chartSvg.querySelector('g[data-subject="' + code + '"][data-role="name-trend-arrow"]');
                     const pctText = chartSvg.querySelector('text[data-subject="' + code + '"][data-role="pct"]');
                     const trendBg = chartSvg.querySelector('rect[data-subject="' + code + '"][data-role="trend-bg"]');
                     const trendText = chartSvg.querySelector('text[data-subject="' + code + '"][data-role="trend-text"]');
@@ -2003,7 +2253,25 @@
                     const oldBadgeBgY = badgeBg ? parseFloat(badgeBg.getAttribute('y') || '0') + getCurrentCssTranslateY(badgeBg) : 0;
                     const oldBadgeTextY = badgeText ? parseFloat(badgeText.getAttribute('y') || '0') + getCurrentCssTranslateY(badgeText) : 0;
 
+                    const barH = subj.logged > 0 ? Math.max(4, Math.min(142, Math.round(subj.logged * pxPerHour))) : 2;
+                    const barY = 165 - barH;
+                    const prevH = subj.prevLogged > 0 ? Math.max(4, Math.min(142, Math.round(subj.prevLogged * pxPerHour))) : 2;
+                    const prevY = 165 - prevH;
+
+                    if (prevWeekBar) {
+                        prevWeekBar.setAttribute('y', String(prevY));
+                        prevWeekBar.setAttribute('height', String(prevH));
+                    }
+
                     if (mainBar) {
+                        mainBar.setAttribute('y', String(barY));
+                        mainBar.setAttribute('height', String(barH));
+                        mainBar.setAttribute('data-logged', subj.logged.toFixed(1));
+                        mainBar.setAttribute('data-prev-logged', subj.prevLogged.toFixed(1));
+                        mainBar.setAttribute('data-hours', subj.loggedStr);
+                        if (typeof subj.sessions === 'number') {
+                            mainBar.setAttribute('data-sessions', String(subj.sessions));
+                        }
                         mainBar.setAttribute('data-goal', goalStr);
                         mainBar.setAttribute('data-pct', pct + '%');
                         mainBar.setAttribute('data-trend', trendLabel);
@@ -2023,8 +2291,7 @@
                         }
                     }
 
-                    const barY = mainBar ? parseFloat(mainBar.getAttribute('y') || '100') : 100;
-                    const goalLineY = Math.max(22, Math.min(160, Math.round(165 - goal * 18)));
+                    const goalLineY = Math.max(22, Math.min(160, Math.round(165 - goal * pxPerHour)));
                     if (goalLine) {
                         goalLine.setAttribute('y1', goalLineY);
                         goalLine.setAttribute('y2', goalLineY);
@@ -2056,6 +2323,22 @@
                     if (nameText) {
                         nameText.textContent = isAlert ? code + ' ⚠️' : code;
                         nameText.setAttribute('fill', isAlert ? '#f87171' : (isMet ? '#34d399' : '#e2e8f0'));
+                    }
+
+                    if (nameTrendArrow) {
+                        const hrsDelta = Math.round((subj.logged - subj.prevLogged) * 10) / 10;
+                        const isHrsDown = hrsDelta < 0;
+                        nameTrendArrow.setAttribute('data-hours-dir', isHrsDown ? 'down' : 'up');
+                        const titleEl = nameTrendArrow.querySelector('title');
+                        if (titleEl) {
+                            const periodNoun = currentPeriodDays === 7 ? 'last week' : 'prior period';
+                            titleEl.textContent = code + ': Study hours ' + (isHrsDown ? 'decreased' : 'increased') + ' (' + (hrsDelta >= 0 ? '+' : '') + hrsDelta.toFixed(1) + 'h vs ' + periodNoun + ')';
+                        }
+                        const arrowPath = nameTrendArrow.querySelector('path.trend-arrow-glyph');
+                        if (arrowPath) {
+                            arrowPath.setAttribute('stroke', isHrsDown ? '#f87171' : '#34d399');
+                            arrowPath.setAttribute('class', 'trend-arrow-glyph ' + (isHrsDown ? 'trend-arrow-down' : 'trend-arrow-up'));
+                        }
                     }
 
                     if (pctText) {
@@ -2124,17 +2407,18 @@
 
                 // 4. Update Custom Goals Summary text in info bar
                 if (summaryTextEl) {
-                    summaryTextEl.textContent = summaryParts.join(' • ');
+                    summaryTextEl.textContent = summaryParts.join(' • ') + (currentPeriodDays !== 7 ? (' (' + currentPeriodDays + 'd scaled target)') : '');
                 }
 
                 // 5. Update Alert Status Banner
+                const periodWord = currentPeriodDays === 7 ? 'weekly' : (currentPeriodDays + '-day');
                 if (alertBanner && alertTitle && alertMsg && alertBadge && alertDot) {
                     if (alertList.length === 0) {
                         alertBanner.className = 'mb-4 bg-emerald-950/40 border border-emerald-700/60 rounded-xl p-3 flex items-center justify-between gap-3 text-xs transition-colors';
                         alertDot.className = 'w-2 h-2 rounded-full bg-emerald-400 shrink-0';
                         alertTitle.className = 'font-bold text-emerald-200';
                         alertTitle.textContent = 'All Subjects On Track (0 Below 50%):';
-                        alertMsg.textContent = 'Every subject is at or above 50% of its custom weekly study goal.';
+                        alertMsg.textContent = 'Every subject is at or above 50% of its custom ' + periodWord + ' study goal.';
                         alertBadge.className = 'px-2 py-0.5 rounded-full bg-emerald-600 text-[10px] font-bold text-white uppercase tracking-wider shrink-0';
                         alertBadge.textContent = 'On Track';
                     } else if (alertList.length === 1) {
@@ -2143,7 +2427,7 @@
                         alertDot.className = 'w-2 h-2 rounded-full bg-red-500 animate-ping shrink-0';
                         alertTitle.className = 'font-bold text-red-200';
                         alertTitle.textContent = '1 Subject Below 50% Custom Goal:';
-                        alertMsg.textContent = a.code + ' ' + a.title + ' has only ' + a.loggedStr + ' logged towards its ' + a.goalStr + ' custom weekly goal (' + a.pct + '% < 50% target)';
+                        alertMsg.textContent = a.code + ' ' + a.title + ' has only ' + a.loggedStr + ' logged towards its ' + a.goalStr + ' custom ' + periodWord + ' goal (' + a.pct + '% < 50% target)';
                         alertBadge.className = 'px-2 py-0.5 rounded-full bg-red-600 text-[10px] font-bold text-white uppercase tracking-wider shrink-0';
                         alertBadge.textContent = 'Alert';
                     } else {
@@ -2161,6 +2445,31 @@
                     detail: { animate: shouldAnimate }
                 }));
             }
+
+            window.applyAnalyticsDateRangeMetrics = function (payload) {
+                if (!payload || !payload.subjects) return;
+                currentPeriodDays = Math.max(1, payload.days || 7);
+                currentGoalFactor = currentPeriodDays / 7;
+                SUBJECT_META.forEach((subj) => {
+                    const m = payload.subjects[subj.code];
+                    if (m) {
+                        subj.logged = Math.round(m.logged * 10) / 10;
+                        subj.prevLogged = Math.round(m.prevLogged * 10) / 10;
+                        subj.sessions = typeof m.sessions === 'number' ? m.sessions : Math.max(1, Math.round(subj.logged * 2));
+                        subj.loggedStr = subj.logged.toFixed(1) + 'h';
+                    }
+                });
+                const compareLabel = document.getElementById('compareLastWeekLabel');
+                const compareLegendLbl = document.getElementById('comparePrevWeekLegendLabel');
+                const isDefaultWeek = payload.preset === 'this_week';
+                if (compareLabel) {
+                    compareLabel.textContent = isDefaultWeek ? "Compare with last week's goal" : 'Compare with prior period';
+                }
+                if (compareLegendLbl) {
+                    compareLegendLbl.textContent = isDefaultWeek ? 'Last Week' : 'Prior Period';
+                }
+                renderAllSubjectGoals({ animate: Boolean(payload.animate) });
+            };
 
             function openModal() {
                 snapshotBeforeOpen = Object.assign({}, currentGoals);
@@ -2806,11 +3115,13 @@
             document.addEventListener('keydown', (event) => {
                 if (event.key === 'Escape' && document.body.classList.contains('chart-focus-mode')) {
                     const filterMenu = document.getElementById('subjectFilterMenu');
+                    const datePopover = document.getElementById('dateRangePopover');
                     const goalsModal = document.getElementById('bulkGoalsModal');
                     const shareModal = document.getElementById('shareAnalyticsModal');
                     const qrModal = document.getElementById('shareQrModal');
                     const settingsModal = document.getElementById('appSettingsModal');
                     if ((filterMenu && !filterMenu.classList.contains('hidden')) ||
+                        (datePopover && !datePopover.classList.contains('hidden')) ||
                         (goalsModal && !goalsModal.classList.contains('hidden')) ||
                         (shareModal && !shareModal.classList.contains('hidden')) ||
                         (qrModal && !qrModal.classList.contains('hidden')) ||
@@ -2944,12 +3255,16 @@
             function renderAreaChart() {
                 const info = SUBJECT_HISTORY[selectedSubject] || SUBJECT_HISTORY.CS201;
                 const mainBar = chartSvg.querySelector('rect.subject-main-bar[data-subject="' + selectedSubject + '"]');
-                const goalStr = mainBar ? (mainBar.getAttribute('data-goal') || '6h') : '6h';
-                const goalVal = Math.max(0.5, parseFloat(goalStr.replace('h', '')) || 6);
+                const goalSlider = document.querySelector('.subject-goal-slider[data-goal-subject="' + selectedSubject + '"]');
+                const goalVal = goalSlider
+                    ? Math.max(0.5, parseFloat(goalSlider.value || '6') || 6)
+                    : Math.max(0.5, parseFloat(((mainBar ? mainBar.getAttribute('data-goal') : '') || '6h').replace('h', '')) || 6);
                 const status = mainBar ? (mainBar.getAttribute('data-status') || 'normal') : 'normal';
+                const activeRange = typeof window.getAnalyticsDateRange === 'function' ? window.getAnalyticsDateRange() : null;
+                const isDefaultWeek = !activeRange || activeRange.preset === 'this_week';
 
                 const weeks = info.weeks.map((w, idx) => {
-                    if (idx === info.weeks.length - 1 && mainBar) {
+                    if (idx === info.weeks.length - 1 && mainBar && isDefaultWeek) {
                         const loggedAttr = parseFloat(mainBar.getAttribute('data-logged') || String(w.hours));
                         return { label: w.label, hours: Number.isNaN(loggedAttr) ? w.hours : loggedAttr };
                     }
@@ -3233,11 +3548,16 @@
                     return { code: code, streak: 0, goal: 0, breakdown: '' };
                 }
 
+                const goalSlider = document.querySelector('.subject-goal-slider[data-goal-subject="' + code + '"]');
                 const goalStr = mainBar.getAttribute('data-goal') || '4h';
-                const goalVal = Math.max(0.5, parseFloat(goalStr.replace('h', '')) || 4);
+                const goalVal = goalSlider
+                    ? Math.max(0.5, parseFloat(goalSlider.value || '4') || 4)
+                    : Math.max(0.5, parseFloat(goalStr.replace('h', '')) || 4);
+                const activeRange = typeof window.getAnalyticsDateRange === 'function' ? window.getAnalyticsDateRange() : null;
+                const isDefaultWeek = !activeRange || activeRange.preset === 'this_week';
                 const loggedAttr = parseFloat(mainBar.getAttribute('data-logged') || '');
                 const weeklyHours = history.weeks.map((w, idx) => {
-                    if (idx === history.weeks.length - 1 && !Number.isNaN(loggedAttr)) {
+                    if (idx === history.weeks.length - 1 && isDefaultWeek && !Number.isNaN(loggedAttr)) {
                         return loggedAttr;
                     }
                     return w.hours;
@@ -3430,7 +3750,8 @@
                     const barX = parseFloat(bar.getAttribute('x') || '0');
                     const barY = parseFloat(bar.getAttribute('y') || '165');
                     const centerX = barX + 27.5;
-                    const yProj = Math.max(15, Math.min(165, Math.round((165 - projHours * 18) * 10) / 10));
+                    const pxPerHour = typeof window.getSubjectChartScale === 'function' ? window.getSubjectChartScale().pxPerHour : 18;
+                    const yProj = Math.max(15, Math.min(165, Math.round((165 - projHours * pxPerHour) * 10) / 10));
 
                     const ratioText = chartSvg.querySelector('text[data-subject="' + code + '"][data-role="ratio"]');
                     const badgeBg = chartSvg.querySelector('rect[data-subject="' + code + '"][data-role="alert-badge-bg"]');
@@ -3641,6 +3962,12 @@
                 const logged = mainBar ? (parseFloat(mainBar.getAttribute('data-logged') || '0') || 0) : 0;
                 const goalStr = mainBar ? (mainBar.getAttribute('data-goal') || '4h') : '4h';
                 const goal = Math.max(0.5, parseFloat(goalStr.replace('h', '')) || 4);
+                const goalSlider = document.querySelector('.subject-goal-slider[data-goal-subject="' + code + '"]');
+                const weeklyGoal = goalSlider
+                    ? Math.max(0.5, parseFloat(goalSlider.value || String(goal)) || goal)
+                    : goal;
+                const activeRange = typeof window.getAnalyticsDateRange === 'function' ? window.getAnalyticsDateRange() : null;
+                const isDefaultWeek = !activeRange || activeRange.preset === 'this_week';
                 const pct = Math.round((logged / goal) * 100);
                 const projAttr = mainBar ? parseFloat(mainBar.getAttribute('data-proj-hours') || '') : NaN;
                 const projHours = Number.isNaN(projAttr) ? logged : projAttr;
@@ -3650,7 +3977,7 @@
                 const height = mainBar ? parseFloat(mainBar.getAttribute('height') || '0') : 0;
 
                 const weeks = history.weeks.map((w, idx) => {
-                    if (idx === history.weeks.length - 1) {
+                    if (idx === history.weeks.length - 1 && isDefaultWeek) {
                         return { label: w.label, hours: logged };
                     }
                     return { label: w.label, hours: w.hours };
@@ -3658,7 +3985,7 @@
 
                 let streak = 0;
                 for (let i = weeks.length - 1; i >= 0; i--) {
-                    if (weeks[i].hours + 1e-9 >= goal) {
+                    if (weeks[i].hours + 1e-9 >= weeklyGoal) {
                         streak++;
                     } else {
                         break;
@@ -3689,6 +4016,8 @@
                     logged: logged,
                     goal: goal,
                     goalStr: formatHours(goal),
+                    weeklyGoal: weeklyGoal,
+                    weeklyGoalStr: formatHours(weeklyGoal),
                     pct: pct,
                     projHours: projHours,
                     streak: streak,
@@ -3757,7 +4086,8 @@
                 overlayBarLayer.appendChild(ghostRect);
 
                 // Subject B's goal marker line overlaid across Subject A's bar
-                const goalBY = Math.max(15, Math.min(165, Math.round(165 - snapB.goal * 18)));
+                const overlayPxPerHour = typeof window.getSubjectChartScale === 'function' ? window.getSubjectChartScale().pxPerHour : 18;
+                const goalBY = Math.max(15, Math.min(165, Math.round(165 - snapB.goal * overlayPxPerHour)));
                 const goalLineB = document.createElementNS(SVG_NS, 'line');
                 goalLineB.setAttribute('x1', (snapA.x + 2).toFixed(1));
                 goalLineB.setAttribute('x2', (snapA.x + 53).toFixed(1));
@@ -3825,8 +4155,8 @@
                 const chartHeight = bottomY - topY;
 
                 const maxVal = Math.max(
-                    snapA.goal * 1.1,
-                    snapB.goal * 1.1,
+                    snapA.weeklyGoal * 1.1,
+                    snapB.weeklyGoal * 1.1,
                     ...seriesA.map((p) => p.hours * 1.15),
                     ...seriesB.map((p) => p.hours * 1.15),
                     4
@@ -3878,7 +4208,7 @@
                     { snap: snapA, anchor: 'start', xLabel: leftX + 4, dashed: '4 4' },
                     { snap: snapB, anchor: 'end', xLabel: rightX - 4, dashed: '2 3' }
                 ].forEach((cfg) => {
-                    const gY = Math.round((bottomY - Math.max(0, Math.min(1, cfg.snap.goal / yMax)) * chartHeight) * 10) / 10;
+                    const gY = Math.round((bottomY - Math.max(0, Math.min(1, cfg.snap.weeklyGoal / yMax)) * chartHeight) * 10) / 10;
                     const gLine = document.createElementNS(SVG_NS, 'line');
                     gLine.setAttribute('x1', String(leftX));
                     gLine.setAttribute('x2', String(rightX));
@@ -3897,7 +4227,7 @@
                     gLbl.setAttribute('font-size', '9');
                     gLbl.setAttribute('font-weight', 'bold');
                     gLbl.setAttribute('text-anchor', cfg.anchor);
-                    gLbl.textContent = cfg.snap.code + ' Goal: ' + cfg.snap.goalStr;
+                    gLbl.textContent = cfg.snap.code + ' Goal: ' + cfg.snap.weeklyGoalStr;
                     overlayGoalsLayer.appendChild(gLbl);
                 });
 
@@ -4862,17 +5192,25 @@
                     ? appSettings.studentName.trim()
                     : 'Rahul Sharma';
 
-                const now = new Date();
-                const day = now.getDay();
-                const diffToMonday = day === 0 ? -6 : 1 - day;
-                const weekStart = new Date(now.getFullYear(), now.getMonth(), now.getDate() + diffToMonday);
-                const weekEnd = new Date(weekStart.getFullYear(), weekStart.getMonth(), weekStart.getDate() + 6);
-                const sameYear = weekStart.getFullYear() === weekEnd.getFullYear();
-                const startLabel = weekStart.toLocaleDateString('en-US', sameYear
-                    ? { month: 'short', day: 'numeric' }
-                    : { month: 'short', day: 'numeric', year: 'numeric' });
-                const endLabel = weekEnd.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
-                const weekDateRange = startLabel + ' – ' + endLabel;
+                const activeRange = typeof window.getAnalyticsDateRange === 'function'
+                    ? window.getAnalyticsDateRange()
+                    : null;
+                let weekDateRange = '';
+                if (activeRange && activeRange.fullLabel) {
+                    weekDateRange = activeRange.fullLabel + (activeRange.preset !== 'this_week' ? (' (' + activeRange.days + 'd)') : '');
+                } else {
+                    const now = new Date();
+                    const day = now.getDay();
+                    const diffToMonday = day === 0 ? -6 : 1 - day;
+                    const weekStart = new Date(now.getFullYear(), now.getMonth(), now.getDate() + diffToMonday);
+                    const weekEnd = new Date(weekStart.getFullYear(), weekStart.getMonth(), weekStart.getDate() + 6);
+                    const sameYear = weekStart.getFullYear() === weekEnd.getFullYear();
+                    const startLabel = weekStart.toLocaleDateString('en-US', sameYear
+                        ? { month: 'short', day: 'numeric' }
+                        : { month: 'short', day: 'numeric', year: 'numeric' });
+                    const endLabel = weekEnd.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+                    weekDateRange = startLabel + ' – ' + endLabel;
+                }
 
                 return {
                     subjects: subjects,
@@ -5558,7 +5896,7 @@
                 PHY102: 4.0,
                 ENG215: 3.5
             };
-            const MANAGED_PARAMS = ['view', 'subjects', 'sort', 'order', 'compare', 'overlay', 'goals', 'dailyGoal', 'v'];
+            const MANAGED_PARAMS = ['view', 'subjects', 'sort', 'order', 'compare', 'overlay', 'goals', 'dailyGoal', 'preset', 'start', 'end', 'v'];
             let feedbackTimer = null;
 
             function hashViewState(str) {
@@ -5593,13 +5931,24 @@
                 const overlayMode = (modeDailyBtn && modeDailyBtn.classList.contains('bg-violet-600')) ? 'daily' : 'history';
 
                 const goalPairs = [];
-                chartSvg.querySelectorAll('rect.subject-main-bar[data-subject]').forEach((bar) => {
-                    const code = bar.getAttribute('data-subject');
-                    const goalVal = parseFloat((bar.getAttribute('data-goal') || '').replace('h', ''));
-                    if (code && !Number.isNaN(goalVal) && Math.abs(goalVal - (DEFAULT_GOAL_MAP[code] || 0)) > 0.05) {
-                        goalPairs.push(code + ':' + goalVal);
-                    }
-                });
+                const goalSliders = Array.from(document.querySelectorAll('.subject-goal-slider[data-goal-subject]'));
+                if (goalSliders.length) {
+                    goalSliders.forEach((slider) => {
+                        const code = slider.getAttribute('data-goal-subject');
+                        const goalVal = parseFloat(slider.value || '');
+                        if (code && !Number.isNaN(goalVal) && Math.abs(goalVal - (DEFAULT_GOAL_MAP[code] || 0)) > 0.05) {
+                            goalPairs.push(code + ':' + goalVal);
+                        }
+                    });
+                } else {
+                    chartSvg.querySelectorAll('rect.subject-main-bar[data-subject]').forEach((bar) => {
+                        const code = bar.getAttribute('data-subject');
+                        const goalVal = parseFloat((bar.getAttribute('data-goal') || '').replace('h', ''));
+                        if (code && !Number.isNaN(goalVal) && Math.abs(goalVal - (DEFAULT_GOAL_MAP[code] || 0)) > 0.05) {
+                            goalPairs.push(code + ':' + goalVal);
+                        }
+                    });
+                }
 
                 const url = new URL(window.location.href);
                 MANAGED_PARAMS.forEach((p) => url.searchParams.delete(p));
@@ -5623,6 +5972,13 @@
                     url.searchParams.set('dailyGoal', currentDailyGoal.toFixed(1));
                 }
 
+                const dateRange = typeof window.getAnalyticsDateRange === 'function' ? window.getAnalyticsDateRange() : null;
+                if (dateRange && dateRange.preset !== 'this_week') {
+                    url.searchParams.set('preset', dateRange.preset);
+                    url.searchParams.set('start', dateRange.start);
+                    url.searchParams.set('end', dateRange.end);
+                }
+
                 const canonicalState = [
                     viewMode,
                     checkedSubjects.join(','),
@@ -5631,7 +5987,8 @@
                     compareLastWeek ? '1' : '0',
                     overlayActive && selectA && selectB ? (selectA.value + ',' + selectB.value + ',' + overlayMode) : '',
                     goalPairs.join(','),
-                    typeof currentDailyGoal === 'number' ? currentDailyGoal.toFixed(1) : '2.0'
+                    typeof currentDailyGoal === 'number' ? currentDailyGoal.toFixed(1) : '2.0',
+                    dateRange ? (dateRange.preset + ':' + dateRange.start + '..' + dateRange.end) : 'this_week'
                 ].join('|');
 
                 url.searchParams.set('v', hashViewState(canonicalState));
@@ -5686,6 +6043,14 @@
                 const params = new URLSearchParams(window.location.search);
                 const hasAnalyticsParams = MANAGED_PARAMS.some((p) => params.has(p));
                 if (!hasAnalyticsParams) return;
+
+                // 0. Restore custom date range / timeframe preset first
+                const presetParam = params.get('preset');
+                const startParam = params.get('start');
+                const endParam = params.get('end');
+                if ((presetParam || (startParam && endParam)) && typeof window.setAnalyticsDateRange === 'function') {
+                    window.setAnalyticsDateRange(presetParam || 'custom', startParam, endParam, { animate: false });
+                }
 
                 // 1. Restore custom weekly goals if specified
                 const goalsParam = params.get('goals');
@@ -5790,8 +6155,7 @@
 
             window.getAnalyticsPermalink = buildAnalyticsPermalink;
             window.copyAnalyticsTextToClipboard = copyTextToClipboard;
-
-            restoreAnalyticsViewFromPermalink();
+            window.restoreAnalyticsViewFromPermalink = restoreAnalyticsViewFromPermalink;
         })();
 
         (function initAnalyticsQrCodeModal() {
@@ -6196,6 +6560,442 @@
 
             updateZoomButtons();
         })();
+
+        (function initAnalyticsDateRangePicker() {
+            const btn = document.getElementById('dateRangePickerBtn');
+            const labelEl = document.getElementById('dateRangePickerLabel');
+            const spanBadgeEl = document.getElementById('dateRangeSpanBadge');
+            const chevronEl = document.getElementById('dateRangeChevron');
+            const popover = document.getElementById('dateRangePopover');
+            const closeBtn = document.getElementById('closeDateRangePopoverBtn');
+            const startInput = document.getElementById('dateRangeStartInput');
+            const endInput = document.getElementById('dateRangeEndInput');
+            const errorMsgEl = document.getElementById('dateRangeErrorMsg');
+            const metaEl = document.getElementById('dateRangePopoverMeta');
+            const resetBtn = document.getElementById('dateRangeResetBtn');
+            const applyBtn = document.getElementById('dateRangeApplyBtn');
+            const presetBtns = Array.from(document.querySelectorAll('.date-preset-btn'));
+            const chartSvg = document.getElementById('subjectChartSvg');
+
+            if (!btn || !popover || !startInput || !endInput) return;
+
+            const SUBJECT_CODES = ['CS201', 'MATH204', 'CS310', 'PHY102', 'ENG215'];
+            const PRESETS = {
+                this_week: { start: '2026-11-30', end: '2026-12-06', name: 'This Week' },
+                last_week: { start: '2026-11-23', end: '2026-11-29', name: 'Last Week' },
+                last_14: { start: '2026-11-19', end: '2026-12-02', name: 'Last 14 Days' },
+                last_30: { start: '2026-11-03', end: '2026-12-02', name: 'Last 30 Days' },
+                semester: { start: '2026-09-01', end: '2026-12-02', name: 'Semester to Date' }
+            };
+
+            const EXACT_WEEK_SUBJECT_BASELINE = {
+                this_week: {
+                    days: 7,
+                    dailyTotals: [2.2, 1.8, 3.1, 2.5, 2.0, 3.4, 1.9],
+                    subjects: {
+                        CS201: { logged: 5.5, prevLogged: 4.2, sessions: 11 },
+                        MATH204: { logged: 4.0, prevLogged: 3.5, sessions: 8 },
+                        CS310: { logged: 3.5, prevLogged: 3.8, sessions: 7 },
+                        PHY102: { logged: 2.5, prevLogged: 2.0, sessions: 5 },
+                        ENG215: { logged: 1.5, prevLogged: 2.3, sessions: 3 }
+                    }
+                }
+            };
+
+            // Anchored 4-week totals matching SHARED_SUBJECT_HISTORY (Wk -3 .. Current)
+            const ANCHOR_WEEK_TOTALS = [
+                { start: '2026-11-09', end: '2026-11-15', totals: { CS201: 3.4, MATH204: 2.8, CS310: 3.1, PHY102: 1.6, ENG215: 2.6 } },
+                { start: '2026-11-16', end: '2026-11-22', totals: { CS201: 3.9, MATH204: 3.2, CS310: 4.0, PHY102: 2.2, ENG215: 2.1 } },
+                { start: '2026-11-23', end: '2026-11-29', totals: { CS201: 4.2, MATH204: 3.5, CS310: 3.8, PHY102: 2.0, ENG215: 2.3 } },
+                { start: '2026-11-30', end: '2026-12-06', totals: { CS201: 5.5, MATH204: 4.0, CS310: 3.5, PHY102: 2.5, ENG215: 1.5 } }
+            ];
+            const WEEKDAY_SPLITS = {
+                CS201:   [0.18, 0.14, 0.22, 0.16, 0.12, 0.12, 0.06],
+                MATH204: [0.16, 0.18, 0.14, 0.18, 0.14, 0.12, 0.08],
+                CS310:   [0.14, 0.12, 0.22, 0.16, 0.14, 0.14, 0.08],
+                PHY102:  [0.14, 0.12, 0.16, 0.18, 0.18, 0.12, 0.10],
+                ENG215:  [0.14, 0.14, 0.12, 0.14, 0.14, 0.12, 0.20]
+            };
+
+            function parseIsoDate(iso) {
+                const parts = String(iso || '').split('-').map((n) => parseInt(n, 10));
+                if (parts.length !== 3 || parts.some(Number.isNaN)) return null;
+                return new Date(parts[0], parts[1] - 1, parts[2]);
+            }
+
+            function formatIsoDate(d) {
+                const y = d.getFullYear();
+                const m = String(d.getMonth() + 1).padStart(2, '0');
+                const day = String(d.getDate()).padStart(2, '0');
+                return y + '-' + m + '-' + day;
+            }
+
+            function addDays(d, delta) {
+                return new Date(d.getFullYear(), d.getMonth(), d.getDate() + delta);
+            }
+
+            function diffDaysInclusive(startIso, endIso) {
+                const s = parseIsoDate(startIso);
+                const e = parseIsoDate(endIso);
+                if (!s || !e) return 0;
+                return Math.round((e.getTime() - s.getTime()) / 86400000) + 1;
+            }
+
+            function formatDisplayRange(startIso, endIso, includeYear) {
+                const s = parseIsoDate(startIso);
+                const e = parseIsoDate(endIso);
+                if (!s || !e) return startIso + ' – ' + endIso;
+                const sameYear = s.getFullYear() === e.getFullYear();
+                const sOpts = sameYear ? { month: 'short', day: 'numeric' } : { month: 'short', day: 'numeric', year: 'numeric' };
+                const eOpts = includeYear ? { month: 'short', day: 'numeric', year: 'numeric' } : { month: 'short', day: 'numeric' };
+                return s.toLocaleDateString('en-US', sOpts) + ' – ' + e.toLocaleDateString('en-US', eOpts);
+            }
+
+            function seededNoise(iso, idx) {
+                let h = 2166136261 + idx * 97;
+                for (let i = 0; i < iso.length; i++) {
+                    h ^= iso.charCodeAt(i);
+                    h = Math.imul(h, 16777619);
+                }
+                return ((h >>> 0) % 1000) / 1000;
+            }
+
+            function getDailySubjectRecord(iso) {
+                if (iso > '2026-12-06') {
+                    return { CS201: 0, MATH204: 0, CS310: 0, PHY102: 0, ENG215: 0 };
+                }
+                const d = parseIsoDate(iso);
+                if (!d) return { CS201: 0, MATH204: 0, CS310: 0, PHY102: 0, ENG215: 0 };
+                const monIdx = (d.getDay() + 6) % 7;
+
+                for (let w = 0; w < ANCHOR_WEEK_TOTALS.length; w++) {
+                    const wk = ANCHOR_WEEK_TOTALS[w];
+                    if (iso >= wk.start && iso <= wk.end) {
+                        const out = {};
+                        SUBJECT_CODES.forEach((code) => {
+                            out[code] = Math.round(wk.totals[code] * WEEKDAY_SPLITS[code][monIdx] * 100) / 100;
+                        });
+                        return out;
+                    }
+                }
+
+                // Deterministic historical daily study log for earlier dates in 2026
+                const baseWeekly = { CS201: 4.1, MATH204: 3.3, CS310: 3.4, PHY102: 2.3, ENG215: 1.9 };
+                const out = {};
+                SUBJECT_CODES.forEach((code, idx) => {
+                    const jitter = 0.72 + seededNoise(iso, idx) * 0.58;
+                    out[code] = Math.round(baseWeekly[code] * WEEKDAY_SPLITS[code][monIdx] * jitter * 100) / 100;
+                });
+                return out;
+            }
+
+            function aggregateWindow(startIso, endIso) {
+                const startDate = parseIsoDate(startIso);
+                const endDate = parseIsoDate(endIso);
+                const spanDays = diffDaysInclusive(startIso, endIso);
+                const sums = { CS201: 0, MATH204: 0, CS310: 0, PHY102: 0, ENG215: 0 };
+                const weekdaySums = [0, 0, 0, 0, 0, 0, 0];
+                const weekdayCounts = [0, 0, 0, 0, 0, 0, 0];
+                const weekdaySubjTotals = Array.from({ length: 7 }, () => ({ CS201: 0, MATH204: 0, CS310: 0, PHY102: 0, ENG215: 0 }));
+
+                for (let i = 0; i < spanDays; i++) {
+                    const cur = addDays(startDate, i);
+                    const curIso = formatIsoDate(cur);
+                    const monIdx = (cur.getDay() + 6) % 7;
+                    const rec = getDailySubjectRecord(curIso);
+                    let daySum = 0;
+                    SUBJECT_CODES.forEach((code) => {
+                        sums[code] += rec[code];
+                        weekdaySubjTotals[monIdx][code] += rec[code];
+                        daySum += rec[code];
+                    });
+                    weekdaySums[monIdx] += daySum;
+                    weekdayCounts[monIdx] += 1;
+                }
+
+                const dailyHours = weekdaySums.map((total, idx) => {
+                    if (weekdayCounts[idx] === 0) return 0;
+                    return Math.round((total / weekdayCounts[idx]) * 10) / 10;
+                });
+
+                const topSubjects = weekdaySubjTotals.map((map) => {
+                    let bestCode = 'CS201';
+                    let bestVal = -1;
+                    SUBJECT_CODES.forEach((c) => {
+                        if (map[c] > bestVal) {
+                            bestVal = map[c];
+                            bestCode = c;
+                        }
+                    });
+                    return bestCode;
+                });
+
+                return {
+                    days: spanDays,
+                    sums: sums,
+                    dailyHours: dailyHours,
+                    activeWeekdays: weekdayCounts.filter((c) => c > 0).length,
+                    topSubjects: topSubjects
+                };
+            }
+
+            function updateHeatmapFromDailyHours(dailyHours) {
+                const layer = document.getElementById('weeklyActivityHeatmapLayer');
+                if (!layer || !Array.isArray(dailyHours)) return;
+                const dayNames = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+                const maxHr = Math.max(2.5, ...dailyHours);
+                dayNames.forEach((day, idx) => {
+                    const intensity = Math.max(0.1, Math.min(1, (dailyHours[idx] || 0) / maxHr));
+                    const bands = [
+                        { band: '0h-2.5h', mult: 0.55 },
+                        { band: '2.5h-5h', mult: 0.85 },
+                        { band: '5h-8h', mult: 1.0 }
+                    ];
+                    bands.forEach((b) => {
+                        const rect = layer.querySelector('rect[data-day="' + day + '"][data-band="' + b.band + '"]');
+                        if (!rect) return;
+                        const dVal = Math.max(0.08, Math.min(0.98, intensity * b.mult));
+                        rect.setAttribute('data-density', dVal.toFixed(2));
+                        if (dVal >= 0.72) {
+                            rect.setAttribute('fill', '#1e3a8a');
+                            rect.setAttribute('fill-opacity', (0.35 + dVal * 0.28).toFixed(2));
+                        } else if (dVal >= 0.42) {
+                            rect.setAttribute('fill', '#1d4ed8');
+                            rect.setAttribute('fill-opacity', (0.14 + dVal * 0.22).toFixed(2));
+                        } else {
+                            rect.setAttribute('fill', '#60a5fa');
+                            rect.setAttribute('fill-opacity', (0.05 + dVal * 0.16).toFixed(2));
+                        }
+                    });
+                });
+            }
+
+            let activeState = {
+                preset: 'this_week',
+                start: PRESETS.this_week.start,
+                end: PRESETS.this_week.end,
+                days: 7,
+                shortLabel: 'This Week · Nov 30 – Dec 6',
+                fullLabel: 'Nov 30 – Dec 6, 2026'
+            };
+
+            window.getAnalyticsDateRange = function () {
+                return Object.assign({}, activeState);
+            };
+
+            function updatePresetHighlights(presetKey) {
+                presetBtns.forEach((pBtn) => {
+                    const isMatch = pBtn.getAttribute('data-date-preset') === presetKey;
+                    const baseCol = pBtn.getAttribute('data-date-preset') === 'semester' ? 'col-span-2 ' : '';
+                    pBtn.className = isMatch
+                        ? (baseCol + 'date-preset-btn px-2.5 py-1.5 rounded-xl text-[11px] font-bold bg-sky-600 text-white border border-sky-400/50 text-left transition cursor-pointer')
+                        : (baseCol + 'date-preset-btn px-2.5 py-1.5 rounded-xl text-[11px] font-semibold bg-slate-800/80 hover:bg-slate-800 text-slate-300 border border-slate-700 text-left transition cursor-pointer');
+                });
+            }
+
+            function updatePopoverMeta(startIso, endIso) {
+                if (!metaEl || !errorMsgEl) return true;
+                if (!startIso || !endIso) {
+                    errorMsgEl.textContent = 'Please select both start and end dates.';
+                    errorMsgEl.classList.remove('hidden');
+                    return false;
+                }
+                const span = diffDaysInclusive(startIso, endIso);
+                if (span < 1) {
+                    errorMsgEl.textContent = 'Start date must be on or before end date.';
+                    errorMsgEl.classList.remove('hidden');
+                    return false;
+                }
+                errorMsgEl.classList.add('hidden');
+                const mult = (span / 7).toFixed(1);
+                metaEl.textContent = span + (span === 1 ? ' day' : ' days') + ' (' + mult + '× weekly goal)';
+                return true;
+            }
+
+            function applyDateRange(presetKey, startIso, endIso, options) {
+                const opts = options || {};
+                const resolvedPreset = PRESETS[presetKey] &&
+                    PRESETS[presetKey].start === startIso &&
+                    PRESETS[presetKey].end === endIso
+                    ? presetKey
+                    : 'custom';
+
+                const startDate = parseIsoDate(startIso);
+                const span = diffDaysInclusive(startIso, endIso);
+                if (!startDate || span < 1) return false;
+
+                const prevEndDate = addDays(startDate, -1);
+                const prevStartDate = addDays(prevEndDate, -(span - 1));
+                const prevStartIso = formatIsoDate(prevStartDate);
+                const prevEndIso = formatIsoDate(prevEndDate);
+
+                let subjectsPayload = {};
+                let weeklyHours = [];
+                let weeklyMeta = { days: span, isAveraged: span > 7, activeWeekdays: 7, topSubjects: [] };
+
+                if (resolvedPreset === 'this_week') {
+                    subjectsPayload = EXACT_WEEK_SUBJECT_BASELINE.this_week.subjects;
+                    weeklyHours = EXACT_WEEK_SUBJECT_BASELINE.this_week.dailyTotals.slice();
+                    weeklyMeta.activeWeekdays = 7;
+                } else {
+                    const curAgg = aggregateWindow(startIso, endIso);
+                    const prevAgg = aggregateWindow(prevStartIso, prevEndIso);
+                    SUBJECT_CODES.forEach((code) => {
+                        const logged = Math.round(curAgg.sums[code] * 10) / 10;
+                        const prevLogged = Math.round(prevAgg.sums[code] * 10) / 10;
+                        subjectsPayload[code] = {
+                            logged: logged,
+                            prevLogged: prevLogged,
+                            sessions: Math.max(1, Math.round(logged * 2))
+                        };
+                    });
+                    weeklyHours = curAgg.dailyHours;
+                    weeklyMeta = {
+                        days: span,
+                        isAveraged: span > 7,
+                        activeWeekdays: curAgg.activeWeekdays,
+                        topSubjects: curAgg.topSubjects
+                    };
+                }
+
+                const prefix = resolvedPreset !== 'custom' && PRESETS[resolvedPreset]
+                    ? PRESETS[resolvedPreset].name
+                    : 'Custom';
+                const shortDates = formatDisplayRange(startIso, endIso, false);
+                const fullDates = formatDisplayRange(startIso, endIso, true);
+
+                activeState = {
+                    preset: resolvedPreset,
+                    start: startIso,
+                    end: endIso,
+                    days: span,
+                    shortLabel: prefix + ' · ' + shortDates,
+                    fullLabel: fullDates
+                };
+
+                startInput.value = startIso;
+                endInput.value = endIso;
+                updatePresetHighlights(resolvedPreset);
+                updatePopoverMeta(startIso, endIso);
+
+                if (labelEl) labelEl.textContent = activeState.shortLabel;
+                if (spanBadgeEl) spanBadgeEl.textContent = span + 'd';
+
+                if (typeof window.applyAnalyticsDateRangeMetrics === 'function') {
+                    window.applyAnalyticsDateRangeMetrics({
+                        preset: resolvedPreset,
+                        start: startIso,
+                        end: endIso,
+                        days: span,
+                        subjects: subjectsPayload,
+                        animate: opts.animate !== false
+                    });
+                }
+
+                if (typeof window.setWeeklyRecordedHoursData === 'function') {
+                    window.setWeeklyRecordedHoursData(weeklyHours, weeklyMeta);
+                }
+
+                updateHeatmapFromDailyHours(weeklyHours);
+
+                if (typeof switchChartView === 'function') {
+                    const weeklyContainer = document.getElementById('weeklyChartContainer');
+                    const isWeekly = Boolean(weeklyContainer && !weeklyContainer.classList.contains('hidden'));
+                    switchChartView(isWeekly ? 'weekly' : 'subject');
+                }
+
+                if (typeof window.refreshShareAnalyticsPreview === 'function') {
+                    window.refreshShareAnalyticsPreview();
+                }
+
+                return true;
+            }
+
+            window.setAnalyticsDateRange = function (presetKey, startIso, endIso, options) {
+                const p = PRESETS[presetKey];
+                const finalStart = startIso || (p ? p.start : PRESETS.this_week.start);
+                const finalEnd = endIso || (p ? p.end : PRESETS.this_week.end);
+                return applyDateRange(presetKey || 'custom', finalStart, finalEnd, options);
+            };
+
+            function setPopoverOpen(isOpen) {
+                popover.classList.toggle('hidden', !isOpen);
+                popover.setAttribute('aria-hidden', String(!isOpen));
+                btn.setAttribute('aria-expanded', String(isOpen));
+                if (chevronEl) chevronEl.classList.toggle('rotate-180', isOpen);
+                if (isOpen) {
+                    startInput.value = activeState.start;
+                    endInput.value = activeState.end;
+                    updatePresetHighlights(activeState.preset);
+                    updatePopoverMeta(startInput.value, endInput.value);
+                }
+            }
+
+            btn.addEventListener('click', (event) => {
+                event.stopPropagation();
+                setPopoverOpen(popover.classList.contains('hidden'));
+            });
+
+            popover.addEventListener('click', (event) => {
+                event.stopPropagation();
+            });
+
+            if (closeBtn) {
+                closeBtn.addEventListener('click', () => setPopoverOpen(false));
+            }
+
+            document.addEventListener('click', () => {
+                if (!popover.classList.contains('hidden')) {
+                    setPopoverOpen(false);
+                }
+            });
+
+            document.addEventListener('keydown', (event) => {
+                if (event.key === 'Escape' && !popover.classList.contains('hidden')) {
+                    event.stopImmediatePropagation();
+                    setPopoverOpen(false);
+                    btn.focus();
+                }
+            });
+
+            presetBtns.forEach((pBtn) => {
+                pBtn.addEventListener('click', () => {
+                    const key = pBtn.getAttribute('data-date-preset');
+                    const cfg = PRESETS[key];
+                    if (!cfg) return;
+                    applyDateRange(key, cfg.start, cfg.end, { animate: true });
+                    setPopoverOpen(false);
+                });
+            });
+
+            [startInput, endInput].forEach((inp) => {
+                inp.addEventListener('input', () => {
+                    updatePresetHighlights('custom');
+                    updatePopoverMeta(startInput.value, endInput.value);
+                });
+            });
+
+            if (applyBtn) {
+                applyBtn.addEventListener('click', () => {
+                    if (!updatePopoverMeta(startInput.value, endInput.value)) return;
+                    applyDateRange('custom', startInput.value, endInput.value, { animate: true });
+                    setPopoverOpen(false);
+                });
+            }
+
+            if (resetBtn) {
+                resetBtn.addEventListener('click', () => {
+                    const def = PRESETS.this_week;
+                    applyDateRange('this_week', def.start, def.end, { animate: true });
+                    setPopoverOpen(false);
+                });
+            }
+
+            if (typeof window.restoreAnalyticsViewFromPermalink === 'function') {
+                window.restoreAnalyticsViewFromPermalink();
+            }
+        })();
+        });
     </script>
 
     <!-- Bulk Weekly Study Goals Slider Modal -->
@@ -6245,7 +7045,7 @@
                         <label for="goalSliderCS201" class="flex items-center gap-2 text-sm font-bold text-white cursor-pointer">
                             <span>CS201</span>
                             <span class="text-xs font-medium text-slate-400">· Data Structures</span>
-                            <span class="text-[11px] font-semibold text-slate-500">(5.5h logged)</span>
+                            <span id="goalLoggedCS201" class="text-[11px] font-semibold text-slate-500">(5.5h logged)</span>
                         </label>
                         <div class="flex items-center gap-2">
                             <span id="goalPreviewCS201" class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-indigo-500/15 text-indigo-300 border border-indigo-500/30">92% of goal</span>
@@ -6273,7 +7073,7 @@
                         <label for="goalSliderMATH204" class="flex items-center gap-2 text-sm font-bold text-white cursor-pointer">
                             <span>MATH204</span>
                             <span class="text-xs font-medium text-slate-400">· Linear Algebra</span>
-                            <span class="text-[11px] font-semibold text-slate-500">(4.0h logged)</span>
+                            <span id="goalLoggedMATH204" class="text-[11px] font-semibold text-slate-500">(4.0h logged)</span>
                         </label>
                         <div class="flex items-center gap-2">
                             <span id="goalPreviewMATH204" class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-indigo-500/15 text-indigo-300 border border-indigo-500/30">80% of goal</span>
@@ -6301,7 +7101,7 @@
                         <label for="goalSliderCS310" class="flex items-center gap-2 text-sm font-bold text-white cursor-pointer">
                             <span>CS310</span>
                             <span class="text-xs font-medium text-slate-400">· Operating Systems</span>
-                            <span class="text-[11px] font-semibold text-slate-500">(3.5h logged)</span>
+                            <span id="goalLoggedCS310" class="text-[11px] font-semibold text-slate-500">(3.5h logged)</span>
                         </label>
                         <div class="flex items-center gap-2">
                             <span id="goalPreviewCS310" class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-indigo-500/15 text-indigo-300 border border-indigo-500/30">78% of goal</span>
@@ -6329,7 +7129,7 @@
                         <label for="goalSliderPHY102" class="flex items-center gap-2 text-sm font-bold text-white cursor-pointer">
                             <span>PHY102</span>
                             <span class="text-xs font-medium text-slate-400">· Engineering Physics</span>
-                            <span class="text-[11px] font-semibold text-slate-500">(2.5h logged)</span>
+                            <span id="goalLoggedPHY102" class="text-[11px] font-semibold text-slate-500">(2.5h logged)</span>
                         </label>
                         <div class="flex items-center gap-2">
                             <span id="goalPreviewPHY102" class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-indigo-500/15 text-indigo-300 border border-indigo-500/30">63% of goal</span>
@@ -6357,7 +7157,7 @@
                         <label for="goalSliderENG215" class="flex items-center gap-2 text-sm font-bold text-white cursor-pointer">
                             <span>ENG215</span>
                             <span class="text-xs font-medium text-slate-400">· Technical Writing</span>
-                            <span class="text-[11px] font-semibold text-slate-500">(1.5h logged)</span>
+                            <span id="goalLoggedENG215" class="text-[11px] font-semibold text-slate-500">(1.5h logged)</span>
                         </label>
                         <div class="flex items-center gap-2">
                             <span id="goalPreviewENG215" class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-red-500/15 text-red-400 border border-red-500/30">43% Alert ⚠️</span>
