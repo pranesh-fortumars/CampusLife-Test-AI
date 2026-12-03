@@ -105,6 +105,15 @@
             stroke-width: 2px;
             filter: drop-shadow(0 0 8px rgba(56, 189, 248, 0.55));
         }
+        #subjectChartSvg line[data-role="goal-line-hit"] {
+            cursor: pointer;
+            outline: none;
+        }
+        #subjectChartSvg line[data-role="goal-line"].goal-line-hovered {
+            stroke-width: 2.8px !important;
+            opacity: 1 !important;
+            filter: drop-shadow(0 0 6px rgba(251, 191, 36, 0.9));
+        }
         #subjectChartSvg .subject-overlay-dimmed {
             opacity: 0.24;
         }
@@ -955,6 +964,37 @@
                         </div>
                     </div>
 
+                    <!-- Secondary Interactive Goal-Line Tooltip Layer (Hours Remaining to Target) -->
+                    <div id="goalLineTooltip"
+                         role="tooltip"
+                         aria-hidden="true"
+                         class="pointer-events-none hidden absolute z-40 w-60 rounded-2xl bg-slate-950/95 border border-amber-400/50 shadow-2xl shadow-black/75 px-3.5 py-2.5 text-xs text-slate-100 backdrop-blur-md transition-opacity duration-150">
+                        <div class="flex items-center justify-between gap-2 pb-1.5 border-b border-slate-800">
+                            <span id="goalTooltipHeaderTag" class="inline-flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider text-amber-300">
+                                <span class="w-3 border-t-2 border-dashed border-amber-400 inline-block"></span>
+                                <span>Weekly Target</span>
+                            </span>
+                            <span id="goalTooltipStatusBadge" class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-500/20 text-amber-300 border border-amber-400/35">92%</span>
+                        </div>
+                        <div id="goalTooltipSubject" class="mt-1.5 font-extrabold text-white text-xs truncate">CS201 · Data Structures</div>
+                        <div id="goalTooltipRemainingBox" class="mt-2 rounded-xl bg-amber-500/10 border border-amber-400/30 px-2.5 py-2">
+                            <div class="flex items-center justify-between gap-2">
+                                <span id="goalTooltipRemainingLabel" class="text-[10px] font-semibold uppercase tracking-wide text-slate-300">Hours Remaining</span>
+                                <span id="goalTooltipRemainingValue" class="text-sm font-extrabold text-amber-300">0.5h left</span>
+                            </div>
+                            <div id="goalTooltipSubnote" class="mt-0.5 text-[10px] text-slate-300 font-medium">
+                                0.5h more needed to hit 6h target
+                            </div>
+                            <div class="mt-1.5 w-full h-1.5 rounded-full bg-slate-800 overflow-hidden">
+                                <div id="goalTooltipProgressFill" class="h-full rounded-full bg-amber-400 transition-all duration-150" style="width: 92%"></div>
+                            </div>
+                        </div>
+                        <div class="mt-2 flex items-center justify-between text-[10px] text-slate-400 font-medium">
+                            <span id="goalTooltipLoggedText">Logged: 5.5h</span>
+                            <span id="goalTooltipTargetText" class="text-amber-300 font-semibold">Goal: 6h</span>
+                        </div>
+                    </div>
+
                     <div id="subjectChartViewport" class="w-full overflow-auto rounded-xl">
                     <svg id="subjectChartSvg" viewBox="0 0 650 242" data-zoom="1" class="w-full h-60 min-w-[500px]">
                         <!-- Weekly Activity Density Heat-Map Background Layer (Mon–Sun × 3 Intensity Bands, darker blue = peak study) -->
@@ -1017,6 +1057,7 @@
                         <text data-subject="CS201" data-role="alert-badge-text" data-alert-active="false" style="display: none;" class="subject-bar-interact" x="102" y="39" fill="#ffffff" font-size="8" font-weight="bold" text-anchor="middle">&lt;50% ⚠️</text>
                         <rect data-subject="CS201" data-course="Data Structures" data-sessions="11" data-logged="5.5" data-prev-logged="4.2" data-hours="5.5h" data-goal="6h" data-pct="92%" data-trend="▲ +22%" data-trend-dir="up" data-status="normal" data-color="#6366f1" tabindex="0" class="subject-bar-interact subject-main-bar" x="75" y="67" width="55" height="98" rx="6" fill="url(#gradCS201)" />
                         <line data-subject="CS201" data-role="goal-line" x1="71" y1="57" x2="134" y2="57" stroke="#fbbf24" stroke-width="1.4" stroke-dasharray="3 2" opacity="0.8" />
+                        <line data-subject="CS201" data-role="goal-line-hit" x1="71" y1="57" x2="134" y2="57" stroke="transparent" stroke-width="12" stroke-linecap="round" tabindex="0" role="img" aria-label="CS201 weekly target 6h: 0.5h remaining" />
                         <text data-subject="CS201" data-role="ratio" class="subject-bar-interact" x="102" y="51" fill="#e2e8f0" font-size="11" font-weight="bold" text-anchor="middle">5.5h / 6h</text>
                         <text data-subject="CS201" data-role="name" class="subject-bar-interact" x="95" y="185" fill="#e2e8f0" font-size="11" font-weight="bold" text-anchor="middle">CS201</text>
                         <g data-subject="CS201" data-role="name-trend-arrow" data-hours-dir="up" class="subject-bar-interact">
@@ -1034,6 +1075,7 @@
                         <text data-subject="MATH204" data-role="alert-badge-text" data-alert-active="false" style="display: none;" class="subject-bar-interact" x="212" y="65" fill="#ffffff" font-size="8" font-weight="bold" text-anchor="middle">&lt;50% ⚠️</text>
                         <rect data-subject="MATH204" data-course="Linear Algebra" data-sessions="8" data-logged="4.0" data-prev-logged="3.5" data-hours="4.0h" data-goal="5h" data-pct="80%" data-trend="▲ +10%" data-trend-dir="up" data-status="normal" data-color="#8b5cf6" tabindex="0" class="subject-bar-interact subject-main-bar" x="185" y="93" width="55" height="72" rx="6" fill="url(#gradMATH204)" />
                         <line data-subject="MATH204" data-role="goal-line" x1="181" y1="75" x2="244" y2="75" stroke="#fbbf24" stroke-width="1.4" stroke-dasharray="3 2" opacity="0.8" />
+                        <line data-subject="MATH204" data-role="goal-line-hit" x1="181" y1="75" x2="244" y2="75" stroke="transparent" stroke-width="12" stroke-linecap="round" tabindex="0" role="img" aria-label="MATH204 weekly target 5h: 1.0h remaining" />
                         <text data-subject="MATH204" data-role="ratio" class="subject-bar-interact" x="212" y="84" fill="#e2e8f0" font-size="11" font-weight="bold" text-anchor="middle">4.0h / 5h</text>
                         <text data-subject="MATH204" data-role="name" class="subject-bar-interact" x="205" y="185" fill="#e2e8f0" font-size="11" font-weight="bold" text-anchor="middle">MATH204</text>
                         <g data-subject="MATH204" data-role="name-trend-arrow" data-hours-dir="up" class="subject-bar-interact">
@@ -1051,6 +1093,7 @@
                         <text data-subject="CS310" data-role="alert-badge-text" data-alert-active="false" style="display: none;" class="subject-bar-interact" x="322" y="74" fill="#ffffff" font-size="8" font-weight="bold" text-anchor="middle">&lt;50% ⚠️</text>
                         <rect data-subject="CS310" data-course="Operating Systems" data-sessions="7" data-logged="3.5" data-prev-logged="3.8" data-hours="3.5h" data-goal="4.5h" data-pct="78%" data-trend="▼ -7%" data-trend-dir="down" data-status="normal" data-color="#06b6d4" tabindex="0" class="subject-bar-interact subject-main-bar" x="295" y="102" width="55" height="63" rx="6" fill="url(#gradCS310)" />
                         <line data-subject="CS310" data-role="goal-line" x1="291" y1="84" x2="354" y2="84" stroke="#fbbf24" stroke-width="1.4" stroke-dasharray="3 2" opacity="0.8" />
+                        <line data-subject="CS310" data-role="goal-line-hit" x1="291" y1="84" x2="354" y2="84" stroke="transparent" stroke-width="12" stroke-linecap="round" tabindex="0" role="img" aria-label="CS310 weekly target 4.5h: 1.0h remaining" />
                         <text data-subject="CS310" data-role="ratio" class="subject-bar-interact" x="322" y="93" fill="#e2e8f0" font-size="11" font-weight="bold" text-anchor="middle">3.5h / 4.5h</text>
                         <text data-subject="CS310" data-role="name" class="subject-bar-interact" x="315" y="185" fill="#e2e8f0" font-size="11" font-weight="bold" text-anchor="middle">CS310</text>
                         <g data-subject="CS310" data-role="name-trend-arrow" data-hours-dir="down" class="subject-bar-interact">
@@ -1068,6 +1111,7 @@
                         <text data-subject="PHY102" data-role="alert-badge-text" data-alert-active="false" style="display: none;" class="subject-bar-interact" x="432" y="92" fill="#ffffff" font-size="8" font-weight="bold" text-anchor="middle">&lt;50% ⚠️</text>
                         <rect data-subject="PHY102" data-course="Engineering Physics" data-sessions="5" data-logged="2.5" data-prev-logged="2.0" data-hours="2.5h" data-goal="4h" data-pct="63%" data-trend="▲ +13%" data-trend-dir="up" data-status="normal" data-color="#f59e0b" tabindex="0" class="subject-bar-interact subject-main-bar" x="405" y="120" width="55" height="45" rx="6" fill="url(#gradPHY102)" />
                         <line data-subject="PHY102" data-role="goal-line" x1="401" y1="93" x2="464" y2="93" stroke="#fbbf24" stroke-width="1.4" stroke-dasharray="3 2" opacity="0.8" />
+                        <line data-subject="PHY102" data-role="goal-line-hit" x1="401" y1="93" x2="464" y2="93" stroke="transparent" stroke-width="12" stroke-linecap="round" tabindex="0" role="img" aria-label="PHY102 weekly target 4h: 1.5h remaining" />
                         <text data-subject="PHY102" data-role="ratio" class="subject-bar-interact" x="432" y="111" fill="#e2e8f0" font-size="11" font-weight="bold" text-anchor="middle">2.5h / 4h</text>
                         <text data-subject="PHY102" data-role="name" class="subject-bar-interact" x="425" y="185" fill="#e2e8f0" font-size="11" font-weight="bold" text-anchor="middle">PHY102</text>
                         <g data-subject="PHY102" data-role="name-trend-arrow" data-hours-dir="up" class="subject-bar-interact">
@@ -1085,6 +1129,7 @@
                         <text data-subject="ENG215" data-role="alert-badge-text" data-alert-active="true" class="subject-bar-interact" x="542" y="120" fill="#ffffff" font-size="8" font-weight="bold" text-anchor="middle">&lt;50% ⚠️</text>
                         <rect data-subject="ENG215" data-course="Technical Writing" data-sessions="3" data-logged="1.5" data-prev-logged="2.3" data-hours="1.5h" data-goal="3.5h" data-pct="43%" data-trend="▼ -23%" data-trend-dir="down" data-status="alert" data-color="#f43f5e" tabindex="0" class="subject-bar-interact subject-main-bar" x="515" y="138" width="55" height="27" rx="6" fill="url(#gradENG215)" stroke="#ef4444" stroke-width="1.5" />
                         <line data-subject="ENG215" data-role="goal-line" x1="511" y1="102" x2="574" y2="102" stroke="#fbbf24" stroke-width="1.4" stroke-dasharray="3 2" opacity="0.8" />
+                        <line data-subject="ENG215" data-role="goal-line-hit" x1="511" y1="102" x2="574" y2="102" stroke="transparent" stroke-width="12" stroke-linecap="round" tabindex="0" role="img" aria-label="ENG215 weekly target 3.5h: 2.0h remaining" />
                         <text data-subject="ENG215" data-role="ratio" class="subject-bar-interact" x="542" y="132" fill="#f87171" font-size="11" font-weight="bold" text-anchor="middle">1.5h / 3.5h</text>
                         <text data-subject="ENG215" data-role="name" class="subject-bar-interact" x="535" y="185" fill="#f87171" font-size="11" font-weight="bold" text-anchor="middle">ENG215 ⚠️</text>
                         <g data-subject="ENG215" data-role="name-trend-arrow" data-hours-dir="down" class="subject-bar-interact">
@@ -1837,6 +1882,7 @@
             const container = document.getElementById('subjectChartContainer');
             const chartSvg = document.getElementById('subjectChartSvg');
             const tooltip = document.getElementById('subjectChartTooltip');
+            const goalTooltip = document.getElementById('goalLineTooltip');
             if (!container || !chartSvg || !tooltip) return;
 
             const tooltipCodeEl = document.getElementById('tooltipSubjectCode');
@@ -1852,16 +1898,43 @@
             const tooltipProjectionBadgeEl = document.getElementById('tooltipProjectionBadge');
             const tooltipProjectionDetailEl = document.getElementById('tooltipProjectionDetail');
 
+            const goalTipHeaderTagEl = document.getElementById('goalTooltipHeaderTag');
+            const goalTipStatusBadgeEl = document.getElementById('goalTooltipStatusBadge');
+            const goalTipSubjectEl = document.getElementById('goalTooltipSubject');
+            const goalTipRemainingBoxEl = document.getElementById('goalTooltipRemainingBox');
+            const goalTipRemainingValueEl = document.getElementById('goalTooltipRemainingValue');
+            const goalTipSubnoteEl = document.getElementById('goalTooltipSubnote');
+            const goalTipProgressFillEl = document.getElementById('goalTooltipProgressFill');
+            const goalTipLoggedTextEl = document.getElementById('goalTooltipLoggedText');
+            const goalTipTargetTextEl = document.getElementById('goalTooltipTargetText');
+
             const subjectElements = Array.from(chartSvg.querySelectorAll('[data-subject]'));
             let activeHoveredSubject = null;
+            let activeGoalLineSubject = null;
+
+            function clearGoalLineHover() {
+                activeGoalLineSubject = null;
+                chartSvg.querySelectorAll('line[data-role="goal-line"].goal-line-hovered').forEach((line) => {
+                    line.classList.remove('goal-line-hovered');
+                });
+                if (goalTooltip) {
+                    goalTooltip.classList.add('hidden');
+                    goalTooltip.setAttribute('aria-hidden', 'true');
+                }
+            }
+
+            function hidePrimaryTooltip() {
+                tooltip.classList.add('hidden');
+                tooltip.setAttribute('aria-hidden', 'true');
+            }
 
             function clearHoverState() {
                 activeHoveredSubject = null;
+                clearGoalLineHover();
                 subjectElements.forEach((el) => {
                     el.classList.remove('subject-bar-dimmed', 'subject-bar-highlighted');
                 });
-                tooltip.classList.add('hidden');
-                tooltip.setAttribute('aria-hidden', 'true');
+                hidePrimaryTooltip();
             }
 
             function positionTooltipForBar(mainBar) {
@@ -1889,6 +1962,165 @@
                 tooltip.style.top = Math.round(top) + 'px';
             }
 
+            function positionGoalTooltipForLine(goalLineEl) {
+                if (!goalTooltip || !goalLineEl) return;
+                const containerRect = container.getBoundingClientRect();
+                const lineRect = goalLineEl.getBoundingClientRect();
+
+                goalTooltip.classList.remove('hidden');
+                goalTooltip.setAttribute('aria-hidden', 'false');
+
+                const tipWidth = goalTooltip.offsetWidth || 240;
+                const tipHeight = goalTooltip.offsetHeight || 124;
+
+                let left = (lineRect.left - containerRect.left) + (lineRect.width / 2) - (tipWidth / 2);
+                const maxLeft = Math.max(8, containerRect.width - tipWidth - 8);
+                left = Math.max(8, Math.min(left, maxLeft));
+
+                let top = (lineRect.top - containerRect.top) - tipHeight - 12;
+                if (top < 8) {
+                    top = (lineRect.bottom - containerRect.top) + 12;
+                }
+
+                goalTooltip.style.left = Math.round(left) + 'px';
+                goalTooltip.style.top = Math.round(top) + 'px';
+            }
+
+            function applyGoalLineHoverState(subject) {
+                if (!goalTooltip) {
+                    applyHoverState(subject);
+                    return;
+                }
+                if (chartSvg.classList.contains('is-dragging-bar')) {
+                    clearHoverState();
+                    return;
+                }
+                const mainBar = chartSvg.querySelector('rect.subject-main-bar[data-subject="' + subject + '"]');
+                const goalLine = chartSvg.querySelector('line[data-subject="' + subject + '"][data-role="goal-line"]');
+                if (!mainBar || !goalLine || mainBar.style.display === 'none' || goalLine.style.display === 'none') {
+                    clearHoverState();
+                    return;
+                }
+
+                activeHoveredSubject = null;
+                activeGoalLineSubject = subject;
+                hidePrimaryTooltip();
+
+                subjectElements.forEach((el) => {
+                    if (el.style.display === 'none') return;
+                    const isMatch = el.getAttribute('data-subject') === subject;
+                    el.classList.toggle('subject-bar-highlighted', isMatch);
+                    el.classList.toggle('subject-bar-dimmed', !isMatch);
+                });
+
+                chartSvg.querySelectorAll('line[data-role="goal-line"]').forEach((line) => {
+                    line.classList.toggle('goal-line-hovered', line === goalLine);
+                });
+
+                const courseName = mainBar.getAttribute('data-course') || subject;
+                const loggedNum = parseFloat(mainBar.getAttribute('data-logged') || '0') || 0;
+                const goalStr = mainBar.getAttribute('data-goal') || '4h';
+                const goalNum = Math.max(0.5, parseFloat(goalStr.replace('h', '')) || 4);
+                const pct = parseInt((mainBar.getAttribute('data-pct') || '0').replace('%', ''), 10) || Math.round((loggedNum / goalNum) * 100);
+                const status = mainBar.getAttribute('data-status') || 'normal';
+                const isAlert = status === 'alert';
+                const isMet = status === 'met' || loggedNum + 1e-9 >= goalNum;
+
+                const remaining = Math.max(0, Math.round((goalNum - loggedNum) * 10) / 10);
+                const surplus = Math.max(0, Math.round((loggedNum - goalNum) * 10) / 10);
+
+                const rangeState = typeof window.getAnalyticsDateRange === 'function' ? window.getAnalyticsDateRange() : null;
+                const isCustomRange = Boolean(rangeState && rangeState.preset !== 'this_week');
+                const goalSlider = document.querySelector('.subject-goal-slider[data-goal-subject="' + subject + '"]');
+                const baseWeeklyGoal = goalSlider ? parseFloat(goalSlider.value || String(goalNum)) : goalNum;
+                const baseWeeklyLabel = (Number.isInteger(baseWeeklyGoal) ? String(baseWeeklyGoal) : baseWeeklyGoal.toFixed(1).replace(/\.0$/, '')) + 'h';
+                const targetNoun = isCustomRange ? (rangeState.days + '-day target') : 'weekly target';
+
+                if (goalTipHeaderTagEl) {
+                    const spanLabel = goalTipHeaderTagEl.querySelector('span:last-child');
+                    const dashSwatch = goalTipHeaderTagEl.querySelector('span:first-child');
+                    if (spanLabel) spanLabel.textContent = isCustomRange ? (rangeState.days + '-Day Target') : 'Weekly Target';
+                    if (dashSwatch) {
+                        dashSwatch.className = isMet
+                            ? 'w-3 border-t-2 border-dashed border-emerald-400 inline-block'
+                            : isAlert
+                                ? 'w-3 border-t-2 border-dashed border-red-400 inline-block'
+                                : 'w-3 border-t-2 border-dashed border-amber-400 inline-block';
+                    }
+                    goalTipHeaderTagEl.className = isMet
+                        ? 'inline-flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider text-emerald-300'
+                        : isAlert
+                            ? 'inline-flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider text-red-300'
+                            : 'inline-flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider text-amber-300';
+                }
+
+                goalTooltip.className = 'pointer-events-none absolute z-40 w-60 rounded-2xl bg-slate-950/95 shadow-2xl shadow-black/75 px-3.5 py-2.5 text-xs text-slate-100 backdrop-blur-md transition-opacity duration-150 border ' +
+                    (isMet ? 'border-emerald-400/50' : isAlert ? 'border-red-400/50' : 'border-amber-400/50');
+
+                if (goalTipStatusBadgeEl) {
+                    goalTipStatusBadgeEl.textContent = isMet ? (pct + '% Met ✓') : (isAlert ? (pct + '% Alert') : (pct + '% Pace'));
+                    goalTipStatusBadgeEl.className = isMet
+                        ? 'px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-400/40'
+                        : isAlert
+                            ? 'px-2 py-0.5 rounded-full text-[10px] font-bold bg-red-500/20 text-red-300 border border-red-400/40'
+                            : 'px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-500/20 text-amber-300 border border-amber-400/35';
+                }
+
+                if (goalTipSubjectEl) {
+                    goalTipSubjectEl.textContent = subject + ' · ' + courseName;
+                }
+
+                if (goalTipRemainingBoxEl) {
+                    goalTipRemainingBoxEl.className = isMet
+                        ? 'mt-2 rounded-xl bg-emerald-500/10 border border-emerald-400/30 px-2.5 py-2'
+                        : isAlert
+                            ? 'mt-2 rounded-xl bg-red-500/10 border border-red-400/30 px-2.5 py-2'
+                            : 'mt-2 rounded-xl bg-amber-500/10 border border-amber-400/30 px-2.5 py-2';
+                }
+
+                if (goalTipRemainingValueEl) {
+                    goalTipRemainingValueEl.textContent = isMet ? '0.0h left' : (remaining.toFixed(1) + 'h left');
+                    goalTipRemainingValueEl.className = isMet
+                        ? 'text-sm font-extrabold text-emerald-300'
+                        : isAlert
+                            ? 'text-sm font-extrabold text-red-300'
+                            : 'text-sm font-extrabold text-amber-300';
+                }
+
+                if (goalTipSubnoteEl) {
+                    if (isMet) {
+                        goalTipSubnoteEl.textContent = surplus > 0
+                            ? ('Target reached! +' + surplus.toFixed(1) + 'h above ' + goalStr + ' ' + targetNoun)
+                            : ('Target reached! Right on your ' + goalStr + ' ' + targetNoun);
+                    } else {
+                        const pomodoros = Math.max(1, Math.ceil((remaining * 60) / 25));
+                        goalTipSubnoteEl.textContent = remaining.toFixed(1) + 'h needed to meet ' + goalStr + ' ' + targetNoun + ' (~' + pomodoros + '×25m)';
+                    }
+                }
+
+                if (goalTipProgressFillEl) {
+                    goalTipProgressFillEl.style.width = Math.max(4, Math.min(100, pct)) + '%';
+                    goalTipProgressFillEl.className = 'h-full rounded-full transition-all duration-150 ' +
+                        (isMet ? 'bg-emerald-400' : isAlert ? 'bg-red-400' : 'bg-amber-400');
+                }
+
+                if (goalTipLoggedTextEl) {
+                    goalTipLoggedTextEl.textContent = 'Logged: ' + loggedNum.toFixed(1) + 'h';
+                }
+                if (goalTipTargetTextEl) {
+                    goalTipTargetTextEl.textContent = isCustomRange
+                        ? ('Goal: ' + goalStr + ' (' + baseWeeklyLabel + '/wk)')
+                        : ('Goal: ' + goalStr + '/wk');
+                    goalTipTargetTextEl.className = isMet
+                        ? 'text-emerald-300 font-semibold'
+                        : isAlert
+                            ? 'text-red-300 font-semibold'
+                            : 'text-amber-300 font-semibold';
+                }
+
+                positionGoalTooltipForLine(goalLine);
+            }
+
             function applyHoverState(subject) {
                 if (chartSvg.classList.contains('is-dragging-bar')) {
                     clearHoverState();
@@ -1900,6 +2132,7 @@
                     return;
                 }
 
+                clearGoalLineHover();
                 activeHoveredSubject = subject;
                 subjectElements.forEach((el) => {
                     if (el.style.display === 'none') return;
@@ -1992,9 +2225,23 @@
             subjectElements.forEach((el) => {
                 const subject = el.getAttribute('data-subject');
                 if (!subject) return;
+                const role = el.getAttribute('data-role') || '';
+                const isGoalLineTarget = role === 'goal-line' || role === 'goal-line-hit';
 
-                el.addEventListener('mouseenter', () => applyHoverState(subject));
-                el.addEventListener('focus', () => applyHoverState(subject));
+                el.addEventListener('mouseenter', () => {
+                    if (isGoalLineTarget) {
+                        applyGoalLineHoverState(subject);
+                    } else {
+                        applyHoverState(subject);
+                    }
+                });
+                el.addEventListener('focus', () => {
+                    if (isGoalLineTarget) {
+                        applyGoalLineHoverState(subject);
+                    } else {
+                        applyHoverState(subject);
+                    }
+                });
                 el.addEventListener('blur', clearHoverState);
             });
 
@@ -2002,9 +2249,26 @@
             chartSvg.addEventListener('mousemove', (event) => {
                 const targetSubjectEl = event.target.closest ? event.target.closest('[data-subject]') : null;
                 if (!targetSubjectEl) {
-                    if (activeHoveredSubject !== null) {
+                    if (activeHoveredSubject !== null || activeGoalLineSubject !== null) {
                         clearHoverState();
                     }
+                    return;
+                }
+                const subj = targetSubjectEl.getAttribute('data-subject');
+                const role = targetSubjectEl.getAttribute('data-role') || '';
+                const isGoalTarget = role === 'goal-line' || role === 'goal-line-hit';
+                if (isGoalTarget && activeGoalLineSubject !== subj) {
+                    applyGoalLineHoverState(subj);
+                } else if (!isGoalTarget && activeHoveredSubject !== subj) {
+                    applyHoverState(subj);
+                }
+            });
+
+            document.addEventListener('subjectChartDataUpdated', () => {
+                if (activeGoalLineSubject !== null) {
+                    applyGoalLineHoverState(activeGoalLineSubject);
+                } else if (activeHoveredSubject !== null) {
+                    applyHoverState(activeHoveredSubject);
                 }
             });
 
@@ -2235,6 +2499,7 @@
                     const prevWeekBar = chartSvg.querySelector('rect[data-subject="' + code + '"][data-role="prev-week-bar"]');
                     const mainBar = chartSvg.querySelector('rect.subject-main-bar[data-subject="' + code + '"]');
                     const goalLine = chartSvg.querySelector('line[data-subject="' + code + '"][data-role="goal-line"]');
+                    const goalLineHit = chartSvg.querySelector('line[data-subject="' + code + '"][data-role="goal-line-hit"]');
                     const ratioText = chartSvg.querySelector('text[data-subject="' + code + '"][data-role="ratio"]');
                     const nameText = chartSvg.querySelector('text[data-subject="' + code + '"][data-role="name"]');
                     const nameTrendArrow = chartSvg.querySelector('g[data-subject="' + code + '"][data-role="name-trend-arrow"]');
@@ -2300,6 +2565,21 @@
                             const dy = oldGoalLineY - goalLineY;
                             if (Math.abs(dy) > 0.5) {
                                 goalLine.dataset.pendingDy = dy.toFixed(2);
+                            }
+                        }
+                    }
+                    if (goalLineHit) {
+                        goalLineHit.setAttribute('y1', goalLineY);
+                        goalLineHit.setAttribute('y2', goalLineY);
+                        const remHours = Math.max(0, Math.round((goal - subj.logged) * 10) / 10);
+                        goalLineHit.setAttribute(
+                            'aria-label',
+                            code + ' target ' + goalStr + ': ' + (remHours > 0 ? (remHours.toFixed(1) + 'h remaining') : 'target met')
+                        );
+                        if (shouldAnimate && goalLineHit.style.display !== 'none') {
+                            const dyHit = oldGoalLineY - goalLineY;
+                            if (Math.abs(dyHit) > 0.5) {
+                                goalLineHit.dataset.pendingDy = dyHit.toFixed(2);
                             }
                         }
                     }
@@ -2642,6 +2922,7 @@
                     chartSvg.querySelector('rect[data-subject="' + code + '"][data-role="alert-badge-bg"]'),
                     chartSvg.querySelector('text[data-subject="' + code + '"][data-role="alert-badge-text"]'),
                     chartSvg.querySelector('line[data-subject="' + code + '"][data-role="goal-line"]'),
+                    chartSvg.querySelector('line[data-subject="' + code + '"][data-role="goal-line-hit"]'),
                     chartSvg.querySelector('text[data-subject="' + code + '"][data-role="ratio"]'),
                     chartSvg.querySelector('text[data-subject="' + code + '"][data-role="name"]'),
                     chartSvg.querySelector('g[data-subject="' + code + '"][data-role="name-trend-arrow"]'),
@@ -2753,6 +3034,7 @@
                     const badgeBg = chartSvg.querySelector('rect[data-subject="' + code + '"][data-role="alert-badge-bg"]');
                     const badgeText = chartSvg.querySelector('text[data-subject="' + code + '"][data-role="alert-badge-text"]');
                     const goalLine = chartSvg.querySelector('line[data-subject="' + code + '"][data-role="goal-line"]');
+                    const goalLineHit = chartSvg.querySelector('line[data-subject="' + code + '"][data-role="goal-line-hit"]');
                     const ratioText = chartSvg.querySelector('text[data-subject="' + code + '"][data-role="ratio"]');
                     const nameText = chartSvg.querySelector('text[data-subject="' + code + '"][data-role="name"]');
                     const nameTrendArrow = chartSvg.querySelector('g[data-subject="' + code + '"][data-role="name-trend-arrow"]');
@@ -2760,7 +3042,7 @@
                     const trendBg = chartSvg.querySelector('rect[data-subject="' + code + '"][data-role="trend-bg"]');
                     const trendText = chartSvg.querySelector('text[data-subject="' + code + '"][data-role="trend-text"]');
 
-                    const subjectEls = [prevWeekBar, mainBar, badgeBg, badgeText, goalLine, ratioText, nameText, nameTrendArrow, pctText, trendBg, trendText];
+                    const subjectEls = [prevWeekBar, mainBar, badgeBg, badgeText, goalLine, goalLineHit, ratioText, nameText, nameTrendArrow, pctText, trendBg, trendText];
                     const oldBarX = oldBarXMap[code];
                     const baseDx = (typeof oldBarX === 'number' && !Number.isNaN(oldBarX)) ? (oldBarX - barX) : 0;
 
@@ -2784,6 +3066,10 @@
                     if (goalLine) {
                         goalLine.setAttribute('x1', lineX1);
                         goalLine.setAttribute('x2', lineX2);
+                    }
+                    if (goalLineHit) {
+                        goalLineHit.setAttribute('x1', lineX1);
+                        goalLineHit.setAttribute('x2', lineX2);
                     }
                     if (ratioText) ratioText.setAttribute('x', centerX);
                     if (nameText) nameText.setAttribute('x', nameCenterX);
@@ -2872,10 +3158,18 @@
 
             sortSelect.addEventListener('change', () => {
                 const tooltip = document.getElementById('subjectChartTooltip');
+                const goalTooltipEl = document.getElementById('goalLineTooltip');
                 if (tooltip) {
                     tooltip.classList.add('hidden');
                     tooltip.setAttribute('aria-hidden', 'true');
                 }
+                if (goalTooltipEl) {
+                    goalTooltipEl.classList.add('hidden');
+                    goalTooltipEl.setAttribute('aria-hidden', 'true');
+                }
+                chartSvg.querySelectorAll('line[data-role="goal-line"].goal-line-hovered').forEach((line) => {
+                    line.classList.remove('goal-line-hovered');
+                });
                 chartSvg.querySelectorAll('[data-subject]').forEach((el) => {
                     el.classList.remove('subject-bar-dimmed', 'subject-bar-highlighted');
                 });
@@ -2908,10 +3202,18 @@
 
             function clearTooltipAndHover() {
                 const tooltip = document.getElementById('subjectChartTooltip');
+                const goalTooltipEl = document.getElementById('goalLineTooltip');
                 if (tooltip) {
                     tooltip.classList.add('hidden');
                     tooltip.setAttribute('aria-hidden', 'true');
                 }
+                if (goalTooltipEl) {
+                    goalTooltipEl.classList.add('hidden');
+                    goalTooltipEl.setAttribute('aria-hidden', 'true');
+                }
+                chartSvg.querySelectorAll('line[data-role="goal-line"].goal-line-hovered').forEach((line) => {
+                    line.classList.remove('goal-line-hovered');
+                });
                 chartSvg.querySelectorAll('[data-subject]').forEach((el) => {
                     el.classList.remove('subject-bar-dimmed', 'subject-bar-highlighted');
                 });
@@ -6439,6 +6741,7 @@
             const viewport = document.getElementById('subjectChartViewport');
             const chartSvg = document.getElementById('subjectChartSvg');
             const tooltip = document.getElementById('subjectChartTooltip');
+            const goalTooltipEl = document.getElementById('goalLineTooltip');
 
             if (!zoomInBtn || !zoomOutBtn || !viewport || !chartSvg) return;
 
@@ -6452,6 +6755,10 @@
                 if (tooltip) {
                     tooltip.classList.add('hidden');
                     tooltip.setAttribute('aria-hidden', 'true');
+                }
+                if (goalTooltipEl) {
+                    goalTooltipEl.classList.add('hidden');
+                    goalTooltipEl.setAttribute('aria-hidden', 'true');
                 }
             }
 
