@@ -77,6 +77,23 @@
             #subjectChartSvg .trend-arrow-down {
                 animation: none !important;
             }
+            #goalLineTooltip:not(.hidden) {
+                animation: none !important;
+            }
+        }
+        @keyframes goalLineTooltipSlideUpFadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(6px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        #goalLineTooltip:not(.hidden) {
+            animation: goalLineTooltipSlideUpFadeIn 200ms ease-out both;
+            will-change: opacity, transform;
         }
         #subjectChartSvg rect.subject-main-bar.subject-bar-dragging {
             stroke: #ffffff !important;
@@ -968,7 +985,7 @@
                     <div id="goalLineTooltip"
                          role="tooltip"
                          aria-hidden="true"
-                         class="pointer-events-none hidden absolute z-40 w-60 rounded-2xl bg-slate-950/95 border border-amber-400/50 shadow-2xl shadow-black/75 px-3.5 py-2.5 text-xs text-slate-100 backdrop-blur-md transition-opacity duration-150">
+                         class="pointer-events-none hidden absolute z-40 w-60 rounded-2xl bg-slate-950/95 border border-amber-400/50 shadow-2xl shadow-black/75 px-3.5 py-2.5 text-xs text-slate-100 backdrop-blur-md">
                         <div class="flex items-center justify-between gap-2 pb-1.5 border-b border-slate-800">
                             <span id="goalTooltipHeaderTag" class="inline-flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider text-amber-300">
                                 <span class="w-3 border-t-2 border-dashed border-amber-400 inline-block"></span>
@@ -2002,6 +2019,8 @@
                     return;
                 }
 
+                const prevSubject = activeGoalLineSubject;
+                const wasHidden = goalTooltip.classList.contains('hidden');
                 activeHoveredSubject = null;
                 activeGoalLineSubject = subject;
                 hidePrimaryTooltip();
@@ -2054,8 +2073,15 @@
                             : 'inline-flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider text-amber-300';
                 }
 
-                goalTooltip.className = 'pointer-events-none absolute z-40 w-60 rounded-2xl bg-slate-950/95 shadow-2xl shadow-black/75 px-3.5 py-2.5 text-xs text-slate-100 backdrop-blur-md transition-opacity duration-150 border ' +
-                    (isMet ? 'border-emerald-400/50' : isAlert ? 'border-red-400/50' : 'border-amber-400/50');
+                goalTooltip.classList.remove('border-emerald-400/50', 'border-red-400/50', 'border-amber-400/50');
+                goalTooltip.classList.add(
+                    isMet ? 'border-emerald-400/50' : isAlert ? 'border-red-400/50' : 'border-amber-400/50'
+                );
+                if (!wasHidden && prevSubject !== subject) {
+                    goalTooltip.style.animation = 'none';
+                    void goalTooltip.offsetWidth;
+                    goalTooltip.style.animation = '';
+                }
 
                 if (goalTipStatusBadgeEl) {
                     goalTipStatusBadgeEl.textContent = isMet ? (pct + '% Met ✓') : (isAlert ? (pct + '% Alert') : (pct + '% Pace'));
