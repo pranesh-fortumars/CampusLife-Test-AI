@@ -151,6 +151,16 @@
             opacity: 0.96 !important;
             stroke-width: 2.2px !important;
         }
+        #goalProjectionLayer circle[data-proj-subject] {
+            transition: r 160ms ease, opacity 160ms ease, filter 160ms ease;
+        }
+        #goalProjectionLayer circle[data-proj-subject].proj-node-active {
+            opacity: 1 !important;
+            filter: drop-shadow(0 0 6px rgba(56, 189, 248, 0.85));
+        }
+        #goalProjectionLayer circle[data-proj-subject].proj-node-dimmed {
+            opacity: 0.25 !important;
+        }
         body.chart-focus-mode #mainNavbar,
         body.chart-focus-mode #heroSection,
         body.chart-focus-mode #featuresGridHeading,
@@ -764,13 +774,15 @@
                                 </span>
                                 <span class="text-slate-400 font-medium">Activity Density</span>
                             </div>
-                            <div id="goalProjectionLegend"
-                                 class="flex items-center space-x-1.5"
-                                 title="Linear regression estimate of Sunday totals based on current week's Mon–Fri progress">
+                            <button type="button"
+                                    id="goalProjectionLegend"
+                                    aria-pressed="true"
+                                    class="flex items-center space-x-1.5 rounded-lg px-1.5 py-0.5 -mx-1.5 hover:bg-slate-900/80 transition cursor-pointer focus:outline-none focus:ring-1 focus:ring-sky-400/60"
+                                    title="Linear regression estimate of Sunday totals based on logged hours so far (click to toggle)">
                                 <span class="w-4 h-0 border-t-2 border-dashed border-sky-400 inline-block" aria-hidden="true"></span>
                                 <span class="w-2 h-2 rounded-full bg-sky-400 inline-block -ml-1" aria-hidden="true"></span>
                                 <span class="text-sky-300 font-semibold">Goal Projection (Sun): <span id="goalProjectionLegendSummary" class="text-emerald-300">3/5 On Pace</span></span>
-                            </div>
+                            </button>
                             <div id="subjectOverlayLegend"
                                  class="hidden flex items-center space-x-1.5"
                                  title="Overlaid direct comparison between two selected subjects">
@@ -1170,8 +1182,24 @@
 
                         <!-- Linear Regression Goal Projection Line (Estimated End-of-Week Hours) -->
                         <g id="goalProjectionLayer" class="pointer-events-none" aria-hidden="true">
+                            <line x1="102.5" y1="67.0" x2="102.5" y2="25.7" stroke="#34d399" stroke-width="1" stroke-dasharray="2 2.5" opacity="0.38" />
+                            <line x1="212.5" y1="93.0" x2="212.5" y2="63.1" stroke="#34d399" stroke-width="1" stroke-dasharray="2 2.5" opacity="0.38" />
+                            <line x1="322.5" y1="102.0" x2="322.5" y2="76.8" stroke="#34d399" stroke-width="1" stroke-dasharray="2 2.5" opacity="0.38" />
+                            <line x1="432.5" y1="120.0" x2="432.5" y2="102.0" stroke="#f87171" stroke-width="1" stroke-dasharray="2 2.5" opacity="0.38" />
+                            <line x1="542.5" y1="138.0" x2="542.5" y2="127.2" stroke="#f87171" stroke-width="1" stroke-dasharray="2 2.5" opacity="0.38" />
+                            <path d="M 102.5 25.7 C 157.5 25.7, 157.5 63.1, 212.5 63.1 C 267.5 63.1, 267.5 76.8, 322.5 76.8 C 377.5 76.8, 377.5 102.0, 432.5 102.0 C 487.5 102.0, 487.5 127.2, 542.5 127.2 L 542.5 165 L 102.5 165 Z" fill="url(#goalProjectionAreaGrad)" opacity="0.18" />
                             <path id="goalProjectionLineGlow" d="M 102.5 25.7 C 157.5 25.7, 157.5 63.1, 212.5 63.1 C 267.5 63.1, 267.5 76.8, 322.5 76.8 C 377.5 76.8, 377.5 102.0, 432.5 102.0 C 487.5 102.0, 487.5 127.2, 542.5 127.2" fill="none" stroke="#38bdf8" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" opacity="0.14" />
-                            <path id="goalProjectionLine" d="M 102.5 25.7 C 157.5 25.7, 157.5 63.1, 212.5 63.1 C 267.5 63.1, 267.5 76.8, 322.5 76.8 C 377.5 76.8, 377.5 102.0, 432.5 102.0 C 487.5 102.0, 487.5 127.2, 542.5 127.2" fill="none" stroke="url(#goalProjectionLineGrad)" stroke-width="1.6" stroke-dasharray="4 3" stroke-linecap="round" stroke-linejoin="round" opacity="0.68" />
+                            <path id="goalProjectionLine" data-proj-model="ols-linear-regression" d="M 102.5 25.7 C 157.5 25.7, 157.5 63.1, 212.5 63.1 C 267.5 63.1, 267.5 76.8, 322.5 76.8 C 377.5 76.8, 377.5 102.0, 432.5 102.0 C 487.5 102.0, 487.5 127.2, 542.5 127.2" fill="none" stroke="url(#goalProjectionLineGrad)" stroke-width="1.6" stroke-dasharray="4 3" stroke-linecap="round" stroke-linejoin="round" opacity="0.68" />
+                            <circle data-proj-subject="CS201" cx="102.5" cy="25.7" r="3.1" fill="#34d399" stroke="#0f172a" stroke-width="1.3" opacity="0.88" />
+                            <text x="102.5" y="18.7" fill="#6ee7b7" font-size="7.8" font-weight="bold" text-anchor="middle" stroke="#0f172a" stroke-width="2.4" paint-order="stroke" opacity="0.9">7.7h ✓</text>
+                            <circle data-proj-subject="MATH204" cx="212.5" cy="63.1" r="3.1" fill="#34d399" stroke="#0f172a" stroke-width="1.3" opacity="0.88" />
+                            <text x="212.5" y="56.1" fill="#6ee7b7" font-size="7.8" font-weight="bold" text-anchor="middle" stroke="#0f172a" stroke-width="2.4" paint-order="stroke" opacity="0.9">5.7h ✓</text>
+                            <circle data-proj-subject="CS310" cx="322.5" cy="76.8" r="3.1" fill="#34d399" stroke="#0f172a" stroke-width="1.3" opacity="0.88" />
+                            <text x="322.5" y="69.8" fill="#6ee7b7" font-size="7.8" font-weight="bold" text-anchor="middle" stroke="#0f172a" stroke-width="2.4" paint-order="stroke" opacity="0.9">4.9h ✓</text>
+                            <circle data-proj-subject="PHY102" cx="432.5" cy="102.0" r="3.1" fill="#f87171" stroke="#0f172a" stroke-width="1.3" opacity="0.88" />
+                            <text x="462.5" y="105.0" fill="#fda4af" font-size="7.8" font-weight="bold" text-anchor="start" stroke="#0f172a" stroke-width="2.4" paint-order="stroke" opacity="0.9">3.5h ✗</text>
+                            <circle data-proj-subject="ENG215" cx="542.5" cy="127.2" r="3.1" fill="#f87171" stroke="#0f172a" stroke-width="1.3" opacity="0.88" />
+                            <text x="572.5" y="130.2" fill="#fda4af" font-size="7.8" font-weight="bold" text-anchor="start" stroke="#0f172a" stroke-width="2.4" paint-order="stroke" opacity="0.9">2.1h ✗</text>
                         </g>
 
                         <!-- In-SVG Color Legend -->
@@ -1964,9 +1992,20 @@
                 tooltip.setAttribute('aria-hidden', 'true');
             }
 
+            function syncProjectionNodeHighlight(subject) {
+                const projNodes = chartSvg.querySelectorAll('#goalProjectionLayer circle[data-proj-subject]');
+                projNodes.forEach((node) => {
+                    const isMatch = subject && node.getAttribute('data-proj-subject') === subject;
+                    node.classList.toggle('proj-node-active', Boolean(isMatch));
+                    node.classList.toggle('proj-node-dimmed', Boolean(subject && !isMatch));
+                    node.setAttribute('r', isMatch ? '4.4' : '3.1');
+                });
+            }
+
             function clearHoverState() {
                 activeHoveredSubject = null;
                 clearGoalLineHover();
+                syncProjectionNodeHighlight(null);
                 subjectElements.forEach((el) => {
                     el.classList.remove('subject-bar-dimmed', 'subject-bar-highlighted');
                 });
@@ -2043,6 +2082,7 @@
                 activeHoveredSubject = null;
                 activeGoalLineSubject = subject;
                 hidePrimaryTooltip();
+                syncProjectionNodeHighlight(subject);
 
                 subjectElements.forEach((el) => {
                     if (el.style.display === 'none') return;
@@ -2179,6 +2219,7 @@
 
                 clearGoalLineHover();
                 activeHoveredSubject = subject;
+                syncProjectionNodeHighlight(subject);
                 subjectElements.forEach((el) => {
                     if (el.style.display === 'none') return;
                     const isMatch = el.getAttribute('data-subject') === subject;
@@ -4189,6 +4230,7 @@
 
                     const linePath = document.createElementNS(SVG_NS, 'path');
                     linePath.setAttribute('id', 'goalProjectionLine');
+                    linePath.setAttribute('data-proj-model', 'ols-linear-regression');
                     linePath.setAttribute('d', smoothD);
                     linePath.setAttribute('fill', 'none');
                     linePath.setAttribute('stroke', 'url(#goalProjectionLineGrad)');
@@ -4197,6 +4239,9 @@
                     linePath.setAttribute('stroke-linecap', 'round');
                     linePath.setAttribute('stroke-linejoin', 'round');
                     linePath.setAttribute('opacity', '0.68');
+                    const lineTitle = document.createElementNS(SVG_NS, 'title');
+                    lineTitle.textContent = 'Projected end-of-week study hours (linear regression on logged hours so far)';
+                    linePath.appendChild(lineTitle);
                     layer.appendChild(linePath);
                 }
 
@@ -4206,7 +4251,7 @@
                     dot.setAttribute('data-proj-subject', node.code);
                     dot.setAttribute('cx', node.centerX.toFixed(1));
                     dot.setAttribute('cy', node.yProj.toFixed(1));
-                    dot.setAttribute('r', '3.4');
+                    dot.setAttribute('r', '3.1');
                     dot.setAttribute('fill', node.hitsGoal ? '#34d399' : '#f87171');
                     dot.setAttribute('stroke', '#0f172a');
                     dot.setAttribute('stroke-width', '1.3');
@@ -4254,12 +4299,21 @@
             if (clearAllBtn) clearAllBtn.addEventListener('click', () => requestAnimationFrame(renderGoalProjection));
 
             const projectionLegend = document.getElementById('goalProjectionLegend');
+            let isProjectionVisible = true;
             if (projectionLegend) {
                 projectionLegend.addEventListener('mouseenter', () => {
-                    layer.classList.add('projection-emphasized');
+                    if (isProjectionVisible) {
+                        layer.classList.add('projection-emphasized');
+                    }
                 });
                 projectionLegend.addEventListener('mouseleave', () => {
                     layer.classList.remove('projection-emphasized');
+                });
+                projectionLegend.addEventListener('click', () => {
+                    isProjectionVisible = !isProjectionVisible;
+                    layer.style.display = isProjectionVisible ? '' : 'none';
+                    projectionLegend.setAttribute('aria-pressed', String(isProjectionVisible));
+                    projectionLegend.classList.toggle('opacity-50', !isProjectionVisible);
                 });
             }
 
