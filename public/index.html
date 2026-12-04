@@ -144,6 +144,13 @@
             stroke-width: 1.6px;
             stroke-dasharray: 4 2;
         }
+        #goalProjectionLayer {
+            transition: opacity 180ms ease;
+        }
+        #goalProjectionLayer.projection-emphasized #goalProjectionLine {
+            opacity: 0.96 !important;
+            stroke-width: 2.2px !important;
+        }
         body.chart-focus-mode #mainNavbar,
         body.chart-focus-mode #heroSection,
         body.chart-focus-mode #featuresGridHeading,
@@ -1161,8 +1168,11 @@
                         <!-- Direct Two-Subject Bar Overlay Layer -->
                         <g id="subjectOverlayLayer" class="pointer-events-none" aria-hidden="true"></g>
 
-                        <!-- Linear Regression Goal Projection Line (Estimated Sunday Performance) -->
-                        <g id="goalProjectionLayer" class="pointer-events-none" aria-hidden="true"></g>
+                        <!-- Linear Regression Goal Projection Line (Estimated End-of-Week Hours) -->
+                        <g id="goalProjectionLayer" class="pointer-events-none" aria-hidden="true">
+                            <path id="goalProjectionLineGlow" d="M 102.5 25.7 C 157.5 25.7, 157.5 63.1, 212.5 63.1 C 267.5 63.1, 267.5 76.8, 322.5 76.8 C 377.5 76.8, 377.5 102.0, 432.5 102.0 C 487.5 102.0, 487.5 127.2, 542.5 127.2" fill="none" stroke="#38bdf8" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" opacity="0.14" />
+                            <path id="goalProjectionLine" d="M 102.5 25.7 C 157.5 25.7, 157.5 63.1, 212.5 63.1 C 267.5 63.1, 267.5 76.8, 322.5 76.8 C 377.5 76.8, 377.5 102.0, 432.5 102.0 C 487.5 102.0, 487.5 127.2, 542.5 127.2" fill="none" stroke="url(#goalProjectionLineGrad)" stroke-width="1.6" stroke-dasharray="4 3" stroke-linecap="round" stroke-linejoin="round" opacity="0.68" />
+                        </g>
 
                         <!-- In-SVG Color Legend -->
                         <g id="subjectChartLegend" transform="translate(65, 222)" aria-label="Subject color legend">
@@ -1202,6 +1212,15 @@
                             <linearGradient id="gradENG215" x1="0%" y1="0%" x2="0%" y2="100%">
                                 <stop offset="0%" stop-color="#fb7185" />
                                 <stop offset="100%" stop-color="#be123c" />
+                            </linearGradient>
+                            <linearGradient id="goalProjectionLineGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                                <stop offset="0%" stop-color="#7dd3fc" />
+                                <stop offset="50%" stop-color="#38bdf8" />
+                                <stop offset="100%" stop-color="#818cf8" />
+                            </linearGradient>
+                            <linearGradient id="goalProjectionAreaGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+                                <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.22" />
+                                <stop offset="100%" stop-color="#0f172a" stop-opacity="0.0" />
                             </linearGradient>
                         </defs>
                     </svg>
@@ -4117,7 +4136,19 @@
                 layer.innerHTML = '';
                 if (!visibleNodes.length) return;
 
-                // 1. Draw vertical dashed pace stems from current bar top to Sunday projection
+                function buildSmoothProjectionPath(nodes) {
+                    if (!nodes.length) return '';
+                    let d = 'M ' + nodes[0].centerX.toFixed(1) + ' ' + nodes[0].yProj.toFixed(1);
+                    for (let i = 0; i < nodes.length - 1; i++) {
+                        const p0 = nodes[i];
+                        const p1 = nodes[i + 1];
+                        const midX = ((p0.centerX + p1.centerX) / 2).toFixed(1);
+                        d += ' C ' + midX + ' ' + p0.yProj.toFixed(1) + ', ' + midX + ' ' + p1.yProj.toFixed(1) + ', ' + p1.centerX.toFixed(1) + ' ' + p1.yProj.toFixed(1);
+                    }
+                    return d;
+                }
+
+                // 1. Draw subtle vertical pace stems from current bar top to projected end-of-week hour
                 visibleNodes.forEach((node) => {
                     if (Math.abs(node.barY - node.yProj) >= 4) {
                         const stem = document.createElementNS(SVG_NS, 'line');
@@ -4126,41 +4157,60 @@
                         stem.setAttribute('x2', node.centerX.toFixed(1));
                         stem.setAttribute('y2', node.yProj.toFixed(1));
                         stem.setAttribute('stroke', node.hitsGoal ? '#34d399' : '#f87171');
-                        stem.setAttribute('stroke-width', '1.1');
-                        stem.setAttribute('stroke-dasharray', '2 2');
-                        stem.setAttribute('opacity', '0.6');
+                        stem.setAttribute('stroke-width', '1');
+                        stem.setAttribute('stroke-dasharray', '2 2.5');
+                        stem.setAttribute('opacity', '0.38');
                         layer.appendChild(stem);
                     }
                 });
 
-                // 2. Draw continuous 'Goal Projection' line across active columns
+                // 2. Draw smooth, subtle secondary trend line across active subject columns
                 if (visibleNodes.length >= 2) {
-                    const pathParts = visibleNodes.map((node, idx) =>
-                        (idx === 0 ? 'M ' : 'L ') + node.centerX.toFixed(1) + ' ' + node.yProj.toFixed(1)
-                    );
+                    const smoothD = buildSmoothProjectionPath(visibleNodes);
+                    const firstNode = visibleNodes[0];
+                    const lastNode = visibleNodes[visibleNodes.length - 1];
+
+                    const areaWhisper = document.createElementNS(SVG_NS, 'path');
+                    areaWhisper.setAttribute('d', smoothD + ' L ' + lastNode.centerX.toFixed(1) + ' 165 L ' + firstNode.centerX.toFixed(1) + ' 165 Z');
+                    areaWhisper.setAttribute('fill', 'url(#goalProjectionAreaGrad)');
+                    areaWhisper.setAttribute('opacity', '0.18');
+                    layer.appendChild(areaWhisper);
+
+                    const glowPath = document.createElementNS(SVG_NS, 'path');
+                    glowPath.setAttribute('id', 'goalProjectionLineGlow');
+                    glowPath.setAttribute('d', smoothD);
+                    glowPath.setAttribute('fill', 'none');
+                    glowPath.setAttribute('stroke', '#38bdf8');
+                    glowPath.setAttribute('stroke-width', '4');
+                    glowPath.setAttribute('stroke-linecap', 'round');
+                    glowPath.setAttribute('stroke-linejoin', 'round');
+                    glowPath.setAttribute('opacity', '0.14');
+                    layer.appendChild(glowPath);
+
                     const linePath = document.createElementNS(SVG_NS, 'path');
                     linePath.setAttribute('id', 'goalProjectionLine');
-                    linePath.setAttribute('d', pathParts.join(' '));
+                    linePath.setAttribute('d', smoothD);
                     linePath.setAttribute('fill', 'none');
-                    linePath.setAttribute('stroke', '#38bdf8');
-                    linePath.setAttribute('stroke-width', '2');
-                    linePath.setAttribute('stroke-dasharray', '5 3');
+                    linePath.setAttribute('stroke', 'url(#goalProjectionLineGrad)');
+                    linePath.setAttribute('stroke-width', '1.6');
+                    linePath.setAttribute('stroke-dasharray', '4 3');
                     linePath.setAttribute('stroke-linecap', 'round');
                     linePath.setAttribute('stroke-linejoin', 'round');
-                    linePath.setAttribute('opacity', '0.9');
+                    linePath.setAttribute('opacity', '0.68');
                     layer.appendChild(linePath);
                 }
 
-                // 3. Draw projected Sunday marker dots & compact estimate tags
+                // 3. Draw subtle projected end-of-week marker dots & compact estimate tags
                 visibleNodes.forEach((node) => {
                     const dot = document.createElementNS(SVG_NS, 'circle');
                     dot.setAttribute('data-proj-subject', node.code);
                     dot.setAttribute('cx', node.centerX.toFixed(1));
                     dot.setAttribute('cy', node.yProj.toFixed(1));
-                    dot.setAttribute('r', '4');
+                    dot.setAttribute('r', '3.4');
                     dot.setAttribute('fill', node.hitsGoal ? '#34d399' : '#f87171');
                     dot.setAttribute('stroke', '#0f172a');
-                    dot.setAttribute('stroke-width', '1.5');
+                    dot.setAttribute('stroke-width', '1.3');
+                    dot.setAttribute('opacity', '0.88');
                     layer.appendChild(dot);
 
                     const closeToRatio = Math.abs(node.yProj - node.ratioY) < 16;
@@ -4171,12 +4221,13 @@
                     label.setAttribute('x', (placeSide ? node.centerX + 30 : node.centerX).toFixed(1));
                     label.setAttribute('y', (placeSide ? Math.max(12, node.yProj + 3) : Math.max(11, node.yProj - 7)).toFixed(1));
                     label.setAttribute('fill', node.hitsGoal ? '#6ee7b7' : '#fda4af');
-                    label.setAttribute('font-size', '8');
+                    label.setAttribute('font-size', '7.8');
                     label.setAttribute('font-weight', 'bold');
                     label.setAttribute('text-anchor', placeSide ? 'start' : 'middle');
                     label.setAttribute('stroke', '#0f172a');
                     label.setAttribute('stroke-width', '2.4');
                     label.setAttribute('paint-order', 'stroke');
+                    label.setAttribute('opacity', '0.9');
                     label.textContent = node.projHours.toFixed(1) + 'h ' + (node.hitsGoal ? '✓' : '✗');
                     layer.appendChild(label);
                 });
@@ -4201,6 +4252,16 @@
             const clearAllBtn = document.getElementById('subjectClearAllBtn');
             if (selectAllBtn) selectAllBtn.addEventListener('click', () => requestAnimationFrame(renderGoalProjection));
             if (clearAllBtn) clearAllBtn.addEventListener('click', () => requestAnimationFrame(renderGoalProjection));
+
+            const projectionLegend = document.getElementById('goalProjectionLegend');
+            if (projectionLegend) {
+                projectionLegend.addEventListener('mouseenter', () => {
+                    layer.classList.add('projection-emphasized');
+                });
+                projectionLegend.addEventListener('mouseleave', () => {
+                    layer.classList.remove('projection-emphasized');
+                });
+            }
 
             // Dim projection layer slightly while actively dragging a bar, then restore & redraw on release
             chartSvg.addEventListener('pointerdown', () => {
