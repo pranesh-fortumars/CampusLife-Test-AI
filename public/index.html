@@ -78,7 +78,8 @@
                 animation: none !important;
             }
             #goalLineTooltip:not(.hidden),
-            #goalLineTooltip.goal-tooltip-copied #goalTooltipCopyIndicator {
+            #goalLineTooltip.goal-tooltip-copied #goalTooltipCopyIndicator,
+            #subjectIntensityHeatmapLayer [data-hotspot-beacon="true"] {
                 animation: none !important;
             }
         }
@@ -179,6 +180,30 @@
         }
         #goalProjectionLayer circle[data-proj-subject].proj-node-dimmed {
             opacity: 0.25 !important;
+        }
+        @keyframes subjectHotspotPulse {
+            0%, 100% {
+                opacity: 0.45;
+                transform: scale(0.92);
+            }
+            50% {
+                opacity: 0.95;
+                transform: scale(1.22);
+            }
+        }
+        #subjectIntensityHeatmapLayer {
+            transition: opacity 180ms ease;
+        }
+        #subjectIntensityHeatmapLayer [data-hotspot-beacon="true"] {
+            transform-box: fill-box;
+            transform-origin: center;
+            animation: subjectHotspotPulse 2.1s ease-in-out infinite;
+        }
+        #subjectIntensityHeatmapLayer.subject-heatmap-emphasized rect[data-heat-cell="true"] {
+            filter: saturate(1.28) brightness(1.14);
+        }
+        #subjectIntensityHeatmapLayer.subject-heatmap-emphasized [data-hotspot="true"] {
+            filter: drop-shadow(0 0 10px rgba(249, 115, 22, 0.72));
         }
         body.chart-focus-mode #mainNavbar,
         body.chart-focus-mode #heroSection,
@@ -794,6 +819,19 @@
                                 <span class="text-slate-400 font-medium">Activity Density</span>
                             </div>
                             <button type="button"
+                                    id="subjectHeatmapLegend"
+                                    aria-pressed="true"
+                                    class="flex items-center space-x-1.5 rounded-lg px-1.5 py-0.5 -mx-1.5 hover:bg-slate-900/80 transition cursor-pointer focus:outline-none focus:ring-1 focus:ring-orange-400/60"
+                                    title="Subject study-intensity heatmap & hot spots (warm orange/red = highest study concentration; click to toggle)">
+                                <span class="inline-flex items-center gap-0.5" aria-hidden="true">
+                                    <span class="w-2 h-2.5 rounded-sm bg-indigo-500/35 inline-block"></span>
+                                    <span class="w-2 h-2.5 rounded-sm bg-sky-400/55 inline-block"></span>
+                                    <span class="w-2 h-2.5 rounded-sm bg-amber-400/80 inline-block"></span>
+                                    <span class="w-2 h-2.5 rounded-sm bg-orange-500 ring-1 ring-red-400/70 inline-block"></span>
+                                </span>
+                                <span class="text-orange-300 font-semibold">Subject Heat Map: <span id="subjectHeatmapLegendSummary" class="text-amber-200">Hot Spot: CS201 (32%)</span></span>
+                            </button>
+                            <button type="button"
                                     id="goalProjectionLegend"
                                     aria-pressed="true"
                                     class="flex items-center space-x-1.5 rounded-lg px-1.5 py-0.5 -mx-1.5 hover:bg-slate-900/80 transition cursor-pointer focus:outline-none focus:ring-1 focus:ring-sky-400/60"
@@ -1104,6 +1142,62 @@
                             <rect data-day="Sun" data-band="0h-2.5h" data-density="0.18" x="536" y="122" width="79" height="41" rx="4" fill="#60a5fa" fill-opacity="0.06" />
                         </g>
 
+                        <!-- Subject Study-Hours Distribution & Intensity Hot-Spot Heatmap Layer -->
+                        <g id="subjectIntensityHeatmapLayer" class="pointer-events-none" aria-hidden="true">
+                            <!-- CS201 (Hot Spot: 5.5h / 32% of study time, max intensity) -->
+                            <g data-heatmap-subject="CS201" data-intensity="1.00" data-share="32%" data-hotspot="true">
+                                <title>CS201: 5.5h (32% share) — Hot Spot (Peak Study Intensity)</title>
+                                <ellipse cx="102.5" cy="96.0" rx="46" ry="70" fill="url(#subjectHotspotCoreGrad)" opacity="0.92" />
+                                <rect x="62.5" y="30" width="80" height="134" rx="8" fill="url(#subjectHotspotColumnGrad)" fill-opacity="0.32" stroke="#fb923c" stroke-opacity="0.52" stroke-width="1.1" />
+                                <rect data-heat-cell="true" x="64.5" y="32" width="76" height="23.5" rx="3.5" fill="#f97316" fill-opacity="0.26" />
+                                <rect data-heat-cell="true" x="64.5" y="57.5" width="76" height="23.5" rx="3.5" fill="#f97316" fill-opacity="0.24" />
+                                <rect data-heat-cell="true" x="64.5" y="83" width="76" height="23.5" rx="3.5" fill="#ef4444" fill-opacity="0.38" />
+                                <rect data-heat-cell="true" x="64.5" y="108.5" width="76" height="23.5" rx="3.5" fill="#f97316" fill-opacity="0.30" />
+                                <rect data-heat-cell="true" x="64.5" y="134" width="76" height="23.5" rx="3.5" fill="#ef4444" fill-opacity="0.34" />
+                                <circle data-hotspot-beacon="true" cx="135.5" cy="37.5" r="5.5" fill="#fb923c" fill-opacity="0.35" />
+                                <circle cx="135.5" cy="37.5" r="2.7" fill="#ef4444" stroke="#fed7aa" stroke-width="0.9" />
+                            </g>
+                            <!-- MATH204 (High Warm Zone: 4.0h / 24% share) -->
+                            <g data-heatmap-subject="MATH204" data-intensity="0.73" data-share="24%" data-hotspot="false">
+                                <title>MATH204: 4.0h (24% share) — High Intensity</title>
+                                <ellipse cx="212.5" cy="112.0" rx="40" ry="52" fill="url(#subjectWarmHaloGrad)" opacity="0.55" />
+                                <rect x="172.5" y="30" width="80" height="134" rx="8" fill="#f59e0b" fill-opacity="0.06" stroke="#fbbf24" stroke-opacity="0.22" stroke-width="0.8" />
+                                <rect data-heat-cell="true" x="174.5" y="32" width="76" height="23.5" rx="3.5" fill="#f59e0b" fill-opacity="0.14" />
+                                <rect data-heat-cell="true" x="174.5" y="57.5" width="76" height="23.5" rx="3.5" fill="#f59e0b" fill-opacity="0.18" />
+                                <rect data-heat-cell="true" x="174.5" y="83" width="76" height="23.5" rx="3.5" fill="#f59e0b" fill-opacity="0.18" />
+                                <rect data-heat-cell="true" x="174.5" y="108.5" width="76" height="23.5" rx="3.5" fill="#f97316" fill-opacity="0.24" />
+                                <rect data-heat-cell="true" x="174.5" y="134" width="76" height="23.5" rx="3.5" fill="#f59e0b" fill-opacity="0.18" />
+                            </g>
+                            <!-- CS310 (Moderate-Warm: 3.5h / 21% share) -->
+                            <g data-heatmap-subject="CS310" data-intensity="0.64" data-share="21%" data-hotspot="false">
+                                <title>CS310: 3.5h (21% share) — Moderate-Warm Intensity</title>
+                                <rect x="282.5" y="30" width="80" height="134" rx="8" fill="#38bdf8" fill-opacity="0.04" />
+                                <rect data-heat-cell="true" x="284.5" y="32" width="76" height="23.5" rx="3.5" fill="#f59e0b" fill-opacity="0.15" />
+                                <rect data-heat-cell="true" x="284.5" y="57.5" width="76" height="23.5" rx="3.5" fill="#38bdf8" fill-opacity="0.12" />
+                                <rect data-heat-cell="true" x="284.5" y="83" width="76" height="23.5" rx="3.5" fill="#38bdf8" fill-opacity="0.12" />
+                                <rect data-heat-cell="true" x="284.5" y="108.5" width="76" height="23.5" rx="3.5" fill="#38bdf8" fill-opacity="0.12" />
+                                <rect data-heat-cell="true" x="284.5" y="134" width="76" height="23.5" rx="3.5" fill="#38bdf8" fill-opacity="0.10" />
+                            </g>
+                            <!-- PHY102 (Moderate-Cool: 2.5h / 15% share) -->
+                            <g data-heatmap-subject="PHY102" data-intensity="0.45" data-share="15%" data-hotspot="false">
+                                <title>PHY102: 2.5h (15% share) — Moderate-Cool Intensity</title>
+                                <rect data-heat-cell="true" x="394.5" y="32" width="76" height="23.5" rx="3.5" fill="#38bdf8" fill-opacity="0.11" />
+                                <rect data-heat-cell="true" x="394.5" y="57.5" width="76" height="23.5" rx="3.5" fill="#6366f1" fill-opacity="0.09" />
+                                <rect data-heat-cell="true" x="394.5" y="83" width="76" height="23.5" rx="3.5" fill="#6366f1" fill-opacity="0.09" />
+                                <rect data-heat-cell="true" x="394.5" y="108.5" width="76" height="23.5" rx="3.5" fill="#6366f1" fill-opacity="0.09" />
+                                <rect data-heat-cell="true" x="394.5" y="134" width="76" height="23.5" rx="3.5" fill="#6366f1" fill-opacity="0.07" />
+                            </g>
+                            <!-- ENG215 (Low Intensity: 1.5h / 9% share) -->
+                            <g data-heatmap-subject="ENG215" data-intensity="0.27" data-share="9%" data-hotspot="false">
+                                <title>ENG215: 1.5h (9% share) — Low Study Intensity</title>
+                                <rect data-heat-cell="true" x="504.5" y="32" width="76" height="23.5" rx="3.5" fill="#6366f1" fill-opacity="0.07" />
+                                <rect data-heat-cell="true" x="504.5" y="57.5" width="76" height="23.5" rx="3.5" fill="#6366f1" fill-opacity="0.05" />
+                                <rect data-heat-cell="true" x="504.5" y="83" width="76" height="23.5" rx="3.5" fill="#6366f1" fill-opacity="0.05" />
+                                <rect data-heat-cell="true" x="504.5" y="108.5" width="76" height="23.5" rx="3.5" fill="#6366f1" fill-opacity="0.05" />
+                                <rect data-heat-cell="true" x="504.5" y="134" width="76" height="23.5" rx="3.5" fill="#6366f1" fill-opacity="0.04" />
+                            </g>
+                        </g>
+
                         <!-- Grid Lines -->
                         <line x1="40" y1="30" x2="620" y2="30" stroke="#334155" stroke-dasharray="3 3" />
                         <line x1="40" y1="75" x2="620" y2="75" stroke="#334155" stroke-dasharray="3 3" />
@@ -1282,6 +1376,21 @@
                             <linearGradient id="goalProjectionAreaGrad" x1="0%" y1="0%" x2="0%" y2="100%">
                                 <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.22" />
                                 <stop offset="100%" stop-color="#0f172a" stop-opacity="0.0" />
+                            </linearGradient>
+                            <radialGradient id="subjectHotspotCoreGrad" cx="50%" cy="50%" r="55%">
+                                <stop offset="0%" stop-color="#ef4444" stop-opacity="0.44" />
+                                <stop offset="48%" stop-color="#f97316" stop-opacity="0.24" />
+                                <stop offset="100%" stop-color="#f97316" stop-opacity="0.0" />
+                            </radialGradient>
+                            <radialGradient id="subjectWarmHaloGrad" cx="50%" cy="55%" r="55%">
+                                <stop offset="0%" stop-color="#f59e0b" stop-opacity="0.30" />
+                                <stop offset="60%" stop-color="#f59e0b" stop-opacity="0.10" />
+                                <stop offset="100%" stop-color="#f59e0b" stop-opacity="0.0" />
+                            </radialGradient>
+                            <linearGradient id="subjectHotspotColumnGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+                                <stop offset="0%" stop-color="#fb923c" stop-opacity="0.30" />
+                                <stop offset="55%" stop-color="#ef4444" stop-opacity="0.42" />
+                                <stop offset="100%" stop-color="#f97316" stop-opacity="0.18" />
                             </linearGradient>
                         </defs>
                     </svg>
@@ -4555,6 +4664,284 @@
             });
 
             renderGoalProjection();
+        })();
+
+        (function initSubjectIntensityHeatmap() {
+            const container = document.getElementById('subjectChartContainer');
+            const chartSvg = document.getElementById('subjectChartSvg');
+            const layer = document.getElementById('subjectIntensityHeatmapLayer');
+            const legendBtn = document.getElementById('subjectHeatmapLegend');
+            const legendSummaryEl = document.getElementById('subjectHeatmapLegendSummary');
+            const sortSelect = document.getElementById('subjectSortSelect');
+            if (!container || !chartSvg || !layer) return;
+
+            const SVG_NS = 'http://www.w3.org/2000/svg';
+            const DAY_LABELS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri'];
+            let isHeatmapVisible = true;
+
+            function getThermalStyle(score) {
+                if (score >= 0.78) {
+                    return {
+                        fill: '#ef4444',
+                        opacity: (0.28 + score * 0.16).toFixed(2)
+                    };
+                }
+                if (score >= 0.56) {
+                    return {
+                        fill: '#f97316',
+                        opacity: (0.18 + score * 0.14).toFixed(2)
+                    };
+                }
+                if (score >= 0.36) {
+                    return {
+                        fill: '#f59e0b',
+                        opacity: (0.12 + score * 0.12).toFixed(2)
+                    };
+                }
+                if (score >= 0.20) {
+                    return {
+                        fill: '#38bdf8',
+                        opacity: (0.09 + score * 0.10).toFixed(2)
+                    };
+                }
+                return {
+                    fill: '#6366f1',
+                    opacity: (0.04 + score * 0.08).toFixed(2)
+                };
+            }
+
+            function renderSubjectIntensityHeatmap() {
+                const bars = Array.from(chartSvg.querySelectorAll('rect.subject-main-bar[data-subject]'));
+                layer.innerHTML = '';
+
+                const items = [];
+                let totalLogged = 0;
+                let maxLogged = 0;
+                let maxDailySlice = 0;
+
+                bars.forEach((bar) => {
+                    if (bar.style.display === 'none') return;
+                    const code = bar.getAttribute('data-subject') || '';
+                    const logged = Math.max(0, parseFloat(bar.getAttribute('data-logged') || '0') || 0);
+                    const barX = parseFloat(bar.getAttribute('x') || '0');
+                    const barY = parseFloat(bar.getAttribute('y') || '165');
+                    const centerX = barX + 27.5;
+
+                    const baseDaily = (typeof SHARED_DAILY_SUBJECT_LOGS !== 'undefined' && SHARED_DAILY_SUBJECT_LOGS[code])
+                        ? SHARED_DAILY_SUBJECT_LOGS[code]
+                        : [0.5, 0.5, 0.5, 0.5, 0.5];
+                    const baseSum = baseDaily.reduce((a, b) => a + b, 0);
+                    const scale = baseSum > 0 ? (logged / baseSum) : 1;
+                    const scaledDaily = baseDaily.map((h) => h * scale);
+
+                    totalLogged += logged;
+                    if (logged > maxLogged) maxLogged = logged;
+                    scaledDaily.forEach((v) => {
+                        if (v > maxDailySlice) maxDailySlice = v;
+                    });
+
+                    items.push({
+                        code: code,
+                        logged: logged,
+                        barX: barX,
+                        barY: barY,
+                        centerX: centerX,
+                        daily: scaledDaily
+                    });
+                });
+
+                items.sort((a, b) => a.centerX - b.centerX);
+
+                if (!items.length || maxLogged <= 0) {
+                    if (legendSummaryEl) {
+                        legendSummaryEl.textContent = 'No active data';
+                        legendSummaryEl.className = 'text-slate-400';
+                    }
+                    return;
+                }
+
+                const hotspots = [];
+
+                items.forEach((item) => {
+                    const relIntensity = maxLogged > 0 ? (item.logged / maxLogged) : 0;
+                    const sharePct = totalLogged > 0 ? Math.round((item.logged / totalLogged) * 100) : 0;
+                    const isHotspot = item.logged > 0 && relIntensity >= 0.85;
+                    const isWarmHigh = !isHotspot && item.logged > 0 && relIntensity >= 0.65;
+
+                    if (isHotspot) {
+                        hotspots.push({ code: item.code, sharePct: sharePct, logged: item.logged });
+                    }
+
+                    const group = document.createElementNS(SVG_NS, 'g');
+                    group.setAttribute('data-heatmap-subject', item.code);
+                    group.setAttribute('data-intensity', relIntensity.toFixed(2));
+                    group.setAttribute('data-share', sharePct + '%');
+                    group.setAttribute('data-hotspot', String(isHotspot));
+
+                    const titleEl = document.createElementNS(SVG_NS, 'title');
+                    const tierLabel = isHotspot
+                        ? 'Hot Spot (Peak Study Intensity)'
+                        : isWarmHigh
+                            ? 'High Intensity'
+                            : relIntensity >= 0.45
+                                ? 'Moderate Intensity'
+                                : 'Low Study Intensity';
+                    titleEl.textContent = item.code + ': ' + item.logged.toFixed(1) + 'h (' + sharePct + '% share) — ' + tierLabel;
+                    group.appendChild(titleEl);
+
+                    if (isHotspot) {
+                        const glow = document.createElementNS(SVG_NS, 'ellipse');
+                        const glowCy = Math.max(66, Math.min(126, (item.barY + 165) / 2 - 12));
+                        glow.setAttribute('cx', item.centerX.toFixed(1));
+                        glow.setAttribute('cy', glowCy.toFixed(1));
+                        glow.setAttribute('rx', '46');
+                        glow.setAttribute('ry', '70');
+                        glow.setAttribute('fill', 'url(#subjectHotspotCoreGrad)');
+                        glow.setAttribute('opacity', '0.92');
+                        group.appendChild(glow);
+
+                        const frame = document.createElementNS(SVG_NS, 'rect');
+                        frame.setAttribute('x', (item.centerX - 40).toFixed(1));
+                        frame.setAttribute('y', '30');
+                        frame.setAttribute('width', '80');
+                        frame.setAttribute('height', '134');
+                        frame.setAttribute('rx', '8');
+                        frame.setAttribute('fill', 'url(#subjectHotspotColumnGrad)');
+                        frame.setAttribute('fill-opacity', '0.32');
+                        frame.setAttribute('stroke', '#fb923c');
+                        frame.setAttribute('stroke-opacity', '0.52');
+                        frame.setAttribute('stroke-width', '1.1');
+                        group.appendChild(frame);
+                    } else if (isWarmHigh) {
+                        const halo = document.createElementNS(SVG_NS, 'ellipse');
+                        halo.setAttribute('cx', item.centerX.toFixed(1));
+                        halo.setAttribute('cy', '112.0');
+                        halo.setAttribute('rx', '40');
+                        halo.setAttribute('ry', '52');
+                        halo.setAttribute('fill', 'url(#subjectWarmHaloGrad)');
+                        halo.setAttribute('opacity', '0.55');
+                        group.appendChild(halo);
+
+                        const warmFrame = document.createElementNS(SVG_NS, 'rect');
+                        warmFrame.setAttribute('x', (item.centerX - 40).toFixed(1));
+                        warmFrame.setAttribute('y', '30');
+                        warmFrame.setAttribute('width', '80');
+                        warmFrame.setAttribute('height', '134');
+                        warmFrame.setAttribute('rx', '8');
+                        warmFrame.setAttribute('fill', '#f59e0b');
+                        warmFrame.setAttribute('fill-opacity', '0.06');
+                        warmFrame.setAttribute('stroke', '#fbbf24');
+                        warmFrame.setAttribute('stroke-opacity', '0.22');
+                        warmFrame.setAttribute('stroke-width', '0.8');
+                        group.appendChild(warmFrame);
+                    }
+
+                    // Draw 5 horizontal intensity bands representing study-hour distribution across Mon–Fri
+                    for (let bandIdx = 0; bandIdx < 5; bandIdx++) {
+                        const sliceVal = item.daily[bandIdx] || 0;
+                        const sliceRel = maxDailySlice > 0 ? (sliceVal / maxDailySlice) : 0;
+                        const cellScore = Math.max(0.05, Math.min(1, relIntensity * 0.55 + sliceRel * 0.45));
+                        const style = getThermalStyle(cellScore);
+
+                        const cell = document.createElementNS(SVG_NS, 'rect');
+                        cell.setAttribute('data-heat-cell', 'true');
+                        cell.setAttribute('data-heat-day', DAY_LABELS[bandIdx] || ('D' + (bandIdx + 1)));
+                        cell.setAttribute('x', (item.centerX - 38).toFixed(1));
+                        cell.setAttribute('y', (32 + bandIdx * 25.5).toFixed(1));
+                        cell.setAttribute('width', '76');
+                        cell.setAttribute('height', '23.5');
+                        cell.setAttribute('rx', '3.5');
+                        cell.setAttribute('fill', style.fill);
+                        cell.setAttribute('fill-opacity', style.opacity);
+                        group.appendChild(cell);
+                    }
+
+                    if (isHotspot) {
+                        const pulseRing = document.createElementNS(SVG_NS, 'circle');
+                        pulseRing.setAttribute('data-hotspot-beacon', 'true');
+                        pulseRing.setAttribute('cx', (item.centerX + 33).toFixed(1));
+                        pulseRing.setAttribute('cy', '37.5');
+                        pulseRing.setAttribute('r', '5.5');
+                        pulseRing.setAttribute('fill', '#fb923c');
+                        pulseRing.setAttribute('fill-opacity', '0.35');
+                        group.appendChild(pulseRing);
+
+                        const coreDot = document.createElementNS(SVG_NS, 'circle');
+                        coreDot.setAttribute('cx', (item.centerX + 33).toFixed(1));
+                        coreDot.setAttribute('cy', '37.5');
+                        coreDot.setAttribute('r', '2.7');
+                        coreDot.setAttribute('fill', '#ef4444');
+                        coreDot.setAttribute('stroke', '#fed7aa');
+                        coreDot.setAttribute('stroke-width', '0.9');
+                        group.appendChild(coreDot);
+                    }
+
+                    layer.appendChild(group);
+                });
+
+                if (legendSummaryEl) {
+                    if (hotspots.length === 1) {
+                        legendSummaryEl.textContent = 'Hot Spot: ' + hotspots[0].code + ' (' + hotspots[0].sharePct + '%)';
+                        legendSummaryEl.className = 'text-amber-200';
+                    } else if (hotspots.length > 1) {
+                        legendSummaryEl.textContent = 'Hot Spots: ' + hotspots.map((h) => h.code).join(', ');
+                        legendSummaryEl.className = 'text-amber-200';
+                    } else {
+                        legendSummaryEl.textContent = 'Balanced (' + items.length + ' subjects)';
+                        legendSummaryEl.className = 'text-sky-300';
+                    }
+                }
+            }
+
+            document.addEventListener('subjectChartDataUpdated', () => {
+                requestAnimationFrame(renderSubjectIntensityHeatmap);
+            });
+            chartSvg.addEventListener('subjectBarsReordered', () => {
+                requestAnimationFrame(renderSubjectIntensityHeatmap);
+            });
+            if (sortSelect) {
+                sortSelect.addEventListener('change', () => {
+                    requestAnimationFrame(renderSubjectIntensityHeatmap);
+                });
+            }
+            container.querySelectorAll('.subject-filter-checkbox').forEach((cb) => {
+                cb.addEventListener('change', renderSubjectIntensityHeatmap);
+            });
+            const selectAllBtn = document.getElementById('subjectSelectAllBtn');
+            const clearAllBtn = document.getElementById('subjectClearAllBtn');
+            if (selectAllBtn) selectAllBtn.addEventListener('click', () => requestAnimationFrame(renderSubjectIntensityHeatmap));
+            if (clearAllBtn) clearAllBtn.addEventListener('click', () => requestAnimationFrame(renderSubjectIntensityHeatmap));
+
+            if (legendBtn) {
+                legendBtn.addEventListener('mouseenter', () => {
+                    if (isHeatmapVisible) {
+                        layer.classList.add('subject-heatmap-emphasized');
+                    }
+                });
+                legendBtn.addEventListener('mouseleave', () => {
+                    layer.classList.remove('subject-heatmap-emphasized');
+                });
+                legendBtn.addEventListener('click', () => {
+                    isHeatmapVisible = !isHeatmapVisible;
+                    layer.style.display = isHeatmapVisible ? '' : 'none';
+                    legendBtn.setAttribute('aria-pressed', String(isHeatmapVisible));
+                    legendBtn.classList.toggle('opacity-50', !isHeatmapVisible);
+                });
+            }
+
+            chartSvg.addEventListener('pointerdown', () => {
+                layer.style.opacity = '0.45';
+            });
+            window.addEventListener('pointerup', () => {
+                layer.style.opacity = '1';
+                requestAnimationFrame(renderSubjectIntensityHeatmap);
+            });
+            window.addEventListener('pointercancel', () => {
+                layer.style.opacity = '1';
+                requestAnimationFrame(renderSubjectIntensityHeatmap);
+            });
+
+            renderSubjectIntensityHeatmap();
         })();
 
         (function initSubjectOverlayComparison() {
