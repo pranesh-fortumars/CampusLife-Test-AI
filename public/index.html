@@ -1468,6 +1468,15 @@
                                     <span id="subjectOverlayDeltaPill" class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-violet-500/20 text-violet-200 border border-violet-500/35">
                                         CS201 +1.5h ahead of MATH204
                                     </span>
+                                    <span id="subjectOverlayCorrBadge"
+                                          data-correlation="0.97"
+                                          data-corr-strength="strong-positive"
+                                          title="Pearson correlation coefficient (r = +0.97) across 4-Week Trend: CS201 and MATH204 move closely in sync."
+                                          class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-500/15 text-emerald-300 border border-emerald-500/35">
+                                        <span>Trend r = +0.97</span>
+                                        <span aria-hidden="true">·</span>
+                                        <span>Strong Match</span>
+                                    </span>
                                     <span id="subjectOverlayFilterNote" class="hidden px-2 py-0.5 rounded-full text-[10px] font-semibold bg-amber-500/15 text-amber-300 border border-amber-500/30">
                                         Hidden in bar filter
                                     </span>
@@ -5310,6 +5319,7 @@
             const legendText = document.getElementById('subjectOverlayLegendText');
 
             const deltaPill = document.getElementById('subjectOverlayDeltaPill');
+            const corrBadge = document.getElementById('subjectOverlayCorrBadge');
             const filterNote = document.getElementById('subjectOverlayFilterNote');
             const kpiLogged = document.getElementById('overlayKpiLogged');
             const kpiLoggedDiff = document.getElementById('overlayKpiLoggedDiff');
@@ -5434,6 +5444,92 @@
                     fourWkTotal: fourWkTotal,
                     fourWkAvg: fourWkAvg
                 };
+            }
+
+            function computePearsonCorrelation(valuesA, valuesB) {
+                const n = Math.min(Array.isArray(valuesA) ? valuesA.length : 0, Array.isArray(valuesB) ? valuesB.length : 0);
+                if (n < 2) return 0;
+
+                let sumA = 0;
+                let sumB = 0;
+                for (let i = 0; i < n; i++) {
+                    sumA += valuesA[i];
+                    sumB += valuesB[i];
+                }
+                const meanA = sumA / n;
+                const meanB = sumB / n;
+
+                let num = 0;
+                let denomA = 0;
+                let denomB = 0;
+                for (let i = 0; i < n; i++) {
+                    const da = valuesA[i] - meanA;
+                    const db = valuesB[i] - meanB;
+                    num += da * db;
+                    denomA += da * da;
+                    denomB += db * db;
+                }
+                const denom = Math.sqrt(denomA * denomB);
+                if (!denom || !Number.isFinite(denom)) return 0;
+                return Math.max(-1, Math.min(1, num / denom));
+            }
+
+            function updateCorrelationBadge(snapA, snapB) {
+                if (!corrBadge) return;
+                const isDailyMode = overlayMode === 'daily';
+                const seriesA = isDailyMode
+                    ? snapA.dailyCumulative.map((d) => typeof d.dayHours === 'number' ? d.dayHours : d.hours)
+                    : snapA.weeks.map((w) => w.hours);
+                const seriesB = isDailyMode
+                    ? snapB.dailyCumulative.map((d) => typeof d.dayHours === 'number' ? d.dayHours : d.hours)
+                    : snapB.weeks.map((w) => w.hours);
+
+                const r = computePearsonCorrelation(seriesA, seriesB);
+                const roundedR = Math.round(r * 100) / 100;
+                const safeR = Math.abs(roundedR) < 0.005 ? 0 : roundedR;
+                const formattedR = (safeR >= 0 ? '+' : '') + safeR.toFixed(2);
+
+                let matchLabel = 'Weak Match';
+                let strengthKey = 'weak';
+                let badgeClasses = 'inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-slate-800 text-slate-300 border border-slate-600/70';
+                let summaryDesc = 'show little linear alignment';
+
+                if (safeR >= 0.7) {
+                    matchLabel = 'Strong Match';
+                    strengthKey = 'strong-positive';
+                    badgeClasses = 'inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-500/15 text-emerald-300 border border-emerald-500/35';
+                    summaryDesc = 'move closely in sync';
+                } else if (safeR >= 0.3) {
+                    matchLabel = 'Moderate Match';
+                    strengthKey = 'moderate-positive';
+                    badgeClasses = 'inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-sky-500/15 text-sky-300 border border-sky-500/35';
+                    summaryDesc = 'tend to rise and dip together';
+                } else if (safeR <= -0.7) {
+                    matchLabel = 'Inverse Trend';
+                    strengthKey = 'strong-negative';
+                    badgeClasses = 'inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-rose-500/15 text-rose-300 border border-rose-500/35';
+                    summaryDesc = 'move in strong opposite directions';
+                } else if (safeR <= -0.3) {
+                    matchLabel = 'Diverging';
+                    strengthKey = 'moderate-negative';
+                    badgeClasses = 'inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-500/15 text-amber-300 border border-amber-500/35';
+                    summaryDesc = 'tend to diverge across intervals';
+                }
+
+                const modeText = isDailyMode ? 'Mon–Fri Daily Pace' : '4-Week Trend';
+                const prefixText = isDailyMode ? 'Pace' : 'Trend';
+                corrBadge.className = badgeClasses;
+                corrBadge.setAttribute('data-correlation', safeR.toFixed(2));
+                corrBadge.setAttribute('data-corr-strength', strengthKey);
+                corrBadge.setAttribute(
+                    'title',
+                    'Pearson correlation coefficient (r = ' + formattedR + ') across ' + modeText + ': ' +
+                    snapA.code + ' and ' + snapB.code + ' ' + summaryDesc + '.'
+                );
+                corrBadge.innerHTML =
+                    '<span>' + prefixText + ' r = ' + formattedR + '</span>' +
+                    '<span aria-hidden="true">·</span>' +
+                    '<span>' + matchLabel + '</span>';
             }
 
             function buildSmoothAreaPaths(coords, baselineY) {
@@ -5921,6 +6017,7 @@
                         deltaPill.textContent = snapB.code + ' +' + Math.abs(loggedDiff).toFixed(1) + 'h ahead of ' + snapA.code;
                     }
                 }
+                updateCorrelationBadge(snapA, snapB);
 
                 if (kpiLogged) kpiLogged.textContent = snapA.logged.toFixed(1) + 'h vs ' + snapB.logged.toFixed(1) + 'h';
                 if (kpiLoggedDiff) {
