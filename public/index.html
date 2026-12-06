@@ -205,10 +205,22 @@
         #subjectIntensityHeatmapLayer.subject-heatmap-emphasized [data-hotspot="true"] {
             filter: drop-shadow(0 0 10px rgba(249, 115, 22, 0.72));
         }
+        #floatingPomodoroWidget {
+            font-variant-numeric: tabular-nums;
+        }
+        #pomodoroRingProgress {
+            transition: stroke-dashoffset 280ms linear, stroke 200ms ease;
+        }
+        @media (prefers-reduced-motion: reduce) {
+            #pomodoroRingProgress {
+                transition: none !important;
+            }
+        }
         body.chart-focus-mode #mainNavbar,
         body.chart-focus-mode #heroSection,
         body.chart-focus-mode #featuresGridHeading,
         body.chart-focus-mode #featuresCardsGrid,
+        body.chart-focus-mode #academicPriorityContainer,
         body.chart-focus-mode #academicPrioritySection,
         body.chart-focus-mode #mainFooter {
             display: none !important;
@@ -1716,8 +1728,9 @@
                 </div>
             </div>
 
-            <!-- Automated Academic Priority Ranker & Optimal Daily Study Schedule -->
-            <div id="academicPrioritySection" class="mt-8 bg-slate-800/60 border border-slate-700/80 rounded-3xl p-6 md:p-8 transition-all duration-200">
+            <!-- Automated Academic Priority Ranker & Optimal Daily Study Schedule + Floating Pomodoro Widget -->
+            <div id="academicPriorityContainer" class="relative mt-8">
+            <div id="academicPrioritySection" class="bg-slate-800/60 border border-slate-700/80 rounded-3xl p-6 md:p-8 transition-all duration-200">
                 <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-5 border-b border-slate-700/70">
                     <div>
                         <div class="flex flex-wrap items-center gap-2.5">
@@ -1796,6 +1809,172 @@
                         <div id="priorityDailySchedule" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
                     </div>
                 </div>
+            </div>
+
+            <!-- Floating Pomodoro Study Timer Widget (Integrated with Selected Subject Weekly Goal) -->
+            <aside id="floatingPomodoroWidget"
+                   aria-label="Floating Pomodoro study timer"
+                   data-state="idle"
+                   data-pinned="false"
+                   class="sticky bottom-4 z-30 ml-auto mt-5 w-full sm:w-[376px] rounded-2xl bg-slate-950/95 border border-indigo-500/45 shadow-2xl shadow-black/80 backdrop-blur-xl transition-all duration-200">
+
+                <!-- Collapsed Floating Pill View -->
+                <div id="pomodoroCollapsedView" class="hidden px-3.5 py-2.5 flex items-center justify-between gap-2.5">
+                    <div class="flex items-center gap-2 min-w-0">
+                        <span id="pomodoroMiniDot" class="w-2.5 h-2.5 rounded-full bg-indigo-400 shrink-0"></span>
+                        <span id="pomodoroMiniSubject" class="text-xs font-extrabold text-white truncate">CS201</span>
+                        <span id="pomodoroMiniGoalPct" class="px-1.5 py-0.5 rounded-md text-[10px] font-bold bg-indigo-500/20 text-indigo-300 border border-indigo-500/30">92%</span>
+                        <span id="pomodoroMiniTime" class="text-xs font-extrabold text-slate-100 ml-0.5">25:00</span>
+                    </div>
+                    <div class="flex items-center gap-1.5 shrink-0">
+                        <button type="button"
+                                id="pomodoroMiniStartBtn"
+                                aria-label="Start or pause Pomodoro timer"
+                                class="w-7 h-7 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white flex items-center justify-center transition cursor-pointer focus:outline-none focus:ring-2 focus:ring-indigo-400">
+                            <svg id="pomodoroMiniPlayIcon" class="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 20 20"><path d="M6.3 2.841A1.5 1.5 0 004 4.11V15.89a1.5 1.5 0 002.3 1.269l9.344-5.89a1.5 1.5 0 000-2.538L6.3 2.84z"/></svg>
+                            <svg id="pomodoroMiniPauseIcon" class="w-3.5 h-3.5 hidden" fill="currentColor" viewBox="0 0 20 20"><path d="M5.75 3a.75.75 0 00-.75.75v12.5c0 .414.336.75.75.75h1.5a.75.75 0 00.75-.75V3.75A.75.75 0 007.25 3h-1.5zm6 0a.75.75 0 00-.75.75v12.5c0 .414.336.75.75.75h1.5a.75.75 0 00.75-.75V3.75a.75.75 0 00-.75-.75h-1.5z"/></svg>
+                        </button>
+                        <button type="button"
+                                id="pomodoroMiniLogBtn"
+                                title="One-tap log Pomodoro session to selected subject"
+                                class="px-2 py-1 rounded-lg bg-emerald-600/90 hover:bg-emerald-500 text-white text-[11px] font-bold transition cursor-pointer focus:outline-none focus:ring-2 focus:ring-emerald-400">
+                            +Log
+                        </button>
+                        <button type="button"
+                                id="pomodoroExpandBtn"
+                                aria-label="Expand Pomodoro timer widget"
+                                class="p-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white transition cursor-pointer focus:outline-none focus:ring-2 focus:ring-indigo-400">
+                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 8V4m0 0h4M4 4l5 5m11-1V4m0 0h-4m4 0l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5l-5-5m5 5v-4m0 4h-4"/></svg>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Expanded Floating Card View -->
+                <div id="pomodoroExpandedView" class="p-4 space-y-3">
+                    <!-- Header -->
+                    <div class="flex items-center justify-between gap-2 pb-2.5 border-b border-slate-800/90">
+                        <div class="flex items-center gap-2 min-w-0">
+                            <span id="pomodoroStatusDot" class="w-2.5 h-2.5 rounded-full bg-indigo-400 shrink-0"></span>
+                            <div class="min-w-0">
+                                <div class="flex items-center gap-1.5">
+                                    <h5 class="text-xs font-extrabold text-white tracking-tight truncate">Pomodoro Study Timer</h5>
+                                    <span id="pomodoroSessionCountBadge" class="px-1.5 py-0.5 rounded-full text-[9.5px] font-bold bg-slate-800 text-slate-300 border border-slate-700">0 logged</span>
+                                </div>
+                                <p id="pomodoroStatusSubtitle" class="text-[10px] text-slate-400 truncate">Synced with selected subject's weekly goal</p>
+                            </div>
+                        </div>
+                        <div class="flex items-center gap-1 shrink-0">
+                            <button type="button"
+                                    id="pomodoroPinFloatBtn"
+                                    aria-pressed="false"
+                                    title="Pin timer to bottom-right corner while scrolling"
+                                    class="p-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-slate-400 hover:text-indigo-300 border border-slate-800 transition cursor-pointer focus:outline-none focus:ring-2 focus:ring-indigo-400">
+                                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z"/></svg>
+                            </button>
+                            <button type="button"
+                                    id="pomodoroCollapseBtn"
+                                    aria-label="Minimize Pomodoro timer widget"
+                                    title="Minimize widget"
+                                    class="p-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-slate-400 hover:text-white border border-slate-800 transition cursor-pointer focus:outline-none focus:ring-2 focus:ring-indigo-400">
+                                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Subject Quick Selector Pills -->
+                    <div class="flex items-center gap-1 overflow-x-auto pb-0.5" role="group" aria-label="Select subject for Pomodoro goal integration">
+                        <button type="button" data-pomodoro-subject="CS201" aria-pressed="true" class="pomodoro-subject-pill px-2 py-1 rounded-lg text-[10.5px] font-extrabold bg-indigo-600 text-white border border-indigo-400/50 transition cursor-pointer shrink-0">CS201</button>
+                        <button type="button" data-pomodoro-subject="MATH204" aria-pressed="false" class="pomodoro-subject-pill px-2 py-1 rounded-lg text-[10.5px] font-bold bg-slate-900 text-slate-300 hover:text-white border border-slate-700/80 transition cursor-pointer shrink-0">MATH204</button>
+                        <button type="button" data-pomodoro-subject="CS310" aria-pressed="false" class="pomodoro-subject-pill px-2 py-1 rounded-lg text-[10.5px] font-bold bg-slate-900 text-slate-300 hover:text-white border border-slate-700/80 transition cursor-pointer shrink-0">CS310</button>
+                        <button type="button" data-pomodoro-subject="PHY102" aria-pressed="false" class="pomodoro-subject-pill px-2 py-1 rounded-lg text-[10.5px] font-bold bg-slate-900 text-slate-300 hover:text-white border border-slate-700/80 transition cursor-pointer shrink-0">PHY102</button>
+                        <button type="button" data-pomodoro-subject="ENG215" aria-pressed="false" class="pomodoro-subject-pill px-2 py-1 rounded-lg text-[10.5px] font-bold bg-slate-900 text-slate-300 hover:text-white border border-slate-700/80 transition cursor-pointer shrink-0">ENG215</button>
+                    </div>
+
+                    <!-- Weekly Goal Integration Card -->
+                    <div id="pomodoroGoalCard" class="rounded-xl bg-slate-900/90 border border-slate-800 px-3 py-2.5 space-y-1.5">
+                        <div class="flex items-center justify-between gap-2">
+                            <div class="flex items-center gap-1.5 min-w-0">
+                                <span id="pomodoroGoalSubjectDot" class="w-2 h-2 rounded-full bg-indigo-500 shrink-0"></span>
+                                <span id="pomodoroGoalSubjectTitle" class="text-[11px] font-bold text-slate-100 truncate">CS201 · Data Structures</span>
+                            </div>
+                            <span id="pomodoroGoalPctBadge" class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-indigo-500/20 text-indigo-300 border border-indigo-400/35 shrink-0">92%</span>
+                        </div>
+                        <div class="relative w-full h-2 rounded-full bg-slate-800 overflow-hidden" aria-label="Selected subject weekly goal progress">
+                            <div id="pomodoroGoalBarCurrent" class="h-full rounded-full bg-indigo-500 transition-all duration-300" style="width: 92%"></div>
+                            <div id="pomodoroGoalBarPreview" class="absolute top-0 bottom-0 bg-emerald-400/60 transition-all duration-300" style="left: 92%; width: 7%"></div>
+                        </div>
+                        <div class="flex items-center justify-between gap-2 text-[10px]">
+                            <span id="pomodoroGoalHoursText" class="text-slate-300 font-semibold">5.5h / 6h logged</span>
+                            <span id="pomodoroGoalRemainingText" class="text-amber-300 font-bold">0.5h left (~2×25m)</span>
+                        </div>
+                    </div>
+
+                    <!-- Circular Timer Display & Controls -->
+                    <div class="flex items-center gap-3.5 bg-slate-900/75 border border-slate-800/90 rounded-xl px-3 py-2.5">
+                        <div class="relative w-16 h-16 shrink-0 flex items-center justify-center">
+                            <svg class="w-16 h-16 -rotate-90" viewBox="0 0 60 60" aria-hidden="true">
+                                <circle cx="30" cy="30" r="24" fill="none" stroke="#1e293b" stroke-width="4.5" />
+                                <circle id="pomodoroRingProgress" cx="30" cy="30" r="24" fill="none" stroke="#6366f1" stroke-width="4.5" stroke-linecap="round" stroke-dasharray="150.8" stroke-dashoffset="0" />
+                            </svg>
+                            <div class="absolute inset-0 flex flex-col items-center justify-center">
+                                <span id="pomodoroTimeDisplay" class="text-sm font-extrabold text-white leading-none">25:00</span>
+                                <span id="pomodoroModeTag" class="text-[8.5px] font-bold uppercase tracking-wider text-indigo-300 mt-0.5">Focus</span>
+                            </div>
+                        </div>
+
+                        <div class="flex-1 min-w-0 space-y-2">
+                            <!-- Mode & Duration Presets -->
+                            <div class="flex flex-wrap items-center gap-1">
+                                <button type="button" data-pomodoro-preset="15" class="pomodoro-preset-btn px-1.5 py-0.5 rounded-md text-[10px] font-bold bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 transition cursor-pointer">15m</button>
+                                <button type="button" data-pomodoro-preset="25" class="pomodoro-preset-btn px-1.5 py-0.5 rounded-md text-[10px] font-bold bg-indigo-600/30 text-indigo-200 border border-indigo-400/50 transition cursor-pointer">25m</button>
+                                <button type="button" data-pomodoro-preset="30" class="pomodoro-preset-btn px-1.5 py-0.5 rounded-md text-[10px] font-bold bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 transition cursor-pointer">30m</button>
+                                <button type="button" data-pomodoro-preset="50" class="pomodoro-preset-btn px-1.5 py-0.5 rounded-md text-[10px] font-bold bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 transition cursor-pointer">50m</button>
+                                <button type="button" id="pomodoroBreakToggleBtn" class="ml-auto px-1.5 py-0.5 rounded-md text-[10px] font-bold bg-slate-800 hover:bg-slate-700 text-sky-300 border border-sky-500/30 transition cursor-pointer">5m Break</button>
+                            </div>
+
+                            <!-- Start / Pause & Reset -->
+                            <div class="flex items-center gap-1.5">
+                                <button type="button"
+                                        id="pomodoroStartPauseBtn"
+                                        class="flex-1 inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold shadow-md shadow-indigo-600/25 transition cursor-pointer focus:outline-none focus:ring-2 focus:ring-indigo-400">
+                                    <svg id="pomodoroPlayIcon" class="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 20 20"><path d="M6.3 2.841A1.5 1.5 0 004 4.11V15.89a1.5 1.5 0 002.3 1.269l9.344-5.89a1.5 1.5 0 000-2.538L6.3 2.84z"/></svg>
+                                    <svg id="pomodoroPauseIcon" class="w-3.5 h-3.5 hidden" fill="currentColor" viewBox="0 0 20 20"><path d="M5.75 3a.75.75 0 00-.75.75v12.5c0 .414.336.75.75.75h1.5a.75.75 0 00.75-.75V3.75A.75.75 0 007.25 3h-1.5zm6 0a.75.75 0 00-.75.75v12.5c0 .414.336.75.75.75h1.5a.75.75 0 00.75-.75V3.75a.75.75 0 00-.75-.75h-1.5z"/></svg>
+                                    <span id="pomodoroStartPauseLabel">Start Focus</span>
+                                </button>
+                                <button type="button"
+                                        id="pomodoroResetBtn"
+                                        aria-label="Reset Pomodoro timer"
+                                        title="Reset timer"
+                                        class="px-2.5 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white text-xs font-semibold border border-slate-700 transition cursor-pointer focus:outline-none focus:ring-2 focus:ring-slate-500">
+                                    Reset
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- One-Tap Session Logger CTA -->
+                    <button type="button"
+                            id="pomodoroOneTapLogBtn"
+                            class="w-full inline-flex items-center justify-center gap-2 px-3.5 py-2.5 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-500 hover:from-emerald-500 hover:to-teal-400 text-white text-xs font-extrabold shadow-lg shadow-emerald-600/25 transition cursor-pointer focus:outline-none focus:ring-2 focus:ring-emerald-400">
+                        <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.4" d="M12 6v6m0 0v6m0-6h6m-6 0H6"/>
+                        </svg>
+                        <span id="pomodoroOneTapLogLabel">One-Tap Log: 25m (+0.4h) to CS201</span>
+                    </button>
+
+                    <!-- Inline Confirmation & Undo Toast -->
+                    <div id="pomodoroLogFeedback"
+                         aria-live="polite"
+                         class="hidden rounded-xl bg-emerald-950/75 border border-emerald-500/45 px-3 py-2 flex items-center justify-between gap-2 text-[11px] text-emerald-200">
+                        <span id="pomodoroLogFeedbackText" class="font-semibold truncate">✓ Logged +0.4h to CS201</span>
+                        <button type="button"
+                                id="pomodoroUndoLogBtn"
+                                class="px-2 py-0.5 rounded-md bg-emerald-500/20 hover:bg-emerald-500/35 text-emerald-200 font-bold border border-emerald-400/40 transition cursor-pointer shrink-0">
+                            Undo
+                        </button>
+                    </div>
+                </div>
+            </aside>
             </div>
         </section>
     </main>
@@ -3170,6 +3349,68 @@
                 renderAllSubjectGoals({ animate: Boolean(payload.animate) });
             };
 
+            window.getSubjectStudyGoalSnapshot = function (code) {
+                const targetCode = code || 'CS201';
+                const subj = SUBJECT_META.find((s) => s.code === targetCode) || SUBJECT_META[0];
+                const weeklyGoal = Math.max(0.5, Math.min(20, currentGoals[subj.code] || DEFAULT_GOALS[subj.code] || 4));
+                const activeGoal = currentPeriodDays === 7
+                    ? weeklyGoal
+                    : Math.max(0.5, Math.round(weeklyGoal * currentGoalFactor * 10) / 10);
+                const pct = activeGoal > 0 ? Math.round((subj.logged / activeGoal) * 100) : 0;
+                const remaining = Math.max(0, Math.round((activeGoal - subj.logged) * 10) / 10);
+                return {
+                    code: subj.code,
+                    title: subj.title,
+                    logged: subj.logged,
+                    sessions: subj.sessions,
+                    goal: activeGoal,
+                    weeklyGoal: weeklyGoal,
+                    pct: pct,
+                    remaining: remaining,
+                    isMet: subj.logged + 1e-9 >= activeGoal,
+                    isAlert: pct < 50
+                };
+            };
+
+            window.logStudySessionForSubject = function (code, hoursDelta, sessionDelta) {
+                const subj = SUBJECT_META.find((s) => s.code === code);
+                if (!subj) return null;
+                const prevLogged = subj.logged;
+                const deltaH = typeof hoursDelta === 'number' && !Number.isNaN(hoursDelta) ? hoursDelta : 0.4;
+                const deltaS = typeof sessionDelta === 'number' && !Number.isNaN(sessionDelta) ? sessionDelta : 1;
+
+                subj.logged = Math.max(0, Math.round((subj.logged + deltaH) * 10) / 10);
+                subj.sessions = Math.max(0, subj.sessions + deltaS);
+                subj.loggedStr = subj.logged.toFixed(1) + 'h';
+
+                const actualDelta = Math.round((subj.logged - prevLogged) * 10) / 10;
+                if (typeof dailyRecordedHours !== 'undefined' && Array.isArray(dailyRecordedHours) && dailyRecordedHours.length === 7) {
+                    const todayIdx = 6; // Local time day index (Sun)
+                    dailyRecordedHours[todayIdx] = Math.max(0, Math.round((dailyRecordedHours[todayIdx] + actualDelta) * 10) / 10);
+                    if (typeof window.refreshWeeklyTrendChart === 'function') {
+                        window.refreshWeeklyTrendChart();
+                    }
+                }
+
+                const goalDeltas = {};
+                goalDeltas[subj.code] = actualDelta >= 0 ? 0.5 : -0.5;
+                renderAllSubjectGoals({
+                    animate: true,
+                    changedCodes: [subj.code],
+                    goalDeltas: goalDeltas
+                });
+
+                if (typeof window.refreshShareAnalyticsPreview === 'function') {
+                    window.refreshShareAnalyticsPreview();
+                }
+
+                return Object.assign({}, window.getSubjectStudyGoalSnapshot(subj.code), {
+                    prevLogged: prevLogged,
+                    hoursAdded: actualDelta,
+                    sessionsAdded: deltaS
+                });
+            };
+
             function openModal() {
                 snapshotBeforeOpen = Object.assign({}, currentGoals);
                 modal.classList.remove('hidden');
@@ -4163,12 +4404,27 @@
                 }
             }
 
-            function selectSubject(subject) {
+            function selectSubject(subject, options) {
+                const opts = options || {};
                 if (!SUBJECT_HISTORY[subject]) return;
+                const changed = selectedSubject !== subject;
                 selectedSubject = subject;
                 syncSelectedSubjectHighlight();
                 renderAreaChart();
+                if (!opts.silent && changed) {
+                    document.dispatchEvent(new CustomEvent('analyticsSubjectSelected', {
+                        detail: { subject: selectedSubject, source: opts.source || 'history' }
+                    }));
+                }
             }
+
+            window.setSelectedAnalyticsSubject = function (subject, source) {
+                selectSubject(subject, { source: source || 'external' });
+            };
+
+            window.getSelectedAnalyticsSubject = function () {
+                return selectedSubject;
+            };
 
             function setHistoryOpen(isOpen) {
                 panel.classList.toggle('hidden', !isOpen);
@@ -4199,11 +4455,11 @@
             chartSvg.querySelectorAll('[data-subject]').forEach((el) => {
                 const subj = el.getAttribute('data-subject');
                 if (!subj) return;
-                el.addEventListener('click', () => selectSubject(subj));
+                el.addEventListener('click', () => selectSubject(subj, { source: 'chart' }));
                 el.addEventListener('keydown', (event) => {
                     if (event.key === 'Enter' || event.key === ' ') {
                         event.preventDefault();
-                        selectSubject(subj);
+                        selectSubject(subj, { source: 'chart' });
                     }
                 });
             });
@@ -4212,7 +4468,7 @@
             pills.forEach((pill) => {
                 pill.addEventListener('click', () => {
                     const subj = pill.getAttribute('data-history-subject');
-                    if (subj) selectSubject(subj);
+                    if (subj) selectSubject(subj, { source: 'history-pill' });
                 });
             });
 
@@ -4221,7 +4477,7 @@
                 cb.addEventListener('change', () => {
                     const checkedSubjects = Array.from(container.querySelectorAll('.subject-filter-checkbox:checked')).map((c) => c.value);
                     if (checkedSubjects.length > 0 && !checkedSubjects.includes(selectedSubject)) {
-                        selectSubject(checkedSubjects[0]);
+                        selectSubject(checkedSubjects[0], { source: 'filter' });
                     }
                 });
             });
@@ -4233,10 +4489,17 @@
                 }
             });
 
+            document.addEventListener('analyticsSubjectSelected', (event) => {
+                const subj = event && event.detail && event.detail.subject;
+                if (subj && SUBJECT_HISTORY[subj] && subj !== selectedSubject) {
+                    selectSubject(subj, { silent: true });
+                }
+            });
+
             document.addEventListener('selectProgressHistorySubject', (event) => {
                 const subj = event && event.detail && event.detail.subject;
                 if (!subj || !SUBJECT_HISTORY[subj]) return;
-                selectSubject(subj);
+                selectSubject(subj, { source: 'progress-event' });
                 if (panel.classList.contains('hidden')) {
                     setHistoryOpen(true);
                 }
@@ -5917,12 +6180,19 @@
                     topPillEl.className = 'px-2.5 py-0.5 rounded-full text-[11px] font-extrabold border ' + top.tier.badgeClass;
                 }
 
+                const activeSelectedCode = typeof window.getSelectedAnalyticsSubject === 'function'
+                    ? window.getSelectedAnalyticsSubject()
+                    : 'CS201';
+
                 // Render Left Column: Priority Ranking List with Editable Exam Dates
                 rankListEl.innerHTML = '';
                 ranked.forEach((s, idx) => {
                     const todayHours = todayAllocMap[s.code] || 0;
+                    const isFocusedSubject = s.code === activeSelectedCode;
                     const card = document.createElement('div');
-                    card.className = 'rounded-2xl bg-slate-900/85 border border-slate-700/80 p-3.5 space-y-2.5 transition hover:border-slate-600';
+                    card.className = isFocusedSubject
+                        ? 'rounded-2xl bg-slate-900/95 border border-indigo-400/70 ring-1 ring-indigo-500/35 p-3.5 space-y-2.5 transition cursor-pointer'
+                        : 'rounded-2xl bg-slate-900/85 border border-slate-700/80 p-3.5 space-y-2.5 transition hover:border-slate-600 cursor-pointer';
                     card.setAttribute('data-priority-subject', s.code);
 
                     const countdownColor = s.isPassed
@@ -5938,6 +6208,7 @@
                                     '<div class="flex items-center gap-1.5 flex-wrap">' +
                                         '<span class="text-sm font-extrabold text-white">' + s.code + '</span>' +
                                         '<span class="text-xs text-slate-400 truncate">' + s.title + '</span>' +
+                                        (isFocusedSubject ? '<span class="px-1.5 py-0.5 rounded bg-indigo-500/20 text-indigo-300 border border-indigo-400/35 text-[9.5px] font-bold">Timer Focus</span>' : '') +
                                     '</div>' +
                                     '<p class="text-[11px] text-slate-400 mt-0.5">' +
                                         'Goal: <span class="text-slate-200 font-semibold">' + formatHoursShort(s.logged) + ' / ' + s.goalStr + '</span> (' + s.pct + '%)' +
@@ -5962,6 +6233,15 @@
                             '</label>' +
                             '<span class="' + countdownColor + '">' + s.countdownText + '</span>' +
                         '</div>';
+
+                    card.addEventListener('click', (event) => {
+                        if (event.target && event.target.closest && event.target.closest('input, button, label')) {
+                            return;
+                        }
+                        if (typeof window.setSelectedAnalyticsSubject === 'function') {
+                            window.setSelectedAnalyticsSubject(s.code, 'priority-card');
+                        }
+                    });
 
                     rankListEl.appendChild(card);
                 });
@@ -6105,6 +6385,9 @@
             }
 
             document.addEventListener('subjectChartDataUpdated', () => {
+                requestAnimationFrame(renderAcademicPriority);
+            });
+            document.addEventListener('analyticsSubjectSelected', () => {
                 requestAnimationFrame(renderAcademicPriority);
             });
 
@@ -8053,6 +8336,451 @@
             if (typeof window.restoreAnalyticsViewFromPermalink === 'function') {
                 window.restoreAnalyticsViewFromPermalink();
             }
+        })();
+
+        (function initFloatingPomodoroWidget() {
+            const widget = document.getElementById('floatingPomodoroWidget');
+            if (!widget) return;
+
+            const expandedView = document.getElementById('pomodoroExpandedView');
+            const collapsedView = document.getElementById('pomodoroCollapsedView');
+            const collapseBtn = document.getElementById('pomodoroCollapseBtn');
+            const expandBtn = document.getElementById('pomodoroExpandBtn');
+            const pinFloatBtn = document.getElementById('pomodoroPinFloatBtn');
+
+            const statusDotEl = document.getElementById('pomodoroStatusDot');
+            const statusSubtitleEl = document.getElementById('pomodoroStatusSubtitle');
+            const sessionCountBadgeEl = document.getElementById('pomodoroSessionCountBadge');
+            const subjectPills = Array.from(widget.querySelectorAll('.pomodoro-subject-pill'));
+            const presetBtns = Array.from(widget.querySelectorAll('.pomodoro-preset-btn'));
+            const breakToggleBtn = document.getElementById('pomodoroBreakToggleBtn');
+
+            const goalSubjectDotEl = document.getElementById('pomodoroGoalSubjectDot');
+            const goalSubjectTitleEl = document.getElementById('pomodoroGoalSubjectTitle');
+            const goalPctBadgeEl = document.getElementById('pomodoroGoalPctBadge');
+            const goalBarCurrentEl = document.getElementById('pomodoroGoalBarCurrent');
+            const goalBarPreviewEl = document.getElementById('pomodoroGoalBarPreview');
+            const goalHoursTextEl = document.getElementById('pomodoroGoalHoursText');
+            const goalRemainingTextEl = document.getElementById('pomodoroGoalRemainingText');
+
+            const ringProgressEl = document.getElementById('pomodoroRingProgress');
+            const timeDisplayEl = document.getElementById('pomodoroTimeDisplay');
+            const modeTagEl = document.getElementById('pomodoroModeTag');
+            const startPauseBtn = document.getElementById('pomodoroStartPauseBtn');
+            const startPauseLabelEl = document.getElementById('pomodoroStartPauseLabel');
+            const playIconEl = document.getElementById('pomodoroPlayIcon');
+            const pauseIconEl = document.getElementById('pomodoroPauseIcon');
+            const resetBtn = document.getElementById('pomodoroResetBtn');
+            const oneTapLogBtn = document.getElementById('pomodoroOneTapLogBtn');
+            const oneTapLogLabelEl = document.getElementById('pomodoroOneTapLogLabel');
+
+            const logFeedbackEl = document.getElementById('pomodoroLogFeedback');
+            const logFeedbackTextEl = document.getElementById('pomodoroLogFeedbackText');
+            const undoLogBtn = document.getElementById('pomodoroUndoLogBtn');
+
+            const miniDotEl = document.getElementById('pomodoroMiniDot');
+            const miniSubjectEl = document.getElementById('pomodoroMiniSubject');
+            const miniGoalPctEl = document.getElementById('pomodoroMiniGoalPct');
+            const miniTimeEl = document.getElementById('pomodoroMiniTime');
+            const miniStartBtn = document.getElementById('pomodoroMiniStartBtn');
+            const miniPlayIconEl = document.getElementById('pomodoroMiniPlayIcon');
+            const miniPauseIconEl = document.getElementById('pomodoroMiniPauseIcon');
+            const miniLogBtn = document.getElementById('pomodoroMiniLogBtn');
+
+            const SUBJECT_PALETTES = {
+                CS201: { dot: 'bg-indigo-500', bar: 'bg-indigo-500', hex: '#6366f1', pillActive: 'bg-indigo-600 text-white border-indigo-400/50' },
+                MATH204: { dot: 'bg-violet-500', bar: 'bg-violet-500', hex: '#8b5cf6', pillActive: 'bg-violet-600 text-white border-violet-400/50' },
+                CS310: { dot: 'bg-cyan-500', bar: 'bg-cyan-500', hex: '#06b6d4', pillActive: 'bg-cyan-600 text-white border-cyan-400/50' },
+                PHY102: { dot: 'bg-amber-500', bar: 'bg-amber-500', hex: '#f59e0b', pillActive: 'bg-amber-600 text-white border-amber-400/50' },
+                ENG215: { dot: 'bg-rose-500', bar: 'bg-rose-500', hex: '#f43f5e', pillActive: 'bg-rose-600 text-white border-rose-400/50' }
+            };
+            const PRESET_LOG_HOURS = { 15: 0.3, 25: 0.4, 30: 0.5, 50: 0.8 };
+            const RING_CIRCUMFERENCE = 2 * Math.PI * 24;
+
+            let focusMinutes = 25;
+            let isBreakMode = false;
+            let totalSeconds = focusMinutes * 60;
+            let remainingSeconds = totalSeconds;
+            let isRunning = false;
+            let tickInterval = null;
+            let loggedSessionCount = 0;
+            let lastLogEntry = null;
+            let feedbackHideTimer = null;
+            let isCollapsed = false;
+            let isPinnedFloat = false;
+
+            function getActiveSubject() {
+                if (typeof window.getSelectedAnalyticsSubject === 'function') {
+                    const code = window.getSelectedAnalyticsSubject();
+                    if (code && SUBJECT_PALETTES[code]) return code;
+                }
+                return 'CS201';
+            }
+
+            function getSessionHoursForLog() {
+                if (PRESET_LOG_HOURS[focusMinutes]) return PRESET_LOG_HOURS[focusMinutes];
+                return Math.max(0.1, Math.round((focusMinutes / 60) * 10) / 10);
+            }
+
+            function formatClock(sec) {
+                const s = Math.max(0, Math.floor(sec));
+                const mins = Math.floor(s / 60);
+                const rem = s % 60;
+                return String(mins).padStart(2, '0') + ':' + String(rem).padStart(2, '0');
+            }
+
+            function formatHoursShort(val) {
+                const rounded = Math.round(val * 10) / 10;
+                return (Number.isInteger(rounded) ? String(rounded) : rounded.toFixed(1).replace(/\.0$/, '')) + 'h';
+            }
+
+            function playChimeSafely() {
+                try {
+                    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+                    if (!AudioCtx) return;
+                    const ctx = new AudioCtx();
+                    const osc = ctx.createOscillator();
+                    const gain = ctx.createGain();
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(587.33, ctx.currentTime);
+                    osc.frequency.exponentialRampToValueAtTime(880, ctx.currentTime + 0.16);
+                    gain.gain.setValueAtTime(0.08, ctx.currentTime);
+                    gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.45);
+                    osc.connect(gain);
+                    gain.connect(ctx.destination);
+                    osc.start();
+                    osc.stop(ctx.currentTime + 0.45);
+                } catch (_) {}
+            }
+
+            function renderGoalIntegration() {
+                const code = getActiveSubject();
+                const palette = SUBJECT_PALETTES[code] || SUBJECT_PALETTES.CS201;
+                const snap = typeof window.getSubjectStudyGoalSnapshot === 'function'
+                    ? window.getSubjectStudyGoalSnapshot(code)
+                    : { code: code, title: code, logged: 5.5, goal: 6.0, pct: 92, remaining: 0.5, isMet: false, isAlert: false };
+                const logHours = getSessionHoursForLog();
+
+                subjectPills.forEach((pill) => {
+                    const pCode = pill.getAttribute('data-pomodoro-subject');
+                    const isActive = pCode === code;
+                    const pPalette = SUBJECT_PALETTES[pCode] || palette;
+                    pill.setAttribute('aria-pressed', String(isActive));
+                    pill.className = isActive
+                        ? ('pomodoro-subject-pill px-2 py-1 rounded-lg text-[10.5px] font-extrabold border transition cursor-pointer shrink-0 ' + pPalette.pillActive)
+                        : 'pomodoro-subject-pill px-2 py-1 rounded-lg text-[10.5px] font-bold bg-slate-900 text-slate-300 hover:text-white border border-slate-700/80 transition cursor-pointer shrink-0';
+                });
+
+                if (goalSubjectDotEl) {
+                    goalSubjectDotEl.className = 'w-2 h-2 rounded-full shrink-0 ' + palette.dot;
+                }
+                if (goalSubjectTitleEl) {
+                    goalSubjectTitleEl.textContent = snap.code + ' · ' + snap.title;
+                }
+
+                const pctBadgeClass = snap.isMet
+                    ? 'px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-emerald-500/20 text-emerald-300 border border-emerald-400/40 shrink-0'
+                    : snap.isAlert
+                        ? 'px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-red-500/20 text-red-300 border border-red-400/40 shrink-0'
+                        : 'px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-indigo-500/20 text-indigo-300 border border-indigo-400/35 shrink-0';
+                if (goalPctBadgeEl) {
+                    goalPctBadgeEl.textContent = snap.isMet ? (snap.pct + '% Met ✓') : (snap.pct + '%');
+                    goalPctBadgeEl.className = pctBadgeClass;
+                }
+
+                const currentWidthPct = Math.max(0, Math.min(100, snap.pct));
+                const nextPct = snap.goal > 0 ? Math.min(100, Math.round(((snap.logged + logHours) / snap.goal) * 100)) : 100;
+                const previewDeltaPct = Math.max(0, nextPct - currentWidthPct);
+
+                if (goalBarCurrentEl) {
+                    goalBarCurrentEl.style.width = currentWidthPct + '%';
+                    goalBarCurrentEl.className = 'h-full rounded-full transition-all duration-300 ' +
+                        (snap.isMet ? 'bg-emerald-400' : (snap.isAlert ? 'bg-red-400' : palette.bar));
+                }
+                if (goalBarPreviewEl) {
+                    goalBarPreviewEl.style.left = currentWidthPct + '%';
+                    goalBarPreviewEl.style.width = previewDeltaPct + '%';
+                    goalBarPreviewEl.classList.toggle('hidden', previewDeltaPct <= 0);
+                }
+                if (goalHoursTextEl) {
+                    goalHoursTextEl.textContent = snap.logged.toFixed(1) + 'h / ' + formatHoursShort(snap.goal) + ' logged';
+                }
+                if (goalRemainingTextEl) {
+                    if (snap.isMet) {
+                        const surplus = Math.max(0, Math.round((snap.logged - snap.goal) * 10) / 10);
+                        goalRemainingTextEl.textContent = surplus > 0 ? ('+' + surplus.toFixed(1) + 'h ahead ✓') : 'Weekly goal met ✓';
+                        goalRemainingTextEl.className = 'text-emerald-400 font-bold';
+                    } else {
+                        const pomosLeft = Math.max(1, Math.ceil((snap.remaining * 60) / Math.max(15, focusMinutes)));
+                        goalRemainingTextEl.textContent = snap.remaining.toFixed(1) + 'h left (~' + pomosLeft + '×' + focusMinutes + 'm)';
+                        goalRemainingTextEl.className = snap.isAlert ? 'text-red-300 font-bold' : 'text-amber-300 font-bold';
+                    }
+                }
+
+                if (oneTapLogLabelEl) {
+                    oneTapLogLabelEl.textContent = 'One-Tap Log: ' + focusMinutes + 'm (+' + logHours.toFixed(1) + 'h) to ' + snap.code;
+                }
+                if (miniSubjectEl) miniSubjectEl.textContent = snap.code;
+                if (miniGoalPctEl) {
+                    miniGoalPctEl.textContent = snap.pct + '%';
+                    miniGoalPctEl.className = snap.isMet
+                        ? 'px-1.5 py-0.5 rounded-md text-[10px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-400/35'
+                        : snap.isAlert
+                            ? 'px-1.5 py-0.5 rounded-md text-[10px] font-bold bg-red-500/20 text-red-300 border border-red-400/35'
+                            : 'px-1.5 py-0.5 rounded-md text-[10px] font-bold bg-indigo-500/20 text-indigo-300 border border-indigo-500/30';
+                }
+                if (miniLogBtn) {
+                    miniLogBtn.title = 'Log +' + logHours.toFixed(1) + 'h to ' + snap.code;
+                }
+            }
+
+            function renderTimerUI() {
+                const code = getActiveSubject();
+                const palette = SUBJECT_PALETTES[code] || SUBJECT_PALETTES.CS201;
+                const formatted = formatClock(remainingSeconds);
+                const progressRatio = totalSeconds > 0 ? Math.max(0, Math.min(1, remainingSeconds / totalSeconds)) : 0;
+                const dashOffset = RING_CIRCUMFERENCE * (1 - progressRatio);
+
+                if (timeDisplayEl) timeDisplayEl.textContent = formatted;
+                if (miniTimeEl) miniTimeEl.textContent = formatted;
+                if (ringProgressEl) {
+                    ringProgressEl.setAttribute('stroke-dasharray', RING_CIRCUMFERENCE.toFixed(1));
+                    ringProgressEl.setAttribute('stroke-dashoffset', dashOffset.toFixed(1));
+                    ringProgressEl.setAttribute('stroke', isBreakMode ? '#38bdf8' : palette.hex);
+                }
+
+                if (modeTagEl) {
+                    modeTagEl.textContent = isBreakMode ? 'Break' : (isRunning ? 'Active' : 'Focus');
+                    modeTagEl.className = isBreakMode
+                        ? 'text-[8.5px] font-bold uppercase tracking-wider text-sky-300 mt-0.5'
+                        : 'text-[8.5px] font-bold uppercase tracking-wider text-indigo-300 mt-0.5';
+                }
+
+                if (startPauseLabelEl) {
+                    if (isRunning) {
+                        startPauseLabelEl.textContent = isBreakMode ? 'Pause Break' : 'Pause Focus';
+                    } else if (remainingSeconds < totalSeconds && remainingSeconds > 0) {
+                        startPauseLabelEl.textContent = 'Resume';
+                    } else {
+                        startPauseLabelEl.textContent = isBreakMode ? 'Start Break' : 'Start Focus';
+                    }
+                }
+                if (playIconEl) playIconEl.classList.toggle('hidden', isRunning);
+                if (pauseIconEl) pauseIconEl.classList.toggle('hidden', !isRunning);
+                if (miniPlayIconEl) miniPlayIconEl.classList.toggle('hidden', isRunning);
+                if (miniPauseIconEl) miniPauseIconEl.classList.toggle('hidden', !isRunning);
+
+                if (statusDotEl) {
+                    statusDotEl.className = isRunning
+                        ? 'w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse shrink-0'
+                        : (isBreakMode ? 'w-2.5 h-2.5 rounded-full bg-sky-400 shrink-0' : 'w-2.5 h-2.5 rounded-full bg-indigo-400 shrink-0');
+                }
+                if (miniDotEl) {
+                    miniDotEl.className = isRunning
+                        ? 'w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse shrink-0'
+                        : 'w-2.5 h-2.5 rounded-full shrink-0 ' + palette.dot;
+                }
+                if (statusSubtitleEl) {
+                    statusSubtitleEl.textContent = isRunning
+                        ? ((isBreakMode ? 'Break' : code + ' Focus') + ' in progress • ' + formatted + ' remaining')
+                        : 'Synced with selected subject\'s weekly goal';
+                }
+
+                presetBtns.forEach((btn) => {
+                    const m = parseInt(btn.getAttribute('data-pomodoro-preset') || '25', 10);
+                    const isActive = !isBreakMode && m === focusMinutes;
+                    btn.className = isActive
+                        ? 'pomodoro-preset-btn px-1.5 py-0.5 rounded-md text-[10px] font-bold bg-indigo-600/35 text-indigo-200 border border-indigo-400/50 transition cursor-pointer'
+                        : 'pomodoro-preset-btn px-1.5 py-0.5 rounded-md text-[10px] font-bold bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 transition cursor-pointer';
+                });
+                if (breakToggleBtn) {
+                    breakToggleBtn.className = isBreakMode
+                        ? 'ml-auto px-1.5 py-0.5 rounded-md text-[10px] font-bold bg-sky-600/35 text-sky-200 border border-sky-400/50 transition cursor-pointer'
+                        : 'ml-auto px-1.5 py-0.5 rounded-md text-[10px] font-bold bg-slate-800 hover:bg-slate-700 text-sky-300 border border-sky-500/30 transition cursor-pointer';
+                }
+
+                widget.setAttribute('data-state', isRunning ? 'running' : 'idle');
+            }
+
+            function stopInterval() {
+                if (tickInterval) {
+                    clearInterval(tickInterval);
+                    tickInterval = null;
+                }
+                isRunning = false;
+            }
+
+            function showLogFeedback(message, allowUndo) {
+                if (!logFeedbackEl || !logFeedbackTextEl) return;
+                logFeedbackTextEl.textContent = message;
+                if (undoLogBtn) undoLogBtn.classList.toggle('hidden', !allowUndo);
+                logFeedbackEl.classList.remove('hidden');
+                if (feedbackHideTimer) clearTimeout(feedbackHideTimer);
+                feedbackHideTimer = setTimeout(() => {
+                    logFeedbackEl.classList.add('hidden');
+                }, 5000);
+            }
+
+            function updateSessionBadge() {
+                if (sessionCountBadgeEl) {
+                    sessionCountBadgeEl.textContent = loggedSessionCount + ' logged';
+                    sessionCountBadgeEl.className = loggedSessionCount > 0
+                        ? 'px-1.5 py-0.5 rounded-full text-[9.5px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-400/35'
+                        : 'px-1.5 py-0.5 rounded-full text-[9.5px] font-bold bg-slate-800 text-slate-300 border border-slate-700';
+                }
+            }
+
+            function logSelectedStudySession(sourceLabel) {
+                const code = getActiveSubject();
+                const hoursToAdd = getSessionHoursForLog();
+                if (typeof window.logStudySessionForSubject !== 'function') return;
+
+                const result = window.logStudySessionForSubject(code, hoursToAdd, 1);
+                if (!result) return;
+
+                loggedSessionCount += 1;
+                lastLogEntry = { code: code, hours: result.hoursAdded, sessions: 1 };
+                updateSessionBadge();
+                renderGoalIntegration();
+
+                const prefix = sourceLabel ? (sourceLabel + ': ') : '✓ ';
+                showLogFeedback(
+                    prefix + 'Logged +' + result.hoursAdded.toFixed(1) + 'h to ' + result.code + ' (' + result.logged.toFixed(1) + 'h / ' + formatHoursShort(result.goal) + ')',
+                    true
+                );
+            }
+
+            function toggleRunState() {
+                if (isRunning) {
+                    stopInterval();
+                    renderTimerUI();
+                    return;
+                }
+                if (remainingSeconds <= 0) {
+                    remainingSeconds = totalSeconds;
+                }
+                isRunning = true;
+                renderTimerUI();
+                tickInterval = setInterval(() => {
+                    remainingSeconds = Math.max(0, remainingSeconds - 1);
+                    renderTimerUI();
+                    if (remainingSeconds === 0) {
+                        stopInterval();
+                        playChimeSafely();
+                        if (!isBreakMode) {
+                            logSelectedStudySession('Pomodoro Complete!');
+                            isBreakMode = true;
+                            totalSeconds = 5 * 60;
+                            remainingSeconds = totalSeconds;
+                        } else {
+                            isBreakMode = false;
+                            totalSeconds = focusMinutes * 60;
+                            remainingSeconds = totalSeconds;
+                            showLogFeedback('Break complete — ready for next Focus block!', false);
+                        }
+                        renderTimerUI();
+                    }
+                }, 1000);
+            }
+
+            function resetTimer() {
+                stopInterval();
+                totalSeconds = (isBreakMode ? 5 : focusMinutes) * 60;
+                remainingSeconds = totalSeconds;
+                renderTimerUI();
+            }
+
+            subjectPills.forEach((pill) => {
+                pill.addEventListener('click', () => {
+                    const subj = pill.getAttribute('data-pomodoro-subject');
+                    if (subj && typeof window.setSelectedAnalyticsSubject === 'function') {
+                        window.setSelectedAnalyticsSubject(subj, 'pomodoro-widget');
+                    }
+                });
+            });
+
+            presetBtns.forEach((btn) => {
+                btn.addEventListener('click', () => {
+                    const mins = parseInt(btn.getAttribute('data-pomodoro-preset') || '25', 10);
+                    if (Number.isNaN(mins)) return;
+                    stopInterval();
+                    isBreakMode = false;
+                    focusMinutes = mins;
+                    totalSeconds = mins * 60;
+                    remainingSeconds = totalSeconds;
+                    renderTimerUI();
+                    renderGoalIntegration();
+                });
+            });
+
+            if (breakToggleBtn) {
+                breakToggleBtn.addEventListener('click', () => {
+                    stopInterval();
+                    isBreakMode = !isBreakMode;
+                    totalSeconds = (isBreakMode ? 5 : focusMinutes) * 60;
+                    remainingSeconds = totalSeconds;
+                    renderTimerUI();
+                });
+            }
+
+            if (startPauseBtn) startPauseBtn.addEventListener('click', toggleRunState);
+            if (miniStartBtn) miniStartBtn.addEventListener('click', toggleRunState);
+            if (resetBtn) resetBtn.addEventListener('click', resetTimer);
+
+            if (oneTapLogBtn) {
+                oneTapLogBtn.addEventListener('click', () => logSelectedStudySession(''));
+            }
+            if (miniLogBtn) {
+                miniLogBtn.addEventListener('click', () => logSelectedStudySession(''));
+            }
+
+            if (undoLogBtn) {
+                undoLogBtn.addEventListener('click', () => {
+                    if (!lastLogEntry || typeof window.logStudySessionForSubject !== 'function') return;
+                    const entry = lastLogEntry;
+                    lastLogEntry = null;
+                    window.logStudySessionForSubject(entry.code, -entry.hours, -entry.sessions);
+                    loggedSessionCount = Math.max(0, loggedSessionCount - 1);
+                    updateSessionBadge();
+                    renderGoalIntegration();
+                    showLogFeedback('Undid +' + entry.hours.toFixed(1) + 'h log for ' + entry.code, false);
+                });
+            }
+
+            function setCollapsed(nextCollapsed) {
+                isCollapsed = Boolean(nextCollapsed);
+                if (expandedView) expandedView.classList.toggle('hidden', isCollapsed);
+                if (collapsedView) collapsedView.classList.toggle('hidden', !isCollapsed);
+            }
+
+            if (collapseBtn) collapseBtn.addEventListener('click', () => setCollapsed(true));
+            if (expandBtn) expandBtn.addEventListener('click', () => setCollapsed(false));
+
+            if (pinFloatBtn) {
+                pinFloatBtn.addEventListener('click', () => {
+                    isPinnedFloat = !isPinnedFloat;
+                    widget.setAttribute('data-pinned', String(isPinnedFloat));
+                    pinFloatBtn.setAttribute('aria-pressed', String(isPinnedFloat));
+                    if (isPinnedFloat) {
+                        widget.className = 'fixed bottom-5 right-5 z-40 w-[calc(100vw-2rem)] sm:w-[376px] rounded-2xl bg-slate-950/95 border border-indigo-400/60 shadow-2xl shadow-black/85 backdrop-blur-xl transition-all duration-200';
+                        pinFloatBtn.className = 'p-1.5 rounded-lg bg-indigo-600/30 text-indigo-300 border border-indigo-400/50 transition cursor-pointer focus:outline-none focus:ring-2 focus:ring-indigo-400';
+                    } else {
+                        widget.className = 'sticky bottom-4 z-30 ml-auto mt-5 w-full sm:w-[376px] rounded-2xl bg-slate-950/95 border border-indigo-500/45 shadow-2xl shadow-black/80 backdrop-blur-xl transition-all duration-200';
+                        pinFloatBtn.className = 'p-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-slate-400 hover:text-indigo-300 border border-slate-800 transition cursor-pointer focus:outline-none focus:ring-2 focus:ring-indigo-400';
+                    }
+                });
+            }
+
+            document.addEventListener('analyticsSubjectSelected', () => {
+                renderGoalIntegration();
+                renderTimerUI();
+            });
+            document.addEventListener('subjectChartDataUpdated', () => {
+                requestAnimationFrame(renderGoalIntegration);
+            });
+
+            renderGoalIntegration();
+            renderTimerUI();
         })();
         });
     </script>
