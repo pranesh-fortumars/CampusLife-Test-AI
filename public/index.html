@@ -1477,6 +1477,16 @@
                                         <span aria-hidden="true">·</span>
                                         <span>Strong Match</span>
                                     </span>
+                                    <span id="subjectOverlayGapTrendBadge"
+                                          data-gap-trend="increasing"
+                                          data-gap-delta="0.9"
+                                          title="Difference between CS201 and MATH204 is increasing: 0.6h → 1.5h (+0.9h) over 4-Week Trend."
+                                          class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-500/15 text-amber-300 border border-amber-500/35">
+                                        <svg class="w-3 h-3 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M7 17L17 7m0 0H9m8 0v8"/>
+                                        </svg>
+                                        <span>Gap Increasing (+0.9h)</span>
+                                    </span>
                                     <span id="subjectOverlayFilterNote" class="hidden px-2 py-0.5 rounded-full text-[10px] font-semibold bg-amber-500/15 text-amber-300 border border-amber-500/30">
                                         Hidden in bar filter
                                     </span>
@@ -5320,6 +5330,7 @@
 
             const deltaPill = document.getElementById('subjectOverlayDeltaPill');
             const corrBadge = document.getElementById('subjectOverlayCorrBadge');
+            const gapTrendBadge = document.getElementById('subjectOverlayGapTrendBadge');
             const filterNote = document.getElementById('subjectOverlayFilterNote');
             const kpiLogged = document.getElementById('overlayKpiLogged');
             const kpiLoggedDiff = document.getElementById('overlayKpiLoggedDiff');
@@ -5530,6 +5541,55 @@
                     '<span>' + prefixText + ' r = ' + formattedR + '</span>' +
                     '<span aria-hidden="true">·</span>' +
                     '<span>' + matchLabel + '</span>';
+            }
+
+            function updateGapTrendBadge(snapA, snapB) {
+                if (!gapTrendBadge) return;
+                const isDailyMode = overlayMode === 'daily';
+                const seriesA = isDailyMode ? snapA.dailyCumulative : snapA.weeks;
+                const seriesB = isDailyMode ? snapB.dailyCumulative : snapB.weeks;
+                if (!seriesA.length || !seriesB.length) return;
+
+                const startGap = Math.abs((seriesA[0].hours || 0) - (seriesB[0].hours || 0));
+                const endGap = Math.abs((seriesA[seriesA.length - 1].hours || 0) - (seriesB[seriesB.length - 1].hours || 0));
+                const rawDelta = Math.round((endGap - startGap) * 10) / 10;
+                const gapDelta = Math.abs(rawDelta) < 0.05 ? 0 : rawDelta;
+
+                let trendKey = 'steady';
+                let badgeClasses = 'inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-slate-800 text-slate-300 border border-slate-600/70';
+                let iconPath = 'M5 12h14m-4-4l4 4-4 4';
+                let labelText = 'Gap Steady (0.0h)';
+                let statusWord = 'holding steady';
+
+                if (gapDelta > 0) {
+                    trendKey = 'increasing';
+                    badgeClasses = 'inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-500/15 text-amber-300 border border-amber-500/35';
+                    iconPath = 'M7 17L17 7m0 0H9m8 0v8';
+                    labelText = 'Gap Increasing (+' + gapDelta.toFixed(1) + 'h)';
+                    statusWord = 'increasing';
+                } else if (gapDelta < 0) {
+                    trendKey = 'decreasing';
+                    badgeClasses = 'inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-500/15 text-emerald-300 border border-emerald-500/35';
+                    iconPath = 'M7 7l10 10m0 0V9m0 8H9';
+                    labelText = 'Gap Decreasing (' + gapDelta.toFixed(1) + 'h)';
+                    statusWord = 'decreasing';
+                }
+
+                const periodLabel = isDailyMode ? 'Mon–Fri Daily Pace' : '4-Week Trend';
+                const deltaFormatted = (gapDelta >= 0 ? '+' : '') + gapDelta.toFixed(1) + 'h';
+                gapTrendBadge.className = badgeClasses;
+                gapTrendBadge.setAttribute('data-gap-trend', trendKey);
+                gapTrendBadge.setAttribute('data-gap-delta', gapDelta.toFixed(1));
+                gapTrendBadge.setAttribute(
+                    'title',
+                    'Difference between ' + snapA.code + ' and ' + snapB.code + ' is ' + statusWord + ': ' +
+                    startGap.toFixed(1) + 'h → ' + endGap.toFixed(1) + 'h (' + deltaFormatted + ') over ' + periodLabel + '.'
+                );
+                gapTrendBadge.innerHTML =
+                    '<svg class="w-3 h-3 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">' +
+                        '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="' + iconPath + '"/>' +
+                    '</svg>' +
+                    '<span>' + labelText + '</span>';
             }
 
             function buildSmoothAreaPaths(coords, baselineY) {
@@ -6018,6 +6078,7 @@
                     }
                 }
                 updateCorrelationBadge(snapA, snapB);
+                updateGapTrendBadge(snapA, snapB);
 
                 if (kpiLogged) kpiLogged.textContent = snapA.logged.toFixed(1) + 'h vs ' + snapB.logged.toFixed(1) + 'h';
                 if (kpiLoggedDiff) {
