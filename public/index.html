@@ -1584,12 +1584,36 @@
                                     </select>
                                 </div>
 
-                                <!-- Overlay Curve Mode Toggle, Quick Swap & View Dimension Toggle -->
+                                <!-- Overlay Curve Mode Toggle, Quick Swap, Date Range & View Dimension Toggle -->
                                 <div class="flex items-center gap-1.5 flex-wrap">
+                                    <!-- Date Range Filter: Last 7 Days vs Last 30 Days -->
+                                    <div id="overlayDateRangeGroup"
+                                         data-overlay-range="30d"
+                                         class="flex items-center bg-slate-800/90 p-0.5 rounded-xl border border-slate-700"
+                                         role="group"
+                                         aria-label="Overlay comparison date range filter">
+                                        <button type="button"
+                                                id="overlayRange7dBtn"
+                                                data-range-preset="7d"
+                                                aria-pressed="false"
+                                                title="Filter historical trend lines to the Last 7 Days (daily pace scale)"
+                                                class="px-2.5 py-1 rounded-lg text-[11px] font-bold text-slate-300 hover:text-white transition cursor-pointer">
+                                            Last 7 Days
+                                        </button>
+                                        <button type="button"
+                                                id="overlayRange30dBtn"
+                                                data-range-preset="30d"
+                                                aria-pressed="true"
+                                                title="Filter historical trend lines to the Last 30 Days (4-week scale)"
+                                                class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-sky-600 text-white shadow-sm transition cursor-pointer">
+                                            Last 30 Days
+                                        </button>
+                                    </div>
+
                                     <div id="overlayTimeframeControls" class="flex items-center gap-1.5 flex-wrap">
                                         <div class="flex items-center bg-slate-800/90 p-0.5 rounded-xl border border-slate-700" role="group" aria-label="Overlay comparison timeframe">
                                             <button type="button" id="overlayModeHistoryBtn" aria-pressed="true" class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-violet-600 text-white shadow-sm transition cursor-pointer">
-                                                4-Week Trend
+                                                30-Day Trend
                                             </button>
                                             <button type="button" id="overlayModeDailyBtn" aria-pressed="false" class="px-2.5 py-1 rounded-lg text-[11px] font-bold text-slate-300 hover:text-white transition cursor-pointer">
                                                 Daily Pace (Mon–Fri)
@@ -1598,8 +1622,8 @@
                                         <button type="button"
                                                 id="overlaySwapModeBtn"
                                                 data-overlay-mode="history"
-                                                title="Quickly swap between 4-Week Trend (history) and Mon–Fri Daily Pace modes"
-                                                aria-label="Swap chart mode from 4-Week Trend to Daily Pace"
+                                                title="Quickly swap between Historical Trend and Mon–Fri Daily Pace modes"
+                                                aria-label="Swap chart mode from Historical Trend to Daily Pace"
                                                 class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-violet-500/20 hover:bg-violet-500/35 border border-violet-400/45 text-violet-200 hover:text-white text-[11px] font-bold transition cursor-pointer focus:outline-none focus:ring-2 focus:ring-violet-400">
                                             <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 7h11m0 0l-3-3m3 3l-3 3m8 7H9m0 0l3 3m-3-3l3-3"/>
@@ -1645,7 +1669,7 @@
                                 <p id="overlayKpiGoalDiff" class="text-[10px] font-semibold text-indigo-300 mt-0.5">+12 pts gap (6h vs 5h)</p>
                             </div>
                             <div class="bg-slate-800/70 border border-slate-700/80 rounded-xl px-3 py-2">
-                                <p class="text-[10px] uppercase tracking-wider text-slate-400 font-semibold">4-Week Average</p>
+                                <p id="overlayKpiPeriodLabel" class="text-[10px] uppercase tracking-wider text-slate-400 font-semibold">30-Day Weekly Avg</p>
                                 <p id="overlayKpiFourWkAvg" class="text-xs sm:text-sm font-extrabold text-white mt-0.5">4.3h vs 3.4h</p>
                                 <p id="overlayKpiFourWkDiff" class="text-[10px] font-semibold text-sky-300 mt-0.5">17.0h vs 13.5h total</p>
                             </div>
@@ -1656,20 +1680,20 @@
                             </div>
                         </div>
 
-                        <!-- Compact Multi-Week Historical Trend Line Graph (Always Visible) -->
+                        <!-- Compact Multi-Week / Rolling Historical Trend Line Graph (Always Visible) -->
                         <div id="overlayMultiWeekGraphCard" class="mb-3.5 rounded-xl bg-slate-800/55 border border-slate-700/80 px-3 py-2.5">
                             <div class="flex flex-wrap items-center justify-between gap-2 mb-1.5 text-[11px]">
                                 <div class="flex items-center gap-2 min-w-0">
-                                    <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-violet-500/15 text-violet-300 border border-violet-400/30 shrink-0">
-                                        4-Week History
+                                    <span id="overlayMiniGraphRangeBadge" class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-violet-500/15 text-violet-300 border border-violet-400/30 shrink-0">
+                                        30-Day History
                                     </span>
-                                    <span class="font-bold text-slate-200 truncate">Historical Study Trend</span>
+                                    <span id="overlayMiniGraphTitle" class="font-bold text-slate-200 truncate">Historical Study Trend (4 Weeks)</span>
                                 </div>
                                 <span id="overlayMiniTrendReadout" class="text-[10.5px] font-semibold text-slate-300">
-                                    4-Wk Change: CS201 +2.1h vs MATH204 +1.2h
+                                    30-Day Change: CS201 +2.1h vs MATH204 +1.2h
                                 </span>
                             </div>
-                            <svg id="overlayMultiWeekGraphSvg" viewBox="0 0 540 72" class="w-full h-16 sm:h-[72px] overflow-visible" role="img" aria-label="Compact 4-week historical study hours trend line graph comparing two selected subjects">
+                            <svg id="overlayMultiWeekGraphSvg" viewBox="0 0 540 72" class="w-full h-16 sm:h-[72px] overflow-visible" role="img" aria-label="Compact 30-day historical study hours trend line graph comparing two selected subjects">
                                 <defs id="overlayMiniGraphDefs"></defs>
                                 <g id="overlayMiniGraphLayer"></g>
                             </svg>
@@ -5433,6 +5457,9 @@
             const dotA = document.getElementById('overlaySubjectADot');
             const dotB = document.getElementById('overlaySubjectBDot');
             const swapBtn = document.getElementById('overlaySwapSubjectsBtn');
+            const dateRangeGroupEl = document.getElementById('overlayDateRangeGroup');
+            const range7dBtn = document.getElementById('overlayRange7dBtn');
+            const range30dBtn = document.getElementById('overlayRange30dBtn');
             const timeframeControlsEl = document.getElementById('overlayTimeframeControls');
             const modeHistoryBtn = document.getElementById('overlayModeHistoryBtn');
             const modeDailyBtn = document.getElementById('overlayModeDailyBtn');
@@ -5454,10 +5481,13 @@
             const kpiLoggedDiff = document.getElementById('overlayKpiLoggedDiff');
             const kpiGoalPct = document.getElementById('overlayKpiGoalPct');
             const kpiGoalDiff = document.getElementById('overlayKpiGoalDiff');
+            const kpiPeriodLabelEl = document.getElementById('overlayKpiPeriodLabel');
             const kpiFourWkAvg = document.getElementById('overlayKpiFourWkAvg');
             const kpiFourWkDiff = document.getElementById('overlayKpiFourWkDiff');
             const kpiProjection = document.getElementById('overlayKpiProjection');
             const kpiStreak = document.getElementById('overlayKpiStreak');
+            const miniGraphRangeBadgeEl = document.getElementById('overlayMiniGraphRangeBadge');
+            const miniGraphTitleEl = document.getElementById('overlayMiniGraphTitle');
             const miniGraphSvg = document.getElementById('overlayMultiWeekGraphSvg');
             const miniGraphDefs = document.getElementById('overlayMiniGraphDefs');
             const miniGraphLayer = document.getElementById('overlayMiniGraphLayer');
@@ -5513,6 +5543,7 @@
             let subjectA = selectA.value || 'CS201';
             let subjectB = selectB.value || 'MATH204';
             let overlayMode = 'history'; // 'history' | 'daily'
+            let overlayDateRange = '30d'; // '7d' | '30d'
             let overlayViewDimension = 'intensity'; // 'intensity' | 'time_of_day'
             let highlightedOverlapSlotKey = null;
 
@@ -5638,6 +5669,18 @@
                 const fourWkTotal = weeks.reduce((acc, w) => acc + w.hours, 0);
                 const fourWkAvg = weeks.length ? fourWkTotal / weeks.length : 0;
 
+                const lastWeekHours = weeks.length >= 2 ? weeks[weeks.length - 2].hours : logged;
+                const prevSat = Math.round((lastWeekHours / 7) * 100) / 100;
+                const prevSun = Math.round((lastWeekHours / 7) * 100) / 100;
+                const sevenDayRaw = [prevSat, prevSun].concat(baseDaily);
+                const sevenDayLabels = ['Sat', 'Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri'];
+                const sevenDayHistory = sevenDayRaw.map((h, idx) => ({
+                    label: sevenDayLabels[idx] || ('Day ' + (idx + 1)),
+                    hours: Math.round(h * 100) / 100
+                }));
+                const sevenDayTotal = Math.round(sevenDayHistory.reduce((acc, d) => acc + d.hours, 0) * 10) / 10;
+                const sevenDayAvg = sevenDayHistory.length ? sevenDayTotal / sevenDayHistory.length : 0;
+
                 return {
                     code: code,
                     title: history.title || code,
@@ -5657,7 +5700,56 @@
                     weeks: weeks,
                     dailyCumulative: dailyCumulative,
                     fourWkTotal: fourWkTotal,
-                    fourWkAvg: fourWkAvg
+                    fourWkAvg: fourWkAvg,
+                    sevenDayHistory: sevenDayHistory,
+                    sevenDayTotal: sevenDayTotal,
+                    sevenDayAvg: sevenDayAvg
+                };
+            }
+
+            function getOverlayHistorySeries(snap) {
+                if (overlayDateRange === '7d') {
+                    const dailyTarget = Math.max(0.2, Math.round((snap.weeklyGoal / 5) * 10) / 10);
+                    return {
+                        rangeKey: '7d',
+                        shortLabel: 'Last 7 Days',
+                        badgeLabel: '7-Day History',
+                        cardTitle: 'Historical Study Trend (7 Days)',
+                        axisLabel: 'Last 7 Days (Daily Hrs)',
+                        xAxisTitle: 'Last 7 Days Axis · Daily Study Hours (Sat → Fri)',
+                        yUnit: 'Hrs / Day',
+                        points: snap.sevenDayHistory.map((d, idx, arr) => ({
+                            label: idx === arr.length - 1 ? 'Fri (Now)' : d.label,
+                            shortLabel: d.label,
+                            hours: d.hours
+                        })),
+                        goalTarget: dailyTarget,
+                        goalTargetStr: formatHours(dailyTarget) + '/d',
+                        goalLabelPrefix: 'Daily Pace Target',
+                        total: snap.sevenDayTotal,
+                        avg: snap.sevenDayAvg,
+                        avgSuffix: '/d'
+                    };
+                }
+                return {
+                    rangeKey: '30d',
+                    shortLabel: 'Last 30 Days',
+                    badgeLabel: '30-Day History',
+                    cardTitle: 'Historical Study Trend (4 Weeks)',
+                    axisLabel: 'Last 30 Days (Wk -3 – Now)',
+                    xAxisTitle: 'Last 30 Days Axis · 4-Week Logged Hours (Wk -3 → Current)',
+                    yUnit: 'Hrs / Wk',
+                    points: snap.weeks.map((w, idx, arr) => ({
+                        label: idx === arr.length - 1 ? 'Now' : w.label.replace(/^Week \d+ \(([^)]+)\)$/, '$1'),
+                        shortLabel: idx === arr.length - 1 ? 'Now' : w.label.replace(/^Week \d+ \(([^)]+)\)$/, '$1'),
+                        hours: w.hours
+                    })),
+                    goalTarget: snap.weeklyGoal,
+                    goalTargetStr: snap.weeklyGoalStr,
+                    goalLabelPrefix: 'Goal',
+                    total: snap.fourWkTotal,
+                    avg: snap.fourWkAvg,
+                    avgSuffix: '/wk'
                 };
             }
 
@@ -5739,12 +5831,14 @@
                 }
 
                 const isDailyMode = overlayMode === 'daily';
+                const histA = getOverlayHistorySeries(snapA);
+                const histB = getOverlayHistorySeries(snapB);
                 const seriesA = isDailyMode
                     ? snapA.dailyCumulative.map((d) => typeof d.dayHours === 'number' ? d.dayHours : d.hours)
-                    : snapA.weeks.map((w) => w.hours);
+                    : histA.points.map((p) => p.hours);
                 const seriesB = isDailyMode
                     ? snapB.dailyCumulative.map((d) => typeof d.dayHours === 'number' ? d.dayHours : d.hours)
-                    : snapB.weeks.map((w) => w.hours);
+                    : histB.points.map((p) => p.hours);
 
                 const r = computePearsonCorrelation(seriesA, seriesB);
                 const roundedR = Math.round(r * 100) / 100;
@@ -5778,8 +5872,8 @@
                     summaryDesc = 'tend to diverge across intervals';
                 }
 
-                const modeText = isDailyMode ? 'Mon–Fri Daily Pace' : '4-Week Trend';
-                const prefixText = isDailyMode ? 'Pace' : 'Trend';
+                const modeText = isDailyMode ? 'Mon–Fri Daily Pace' : (histA.shortLabel + ' Trend');
+                const prefixText = isDailyMode ? 'Pace' : (overlayDateRange === '7d' ? '7d' : '30d');
                 corrBadge.className = badgeClasses;
                 corrBadge.setAttribute('data-correlation', safeR.toFixed(2));
                 corrBadge.setAttribute('data-corr-strength', strengthKey);
@@ -5834,8 +5928,10 @@
                 }
 
                 const isDailyMode = overlayMode === 'daily';
-                const seriesA = isDailyMode ? snapA.dailyCumulative : snapA.weeks;
-                const seriesB = isDailyMode ? snapB.dailyCumulative : snapB.weeks;
+                const histA = getOverlayHistorySeries(snapA);
+                const histB = getOverlayHistorySeries(snapB);
+                const seriesA = isDailyMode ? snapA.dailyCumulative : histA.points;
+                const seriesB = isDailyMode ? snapB.dailyCumulative : histB.points;
                 if (!seriesA.length || !seriesB.length) return;
 
                 const startGap = Math.abs((seriesA[0].hours || 0) - (seriesB[0].hours || 0));
@@ -5863,7 +5959,7 @@
                     statusWord = 'decreasing';
                 }
 
-                const periodLabel = isDailyMode ? 'Mon–Fri Daily Pace' : '4-Week Trend';
+                const periodLabel = isDailyMode ? 'Mon–Fri Daily Pace' : (histA.shortLabel + ' Trend');
                 const deltaFormatted = (gapDelta >= 0 ? '+' : '') + gapDelta.toFixed(1) + 'h';
                 gapTrendBadge.className = badgeClasses;
                 gapTrendBadge.setAttribute('data-gap-trend', trendKey);
@@ -5994,9 +6090,21 @@
             function renderMiniMultiWeekGraph(snapA, snapB) {
                 if (!miniGraphSvg || !miniGraphDefs || !miniGraphLayer) return;
 
-                const weeksA = snapA.weeks || [];
-                const weeksB = snapB.weeks || [];
-                if (!weeksA.length || !weeksB.length) return;
+                const histA = getOverlayHistorySeries(snapA);
+                const histB = getOverlayHistorySeries(snapB);
+                const ptsA = histA.points || [];
+                const ptsB = histB.points || [];
+                if (!ptsA.length || !ptsB.length) return;
+
+                if (miniGraphRangeBadgeEl) {
+                    miniGraphRangeBadgeEl.textContent = histA.badgeLabel;
+                    miniGraphRangeBadgeEl.className = overlayDateRange === '7d'
+                        ? 'px-2 py-0.5 rounded-full text-[10px] font-bold bg-sky-500/15 text-sky-300 border border-sky-400/35 shrink-0'
+                        : 'px-2 py-0.5 rounded-full text-[10px] font-bold bg-violet-500/15 text-violet-300 border border-violet-400/30 shrink-0';
+                }
+                if (miniGraphTitleEl) {
+                    miniGraphTitleEl.textContent = histA.cardTitle;
+                }
 
                 miniGraphDefs.innerHTML =
                     '<linearGradient id="miniHistGradA" x1="0%" y1="0%" x2="0%" y2="100%">' +
@@ -6014,37 +6122,39 @@
                 const bottomY = 48;
                 const height = bottomY - topY;
                 const maxHrs = Math.max(
-                    ...weeksA.map((w) => w.hours),
-                    ...weeksB.map((w) => w.hours),
-                    2
+                    ...ptsA.map((w) => w.hours),
+                    ...ptsB.map((w) => w.hours),
+                    overlayDateRange === '7d' ? 0.8 : 2
                 );
-                const yMax = Math.ceil(maxHrs * 1.15);
+                const niceCeilingSteps = [1, 1.5, 2, 2.5, 3, 4, 5, 6, 8, 10, 12];
+                const yMax = niceCeilingSteps.find((v) => v >= maxHrs * 1.15) || Math.ceil(maxHrs * 1.15);
 
-                const count = weeksA.length;
+                const count = ptsA.length;
                 const stepX = count > 1 ? (rightX - leftX) / (count - 1) : 0;
-                const coordsA = weeksA.map((w, idx) => ({
+                const coordsA = ptsA.map((pt, idx) => ({
                     x: Math.round(leftX + idx * stepX),
-                    y: Math.round((bottomY - Math.max(0, Math.min(1, w.hours / yMax)) * height) * 10) / 10,
-                    hours: w.hours,
-                    label: idx === count - 1 ? 'Now' : (w.label.replace(/^Week \d+ \(([^)]+)\)$/, '$1'))
+                    y: Math.round((bottomY - Math.max(0, Math.min(1, pt.hours / yMax)) * height) * 10) / 10,
+                    hours: pt.hours,
+                    label: pt.shortLabel
                 }));
-                const coordsB = weeksB.map((w, idx) => ({
+                const coordsB = ptsB.map((pt, idx) => ({
                     x: Math.round(leftX + idx * stepX),
-                    y: Math.round((bottomY - Math.max(0, Math.min(1, w.hours / yMax)) * height) * 10) / 10,
-                    hours: w.hours,
-                    label: idx === count - 1 ? 'Now' : (w.label.replace(/^Week \d+ \(([^)]+)\)$/, '$1'))
+                    y: Math.round((bottomY - Math.max(0, Math.min(1, pt.hours / yMax)) * height) * 10) / 10,
+                    hours: pt.hours,
+                    label: pt.shortLabel
                 }));
 
-                const netA = Math.round(((weeksA[count - 1].hours || 0) - (weeksA[0].hours || 0)) * 10) / 10;
-                const netB = Math.round(((weeksB[count - 1].hours || 0) - (weeksB[0].hours || 0)) * 10) / 10;
-                const defaultReadout = '4-Wk Change: ' + snapA.code + ' ' + (netA >= 0 ? '+' : '') + netA.toFixed(1) + 'h vs ' +
+                const netA = Math.round(((ptsA[count - 1].hours || 0) - (ptsA[0].hours || 0)) * 10) / 10;
+                const netB = Math.round(((ptsB[count - 1].hours || 0) - (ptsB[0].hours || 0)) * 10) / 10;
+                const prefixChange = overlayDateRange === '7d' ? '7-Day Change: ' : '30-Day Change: ';
+                const defaultReadout = prefixChange + snapA.code + ' ' + (netA >= 0 ? '+' : '') + netA.toFixed(1) + 'h vs ' +
                     snapB.code + ' ' + (netB >= 0 ? '+' : '') + netB.toFixed(1) + 'h';
                 if (miniTrendReadoutEl) {
                     miniTrendReadoutEl.textContent = defaultReadout;
                 }
                 miniGraphSvg.setAttribute(
                     'aria-label',
-                    'Compact 4-week trend line graph comparing ' + snapA.code + ' and ' + snapB.code + '. ' + defaultReadout
+                    'Compact ' + histA.shortLabel + ' trend line graph comparing ' + snapA.code + ' and ' + snapB.code + '. ' + defaultReadout
                 );
 
                 miniGraphLayer.innerHTML = '';
@@ -6688,21 +6798,25 @@
                 }
 
                 const isDailyMode = overlayMode === 'daily';
-                const seriesA = isDailyMode ? snapA.dailyCumulative : snapA.weeks;
-                const seriesB = isDailyMode ? snapB.dailyCumulative : snapB.weeks;
+                const histA = getOverlayHistorySeries(snapA);
+                const histB = getOverlayHistorySeries(snapB);
+                const seriesA = isDailyMode ? snapA.dailyCumulative : histA.points;
+                const seriesB = isDailyMode ? snapB.dailyCumulative : histB.points;
 
                 if (axisModeBadge) {
                     axisModeBadge.textContent = isDailyMode
                         ? 'Axis: Daily Pace (Mon–Fri Cum.)'
-                        : 'Axis: 4-Week Trend (Wk -3 – Now)';
+                        : ('Axis: ' + histA.axisLabel);
                     axisModeBadge.className = isDailyMode
                         ? 'px-2 py-0.5 rounded-full text-[10px] font-bold bg-cyan-500/15 text-cyan-300 border border-cyan-400/35 shrink-0'
-                        : 'px-2 py-0.5 rounded-full text-[10px] font-bold bg-indigo-500/15 text-indigo-300 border border-indigo-400/30 shrink-0';
+                        : (overlayDateRange === '7d'
+                            ? 'px-2 py-0.5 rounded-full text-[10px] font-bold bg-sky-500/15 text-sky-300 border border-sky-400/35 shrink-0'
+                            : 'px-2 py-0.5 rounded-full text-[10px] font-bold bg-indigo-500/15 text-indigo-300 border border-indigo-400/30 shrink-0');
                 }
                 overlaySvg.setAttribute(
                     'aria-label',
                     'Overlaid comparison chart for ' + snapA.code + ' and ' + snapB.code + ' in ' +
-                    (isDailyMode ? 'Daily Pace Mon through Fri cumulative hours mode' : '4-Week Trend weekly hours mode')
+                    (isDailyMode ? 'Daily Pace Mon through Fri cumulative hours mode' : (histA.shortLabel + ' historical trend mode'))
                 );
 
                 const leftX = 68;
@@ -6711,31 +6825,34 @@
                 const bottomY = 166;
                 const chartHeight = bottomY - topY;
 
+                const goalAVal = isDailyMode ? snapA.weeklyGoal : histA.goalTarget;
+                const goalBVal = isDailyMode ? snapB.weeklyGoal : histB.goalTarget;
+
                 const rawMax = Math.max(
-                    snapA.weeklyGoal * 1.08,
-                    snapB.weeklyGoal * 1.08,
+                    goalAVal * 1.08,
+                    goalBVal * 1.08,
                     ...seriesA.map((p) => p.hours * 1.12),
                     ...seriesB.map((p) => p.hours * 1.12),
-                    3
+                    overlayDateRange === '7d' && !isDailyMode ? 1.2 : 3
                 );
-                const niceSteps = [0.5, 1, 1.5, 2, 2.5, 3, 4, 5, 6, 8, 10, 12];
+                const niceSteps = [0.25, 0.5, 0.75, 1, 1.5, 2, 2.5, 3, 4, 5, 6, 8, 10, 12];
                 const yStep = niceSteps.find((s) => s * 3 >= rawMax) || Math.ceil(rawMax / 3);
-                const yMax = Math.round(yStep * 3 * 10) / 10;
+                const yMax = Math.round(yStep * 3 * 100) / 100;
 
                 const count = Math.max(1, seriesA.length);
                 const stepX = count > 1 ? (rightX - leftX) / (count - 1) : 0;
 
                 overlayGridLayer.innerHTML = '';
 
-                // Mode-aware Y-axis unit label
+                // Mode & date-range aware Y-axis unit label
                 const yTitle = document.createElementNS(SVG_NS, 'text');
                 yTitle.setAttribute('x', String(leftX - 10));
                 yTitle.setAttribute('y', '13');
-                yTitle.setAttribute('fill', isDailyMode ? '#67e8f9' : '#c4b5fd');
+                yTitle.setAttribute('fill', isDailyMode ? '#67e8f9' : (overlayDateRange === '7d' ? '#7dd3fc' : '#c4b5fd'));
                 yTitle.setAttribute('font-size', '9');
                 yTitle.setAttribute('font-weight', 'bold');
                 yTitle.setAttribute('text-anchor', 'end');
-                yTitle.textContent = isDailyMode ? 'Cum. Hrs' : 'Hrs / Wk';
+                yTitle.textContent = isDailyMode ? 'Cum. Hrs' : histA.yUnit;
                 overlayGridLayer.appendChild(yTitle);
 
                 // Horizontal gridlines + Y ticks
@@ -6806,19 +6923,19 @@
                     overlayGridLayer.appendChild(xTick);
                 });
 
-                // Mode-aware X-axis title below tick labels
+                // Mode & date-range aware X-axis title below tick labels
                 const xTitle = document.createElementNS(SVG_NS, 'text');
                 xTitle.setAttribute('id', 'overlayXAxisTitle');
                 xTitle.setAttribute('x', String(Math.round((leftX + rightX) / 2)));
                 xTitle.setAttribute('y', String(bottomY + 39));
-                xTitle.setAttribute('fill', isDailyMode ? '#67e8f9' : '#c4b5fd');
+                xTitle.setAttribute('fill', isDailyMode ? '#67e8f9' : (overlayDateRange === '7d' ? '#7dd3fc' : '#c4b5fd'));
                 xTitle.setAttribute('font-size', '9.5');
                 xTitle.setAttribute('font-weight', 'bold');
                 xTitle.setAttribute('text-anchor', 'middle');
                 xTitle.setAttribute('opacity', '0.9');
                 xTitle.textContent = isDailyMode
                     ? 'Daily Pace Axis · Cumulative Mon–Fri Hours (Days 1–5)'
-                    : 'Weekly History Axis · 4-Week Logged Hours (Wk -3 → Current)';
+                    : histA.xAxisTitle;
                 overlayGridLayer.appendChild(xTitle);
 
                 const coordsA = seriesA.map((pt, idx) => {
@@ -6833,13 +6950,27 @@
                     return { x: x, y: y, hours: pt.hours, label: pt.label, dayHours: pt.dayHours };
                 });
 
-                // Render overlaid goal reference lines
+                // Render overlaid goal reference lines scaled to active date range
                 overlayGoalsLayer.innerHTML = '';
                 [
-                    { snap: snapA, anchor: 'start', xLabel: leftX + 4, dashed: '4 4' },
-                    { snap: snapB, anchor: 'end', xLabel: rightX - 4, dashed: '2 3' }
+                    {
+                        snap: snapA,
+                        anchor: 'start',
+                        xLabel: leftX + 4,
+                        dashed: '4 4',
+                        targetVal: goalAVal,
+                        targetLabel: isDailyMode ? ('Goal: ' + snapA.weeklyGoalStr) : (histA.goalLabelPrefix + ': ' + histA.goalTargetStr)
+                    },
+                    {
+                        snap: snapB,
+                        anchor: 'end',
+                        xLabel: rightX - 4,
+                        dashed: '2 3',
+                        targetVal: goalBVal,
+                        targetLabel: isDailyMode ? ('Goal: ' + snapB.weeklyGoalStr) : (histB.goalLabelPrefix + ': ' + histB.goalTargetStr)
+                    }
                 ].forEach((cfg) => {
-                    const gY = Math.round((bottomY - Math.max(0, Math.min(1, cfg.snap.weeklyGoal / yMax)) * chartHeight) * 10) / 10;
+                    const gY = Math.round((bottomY - Math.max(0, Math.min(1, cfg.targetVal / yMax)) * chartHeight) * 10) / 10;
                     const gLine = document.createElementNS(SVG_NS, 'line');
                     gLine.setAttribute('x1', String(leftX));
                     gLine.setAttribute('x2', String(rightX));
@@ -6858,7 +6989,7 @@
                     gLbl.setAttribute('font-size', '9');
                     gLbl.setAttribute('font-weight', 'bold');
                     gLbl.setAttribute('text-anchor', cfg.anchor);
-                    gLbl.textContent = cfg.snap.code + ' Goal: ' + cfg.snap.weeklyGoalStr;
+                    gLbl.textContent = cfg.snap.code + ' ' + cfg.targetLabel;
                     overlayGoalsLayer.appendChild(gLbl);
                 });
 
@@ -7066,6 +7197,7 @@
                     snapA.code,
                     snapB.code,
                     overlayViewDimension,
+                    overlayDateRange,
                     overlayMode,
                     corrBadge ? corrBadge.getAttribute('data-correlation') : '',
                     gapTrendBadge ? gapTrendBadge.getAttribute('data-gap-delta') : ''
@@ -7090,9 +7222,16 @@
                     kpiGoalDiff.textContent = (pctDiff >= 0 ? '+' : '') + pctDiff + ' pts (' + snapA.goalStr + ' vs ' + snapB.goalStr + ')';
                 }
 
-                if (kpiFourWkAvg) kpiFourWkAvg.textContent = snapA.fourWkAvg.toFixed(1) + 'h vs ' + snapB.fourWkAvg.toFixed(1) + 'h';
+                const histKpiA = getOverlayHistorySeries(snapA);
+                const histKpiB = getOverlayHistorySeries(snapB);
+                const histAvgDiff = Math.round((histKpiA.avg - histKpiB.avg) * 10) / 10;
+                if (kpiPeriodLabelEl) {
+                    kpiPeriodLabelEl.textContent = overlayDateRange === '7d' ? 'Last 7d Daily Avg' : '30-Day Weekly Avg';
+                }
+                if (kpiFourWkAvg) kpiFourWkAvg.textContent = histKpiA.avg.toFixed(1) + 'h vs ' + histKpiB.avg.toFixed(1) + 'h';
                 if (kpiFourWkDiff) {
-                    kpiFourWkDiff.textContent = snapA.fourWkTotal.toFixed(1) + 'h vs ' + snapB.fourWkTotal.toFixed(1) + 'h total (' + (avgDiff >= 0 ? '+' : '') + avgDiff.toFixed(1) + 'h/wk)';
+                    kpiFourWkDiff.textContent = histKpiA.total.toFixed(1) + 'h vs ' + histKpiB.total.toFixed(1) + 'h total (' +
+                        (histAvgDiff >= 0 ? '+' : '') + histAvgDiff.toFixed(1) + 'h' + histKpiA.avgSuffix + ')';
                 }
 
                 if (kpiProjection) kpiProjection.textContent = snapA.projHours.toFixed(1) + 'h vs ' + snapB.projHours.toFixed(1) + 'h';
@@ -7138,8 +7277,10 @@
             function setOverlayMode(mode) {
                 const nextMode = mode === 'daily' ? 'daily' : 'history';
                 overlayMode = nextMode;
+                const histBtnText = overlayDateRange === '7d' ? '7-Day Trend' : '30-Day Trend';
                 if (modeHistoryBtn) {
                     modeHistoryBtn.setAttribute('aria-pressed', String(nextMode === 'history'));
+                    modeHistoryBtn.textContent = histBtnText;
                     modeHistoryBtn.className = nextMode === 'history'
                         ? 'px-2.5 py-1 rounded-lg text-[11px] font-bold bg-violet-600 text-white shadow-sm transition cursor-pointer'
                         : 'px-2.5 py-1 rounded-lg text-[11px] font-bold text-slate-300 hover:text-white transition cursor-pointer';
@@ -7155,12 +7296,43 @@
                     swapModeBtn.setAttribute(
                         'aria-label',
                         nextMode === 'daily'
-                            ? 'Swap chart mode from Daily Pace to 4-Week Trend'
-                            : 'Swap chart mode from 4-Week Trend to Daily Pace'
+                            ? ('Swap chart mode from Daily Pace to ' + histBtnText)
+                            : ('Swap chart mode from ' + histBtnText + ' to Daily Pace')
                     );
                 }
                 if (swapModeLabel) {
-                    swapModeLabel.textContent = nextMode === 'daily' ? 'Swap → 4-Week Trend' : 'Swap → Daily Pace';
+                    swapModeLabel.textContent = nextMode === 'daily' ? ('Swap → ' + histBtnText) : 'Swap → Daily Pace';
+                }
+                if (isOverlayActive) {
+                    renderOverlayAll();
+                }
+            }
+
+            function setOverlayDateRange(range) {
+                const nextRange = range === '7d' ? '7d' : '30d';
+                overlayDateRange = nextRange;
+                const is7d = nextRange === '7d';
+                if (dateRangeGroupEl) {
+                    dateRangeGroupEl.setAttribute('data-overlay-range', nextRange);
+                }
+                if (range7dBtn) {
+                    range7dBtn.setAttribute('aria-pressed', String(is7d));
+                    range7dBtn.className = is7d
+                        ? 'px-2.5 py-1 rounded-lg text-[11px] font-bold bg-sky-600 text-white shadow-sm transition cursor-pointer'
+                        : 'px-2.5 py-1 rounded-lg text-[11px] font-bold text-slate-300 hover:text-white transition cursor-pointer';
+                }
+                if (range30dBtn) {
+                    range30dBtn.setAttribute('aria-pressed', String(!is7d));
+                    range30dBtn.className = !is7d
+                        ? 'px-2.5 py-1 rounded-lg text-[11px] font-bold bg-sky-600 text-white shadow-sm transition cursor-pointer'
+                        : 'px-2.5 py-1 rounded-lg text-[11px] font-bold text-slate-300 hover:text-white transition cursor-pointer';
+                }
+                const histBtnText = is7d ? '7-Day Trend' : '30-Day Trend';
+                if (modeHistoryBtn) {
+                    modeHistoryBtn.textContent = histBtnText;
+                }
+                if (swapModeLabel && overlayMode === 'daily') {
+                    swapModeLabel.textContent = 'Swap → ' + histBtnText;
                 }
                 if (isOverlayActive) {
                     renderOverlayAll();
@@ -7247,6 +7419,8 @@
                     setOverlayMode(overlayMode === 'daily' ? 'history' : 'daily');
                 });
             }
+            if (range7dBtn) range7dBtn.addEventListener('click', () => setOverlayDateRange('7d'));
+            if (range30dBtn) range30dBtn.addEventListener('click', () => setOverlayDateRange('30d'));
             if (viewDimToggleBtn) {
                 viewDimToggleBtn.addEventListener('click', () => {
                     setOverlayViewDimension(overlayViewDimension === 'time_of_day' ? 'intensity' : 'time_of_day');
