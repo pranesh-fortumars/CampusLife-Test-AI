@@ -80,9 +80,38 @@
             #goalLineTooltip:not(.hidden),
             #goalLineTooltip.goal-tooltip-copied #goalTooltipCopyIndicator,
             #subjectIntensityHeatmapLayer [data-hotspot-beacon="true"],
-            #subjectIntensityHeatmapLayer rect:hover {
+            #subjectIntensityHeatmapLayer rect:hover,
+            #subjectOverlayCorrBadge,
+            #subjectOverlayGapTrendBadge {
                 animation: none !important;
+                transition: none !important;
             }
+        }
+        @keyframes overlayBadgeHighlightFade {
+            0% {
+                opacity: 0;
+                transform: translateY(4px) scale(0.95);
+                box-shadow: 0 0 0 0 rgba(167, 139, 250, 0);
+            }
+            45% {
+                opacity: 1;
+                transform: translateY(0) scale(1.03);
+                box-shadow: 0 0 12px 1px rgba(167, 139, 250, 0.35);
+            }
+            100% {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+                box-shadow: 0 0 0 0 rgba(167, 139, 250, 0);
+            }
+        }
+        #subjectOverlayCorrBadge,
+        #subjectOverlayGapTrendBadge {
+            transition: color 220ms ease, background-color 220ms ease, border-color 220ms ease, box-shadow 260ms ease, transform 220ms ease;
+            will-change: opacity, transform;
+        }
+        #subjectOverlayCorrBadge.overlay-badge-updating,
+        #subjectOverlayGapTrendBadge.overlay-badge-updating {
+            animation: overlayBadgeHighlightFade 320ms cubic-bezier(0.22, 1, 0.36, 1) both;
         }
         @keyframes goalLineTooltipSlideUpFadeIn {
             from {
@@ -5615,6 +5644,25 @@
                     '<span>' + labelText + '</span>';
             }
 
+            let lastOverlayAlignmentKey = '';
+
+            function triggerAlignmentBadgeAnimation(el) {
+                if (!el) return;
+                if (typeof window.matchMedia === 'function' && window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+                    return;
+                }
+                el.classList.remove('overlay-badge-updating');
+                void el.offsetWidth;
+                el.classList.add('overlay-badge-updating');
+            }
+
+            [corrBadge, gapTrendBadge].forEach((badgeEl) => {
+                if (!badgeEl) return;
+                badgeEl.addEventListener('animationend', () => {
+                    badgeEl.classList.remove('overlay-badge-updating');
+                });
+            });
+
             function renderMiniMultiWeekGraph(snapA, snapB) {
                 if (!miniGraphSvg || !miniGraphDefs || !miniGraphLayer) return;
 
@@ -6304,6 +6352,18 @@
                 }
                 updateCorrelationBadge(snapA, snapB);
                 updateGapTrendBadge(snapA, snapB);
+                const nextAlignmentKey = [
+                    snapA.code,
+                    snapB.code,
+                    overlayMode,
+                    corrBadge ? corrBadge.getAttribute('data-correlation') : '',
+                    gapTrendBadge ? gapTrendBadge.getAttribute('data-gap-delta') : ''
+                ].join('|');
+                if (nextAlignmentKey !== lastOverlayAlignmentKey) {
+                    lastOverlayAlignmentKey = nextAlignmentKey;
+                    triggerAlignmentBadgeAnimation(corrBadge);
+                    triggerAlignmentBadgeAnimation(gapTrendBadge);
+                }
                 renderMiniMultiWeekGraph(snapA, snapB);
 
                 if (kpiLogged) kpiLogged.textContent = snapA.logged.toFixed(1) + 'h vs ' + snapB.logged.toFixed(1) + 'h';
