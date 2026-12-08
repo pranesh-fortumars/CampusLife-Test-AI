@@ -82,7 +82,9 @@
             #subjectIntensityHeatmapLayer [data-hotspot-beacon="true"],
             #subjectIntensityHeatmapLayer rect:hover,
             #subjectOverlayCorrBadge,
-            #subjectOverlayGapTrendBadge {
+            #subjectOverlayGapTrendBadge,
+            #overlayTimeOverlapAlert,
+            #subjectOverlaySvg .overlay-overlap-zone-focused {
                 animation: none !important;
                 transition: none !important;
             }
@@ -104,14 +106,29 @@
                 box-shadow: 0 0 0 0 rgba(167, 139, 250, 0);
             }
         }
+        @keyframes overlayConflictPulse {
+            0%, 100% {
+                fill-opacity: 0.22;
+                stroke-opacity: 0.85;
+            }
+            50% {
+                fill-opacity: 0.38;
+                stroke-opacity: 1;
+            }
+        }
         #subjectOverlayCorrBadge,
-        #subjectOverlayGapTrendBadge {
+        #subjectOverlayGapTrendBadge,
+        #overlayTimeOverlapAlert {
             transition: color 220ms ease, background-color 220ms ease, border-color 220ms ease, box-shadow 260ms ease, transform 220ms ease;
             will-change: opacity, transform;
         }
         #subjectOverlayCorrBadge.overlay-badge-updating,
-        #subjectOverlayGapTrendBadge.overlay-badge-updating {
+        #subjectOverlayGapTrendBadge.overlay-badge-updating,
+        #overlayTimeOverlapAlert.overlay-badge-updating {
             animation: overlayBadgeHighlightFade 320ms cubic-bezier(0.22, 1, 0.36, 1) both;
+        }
+        #subjectOverlaySvg .overlay-overlap-zone-focused {
+            animation: overlayConflictPulse 1.7s ease-in-out infinite;
         }
         @keyframes goalLineTooltipSlideUpFadeIn {
             from {
@@ -1656,6 +1673,42 @@
                                 <defs id="overlayMiniGraphDefs"></defs>
                                 <g id="overlayMiniGraphLayer"></g>
                             </svg>
+                        </div>
+
+                        <!-- Automatic Overlap Alert (>20% Shared Typical Study Time) -->
+                        <div id="overlayTimeOverlapAlert"
+                             role="alert"
+                             aria-live="polite"
+                             data-alert-active="false"
+                             class="hidden mb-3.5 rounded-xl bg-amber-500/10 border border-amber-400/45 px-3.5 py-2.5 text-xs">
+                            <div class="flex flex-wrap items-start justify-between gap-2">
+                                <div class="flex items-start gap-2.5 min-w-0 flex-1">
+                                    <span id="overlayTimeOverlapAlertIcon" class="mt-0.5 p-1 rounded-lg bg-amber-500/20 text-amber-300 shrink-0" aria-hidden="true">
+                                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M12 9v2m0 4h.01M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/>
+                                        </svg>
+                                    </span>
+                                    <div class="min-w-0">
+                                        <div class="flex flex-wrap items-center gap-2">
+                                            <span id="overlayTimeOverlapAlertTitle" class="font-extrabold text-amber-200">
+                                                Schedule Overlap Alert (&gt;20% Shared Study Time)
+                                            </span>
+                                            <span id="overlayTimeOverlapAlertPctBadge" class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-500/20 text-amber-200 border border-amber-400/40">
+                                                0% Shared
+                                            </span>
+                                        </div>
+                                        <p id="overlayTimeOverlapAlertMessage" class="text-[11px] text-slate-200/90 mt-0.5">
+                                            Comparing study windows to detect overlapping hours.
+                                        </p>
+                                    </div>
+                                </div>
+                                <button type="button"
+                                        id="overlayTimeOverlapJumpBtn"
+                                        class="hidden px-2.5 py-1 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold text-[10.5px] transition cursor-pointer shrink-0 focus:outline-none focus:ring-2 focus:ring-amber-300">
+                                    View Time-of-Day Conflicts
+                                </button>
+                            </div>
+                            <div id="overlayTimeOverlapHoursList" class="mt-2 flex flex-wrap items-center gap-1.5" aria-label="Highlighted overlapping study hour windows"></div>
                         </div>
 
                         <!-- Overlaid Dual-Series Area & Line Comparison SVG -->
@@ -5409,6 +5462,13 @@
             const miniGraphDefs = document.getElementById('overlayMiniGraphDefs');
             const miniGraphLayer = document.getElementById('overlayMiniGraphLayer');
             const miniTrendReadoutEl = document.getElementById('overlayMiniTrendReadout');
+            const overlapAlertEl = document.getElementById('overlayTimeOverlapAlert');
+            const overlapAlertIconEl = document.getElementById('overlayTimeOverlapAlertIcon');
+            const overlapAlertTitleEl = document.getElementById('overlayTimeOverlapAlertTitle');
+            const overlapAlertPctBadgeEl = document.getElementById('overlayTimeOverlapAlertPctBadge');
+            const overlapAlertMessageEl = document.getElementById('overlayTimeOverlapAlertMessage');
+            const overlapAlertJumpBtn = document.getElementById('overlayTimeOverlapJumpBtn');
+            const overlapAlertHoursListEl = document.getElementById('overlayTimeOverlapHoursList');
 
             const overlaySvg = document.getElementById('subjectOverlaySvg');
             const overlayDefs = document.getElementById('subjectOverlayDefs');
@@ -5454,6 +5514,7 @@
             let subjectB = selectB.value || 'MATH204';
             let overlayMode = 'history'; // 'history' | 'daily'
             let overlayViewDimension = 'intensity'; // 'intensity' | 'time_of_day'
+            let highlightedOverlapSlotKey = null;
 
             function getTimeOfDayComparisonData(snapA, snapB) {
                 const profileA = SUBJECT_TIME_OF_DAY_PROFILES[snapA.code] || [16, 17, 17, 17, 17, 16];
@@ -5466,7 +5527,8 @@
                     totalOverlapPct += overlapPct;
                     const hoursA = Math.round(((snapA.logged * shareA) / 100) * 10) / 10;
                     const hoursB = Math.round(((snapB.logged * shareB) / 100) * 10) / 10;
-                    const isConflict = overlapPct >= 20;
+                    const sharedHoursApprox = Math.round(Math.min(hoursA, hoursB) * 10) / 10;
+                    const isConflict = overlapPct > 20;
                     const isWatch = !isConflict && overlapPct >= 15;
                     return {
                         key: slot.key,
@@ -5476,17 +5538,37 @@
                         shareB: shareB,
                         hoursA: hoursA,
                         hoursB: hoursB,
+                        sharedHoursApprox: sharedHoursApprox,
                         overlapPct: overlapPct,
                         isConflict: isConflict,
-                        isWatch: isWatch
+                        isWatch: isWatch,
+                        isAlertSlot: false
                     };
                 });
+                const exceedsTwentyPct = totalOverlapPct > 20;
                 const conflictSlots = slots.filter((s) => s.isConflict);
                 const peakOverlapSlot = slots.reduce((best, s) => (s.overlapPct > best.overlapPct ? s : best), slots[0]);
+                const alertSlotKeys = new Set(
+                    conflictSlots.length > 0
+                        ? conflictSlots.map((s) => s.key)
+                        : (exceedsTwentyPct
+                            ? slots
+                                .filter((s) => s.overlapPct >= Math.max(14, peakOverlapSlot.overlapPct - 2))
+                                .map((s) => s.key)
+                            : [])
+                );
+                slots.forEach((s) => {
+                    s.isAlertSlot = alertSlotKeys.has(s.key);
+                });
+                const alertSlots = slots
+                    .filter((s) => s.isAlertSlot)
+                    .sort((a, b) => b.overlapPct - a.overlapPct);
                 return {
                     slots: slots,
                     totalOverlapPct: totalOverlapPct,
+                    exceedsTwentyPct: exceedsTwentyPct,
                     conflictSlots: conflictSlots,
+                    alertSlots: alertSlots,
                     peakOverlapSlot: peakOverlapSlot
                 };
             }
@@ -5799,6 +5881,98 @@
             }
 
             let lastOverlayAlignmentKey = '';
+            let lastOverlapAlertKey = '';
+
+            function updateTimeOverlapAlert(snapA, snapB) {
+                if (!overlapAlertEl) return;
+                const tod = getTimeOfDayComparisonData(snapA, snapB);
+                if (!tod.exceedsTwentyPct) {
+                    overlapAlertEl.classList.add('hidden');
+                    overlapAlertEl.setAttribute('data-alert-active', 'false');
+                    overlapAlertEl.setAttribute('data-overlap-total-pct', String(tod.totalOverlapPct));
+                    if (overlapAlertHoursListEl) overlapAlertHoursListEl.innerHTML = '';
+                    lastOverlapAlertKey = '';
+                    return;
+                }
+
+                const hasSingleSlotConflict = tod.conflictSlots.length > 0;
+                const isTodView = overlayViewDimension === 'time_of_day';
+                overlapAlertEl.classList.remove('hidden');
+                overlapAlertEl.setAttribute('data-alert-active', 'true');
+                overlapAlertEl.setAttribute('data-overlap-total-pct', String(tod.totalOverlapPct));
+                overlapAlertEl.setAttribute('data-conflict-count', String(tod.conflictSlots.length));
+                overlapAlertEl.className = hasSingleSlotConflict
+                    ? 'mb-3.5 rounded-xl bg-rose-500/12 border border-rose-400/50 px-3.5 py-2.5 text-xs shadow-sm'
+                    : 'mb-3.5 rounded-xl bg-amber-500/12 border border-amber-400/45 px-3.5 py-2.5 text-xs shadow-sm';
+
+                if (overlapAlertIconEl) {
+                    overlapAlertIconEl.className = hasSingleSlotConflict
+                        ? 'mt-0.5 p-1 rounded-lg bg-rose-500/25 text-rose-300 shrink-0'
+                        : 'mt-0.5 p-1 rounded-lg bg-amber-500/20 text-amber-300 shrink-0';
+                }
+                if (overlapAlertTitleEl) {
+                    overlapAlertTitleEl.className = hasSingleSlotConflict
+                        ? 'font-extrabold text-rose-200'
+                        : 'font-extrabold text-amber-200';
+                    overlapAlertTitleEl.textContent = hasSingleSlotConflict
+                        ? 'High Overlap Alert: Overlapping Peak Study Hours (>20%)'
+                        : 'Schedule Overlap Alert: >20% Typical Study Time Shared';
+                }
+                if (overlapAlertPctBadgeEl) {
+                    overlapAlertPctBadgeEl.className = hasSingleSlotConflict
+                        ? 'px-2 py-0.5 rounded-full text-[10px] font-bold bg-rose-500/25 text-rose-200 border border-rose-400/45'
+                        : 'px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-500/20 text-amber-200 border border-amber-400/40';
+                    overlapAlertPctBadgeEl.textContent = tod.totalOverlapPct + '% Total Shared';
+                }
+                if (overlapAlertMessageEl) {
+                    const slotNames = tod.alertSlots.map((s) => s.label + ' (' + s.overlapPct + '%)').join(', ');
+                    overlapAlertMessageEl.textContent = hasSingleSlotConflict
+                        ? (snapA.code + ' and ' + snapB.code + ' share ' + tod.totalOverlapPct + '% of their daily study distribution, exceeding 20% in ' + slotNames + '.')
+                        : (snapA.code + ' and ' + snapB.code + ' share ' + tod.totalOverlapPct + '% of their typical study time across the day, concentrated in ' + slotNames + '.');
+                }
+                if (overlapAlertJumpBtn) {
+                    overlapAlertJumpBtn.classList.toggle('hidden', isTodView);
+                }
+
+                if (overlapAlertHoursListEl) {
+                    overlapAlertHoursListEl.innerHTML = '';
+                    tod.alertSlots.forEach((slot) => {
+                        const isFocused = highlightedOverlapSlotKey === slot.key;
+                        const btn = document.createElement('button');
+                        btn.type = 'button';
+                        btn.setAttribute('data-overlap-slot', slot.key);
+                        btn.setAttribute('aria-pressed', String(isFocused));
+                        btn.setAttribute(
+                            'title',
+                            slot.label + ' (' + slot.period + '): ' + snapA.code + ' ' + slot.shareA + '% vs ' + snapB.code + ' ' + slot.shareB + '%. Click to highlight on Time-of-Day Distribution.'
+                        );
+                        btn.className = isFocused
+                            ? 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-amber-400 text-slate-950 font-extrabold text-[10.5px] border border-amber-200 shadow-sm transition cursor-pointer focus:outline-none focus:ring-2 focus:ring-amber-300'
+                            : (slot.isConflict
+                                ? 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-rose-500/20 hover:bg-rose-500/35 text-rose-100 font-bold text-[10.5px] border border-rose-400/45 transition cursor-pointer focus:outline-none focus:ring-2 focus:ring-rose-300'
+                                : 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-amber-500/18 hover:bg-amber-500/30 text-amber-100 font-bold text-[10.5px] border border-amber-400/40 transition cursor-pointer focus:outline-none focus:ring-2 focus:ring-amber-300');
+                        btn.innerHTML =
+                            '<span class="w-1.5 h-1.5 rounded-full ' + (slot.isConflict ? 'bg-rose-400' : 'bg-amber-400') + ' shrink-0" aria-hidden="true"></span>' +
+                            '<span>' + slot.label + ' · ' + slot.overlapPct + '% (~' + slot.sharedHoursApprox.toFixed(1) + 'h shared)</span>';
+
+                        btn.addEventListener('click', () => {
+                            highlightedOverlapSlotKey = (highlightedOverlapSlotKey === slot.key && isTodView) ? null : slot.key;
+                            if (overlayViewDimension !== 'time_of_day') {
+                                setOverlayViewDimension('time_of_day');
+                            } else {
+                                renderOverlayAll();
+                            }
+                        });
+                        overlapAlertHoursListEl.appendChild(btn);
+                    });
+                }
+
+                const alertKey = [snapA.code, snapB.code, tod.totalOverlapPct, tod.conflictSlots.length, overlayViewDimension].join('|');
+                if (alertKey !== lastOverlapAlertKey) {
+                    lastOverlapAlertKey = alertKey;
+                    triggerAlignmentBadgeAnimation(overlapAlertEl);
+                }
+            }
 
             function triggerAlignmentBadgeAnimation(el) {
                 if (!el) return;
@@ -5810,7 +5984,7 @@
                 el.classList.add('overlay-badge-updating');
             }
 
-            [corrBadge, gapTrendBadge].forEach((badgeEl) => {
+            [corrBadge, gapTrendBadge, overlapAlertEl].forEach((badgeEl) => {
                 if (!badgeEl) return;
                 badgeEl.addEventListener('animationend', () => {
                     badgeEl.classList.remove('overlay-badge-updating');
@@ -6236,7 +6410,7 @@
                 xTitle.textContent = 'Time-of-Day Window · Typical Study Share (%) & Schedule Overlap Zones';
                 overlayGridLayer.appendChild(xTitle);
 
-                // Render schedule conflict highlight zones in overlayGoalsLayer
+                // Render schedule overlap & conflict highlight zones in overlayGoalsLayer
                 overlayGoalsLayer.innerHTML = '';
                 const bandHalfW = Math.min(34, stepX * 0.34);
                 slots.forEach((slot, idx) => {
@@ -6244,45 +6418,73 @@
                     const bandX = Math.max(leftX + 2, xCenter - bandHalfW);
                     const bandRight = Math.min(rightX - 2, xCenter + bandHalfW);
                     const bandW = Math.max(18, bandRight - bandX);
+                    const isFocusedSlot = highlightedOverlapSlotKey
+                        ? highlightedOverlapSlotKey === slot.key
+                        : (tod.exceedsTwentyPct && slot.isConflict);
 
-                    if (slot.isConflict || slot.isWatch) {
+                    if (slot.isAlertSlot || slot.isConflict || slot.isWatch) {
                         const isHigh = slot.isConflict;
+                        const isAlert = tod.exceedsTwentyPct && slot.isAlertSlot;
                         const zoneRect = document.createElementNS(SVG_NS, 'rect');
                         zoneRect.setAttribute('x', String(Math.round(bandX)));
                         zoneRect.setAttribute('y', String(topY + 2));
                         zoneRect.setAttribute('width', String(Math.round(bandW)));
                         zoneRect.setAttribute('height', String(chartHeight - 4));
                         zoneRect.setAttribute('rx', '6');
-                        zoneRect.setAttribute('fill', isHigh ? '#f59e0b' : '#38bdf8');
-                        zoneRect.setAttribute('fill-opacity', isHigh ? '0.14' : '0.07');
-                        zoneRect.setAttribute('stroke', isHigh ? '#fbbf24' : '#38bdf8');
-                        zoneRect.setAttribute('stroke-opacity', isHigh ? '0.55' : '0.28');
-                        zoneRect.setAttribute('stroke-width', isHigh ? '1.2' : '0.9');
-                        zoneRect.setAttribute('stroke-dasharray', '3 2');
-                        zoneRect.setAttribute('data-role', isHigh ? 'schedule-conflict-zone' : 'schedule-watch-zone');
+                        zoneRect.setAttribute('fill', isHigh ? '#f43f5e' : (isAlert ? '#f59e0b' : '#38bdf8'));
+                        zoneRect.setAttribute('fill-opacity', isFocusedSlot ? '0.24' : (isHigh ? '0.15' : (isAlert ? '0.12' : '0.07')));
+                        zoneRect.setAttribute('stroke', isHigh ? '#fb7185' : (isAlert ? '#fbbf24' : '#38bdf8'));
+                        zoneRect.setAttribute('stroke-opacity', isFocusedSlot ? '0.95' : (isHigh ? '0.62' : (isAlert ? '0.48' : '0.28')));
+                        zoneRect.setAttribute('stroke-width', isFocusedSlot ? '1.8' : (isAlert ? '1.2' : '0.9'));
+                        zoneRect.setAttribute('stroke-dasharray', isFocusedSlot ? 'none' : '3 2');
+                        zoneRect.setAttribute('data-role', isHigh ? 'schedule-conflict-zone' : (isAlert ? 'schedule-overlap-alert-zone' : 'schedule-watch-zone'));
+                        zoneRect.setAttribute('data-overlap-slot', slot.key);
+                        if (isFocusedSlot) {
+                            zoneRect.setAttribute('class', 'overlay-overlap-zone-focused');
+                            zoneRect.setAttribute('data-conflict-pulse', 'true');
+                        }
                         overlayGoalsLayer.appendChild(zoneRect);
 
-                        if (isHigh) {
-                            const badgeW = 54;
+                        // Highlight exact overlapping shared percentage height from baseline up to min(shareA, shareB)
+                        if (isAlert && slot.overlapPct > 0) {
+                            const overlapH = Math.max(4, Math.min(chartHeight, (slot.overlapPct / yMax) * chartHeight));
+                            const overlapY = Math.round((bottomY - overlapH) * 10) / 10;
+                            const overlapCapRect = document.createElementNS(SVG_NS, 'rect');
+                            overlapCapRect.setAttribute('x', String(Math.round(bandX + 4)));
+                            overlapCapRect.setAttribute('y', String(overlapY));
+                            overlapCapRect.setAttribute('width', String(Math.max(10, Math.round(bandW - 8))));
+                            overlapCapRect.setAttribute('height', String(Math.round(bottomY - overlapY)));
+                            overlapCapRect.setAttribute('rx', '4');
+                            overlapCapRect.setAttribute('fill', isHigh ? '#fb7185' : '#fbbf24');
+                            overlapCapRect.setAttribute('fill-opacity', isFocusedSlot ? '0.32' : '0.20');
+                            overlapCapRect.setAttribute('stroke', isHigh ? '#fda4af' : '#fcd34d');
+                            overlapCapRect.setAttribute('stroke-opacity', '0.55');
+                            overlapCapRect.setAttribute('stroke-width', '0.9');
+                            overlayGoalsLayer.appendChild(overlapCapRect);
+                        }
+
+                        if (isAlert) {
+                            const badgeLabel = isHigh ? (slot.overlapPct + '% Conflict') : (slot.overlapPct + '% Shared');
+                            const badgeW = Math.max(58, badgeLabel.length * 4.9 + 10);
                             const badgeRect = document.createElementNS(SVG_NS, 'rect');
                             badgeRect.setAttribute('x', String(Math.round(xCenter - badgeW / 2)));
                             badgeRect.setAttribute('y', String(topY - 9));
-                            badgeRect.setAttribute('width', String(badgeW));
+                            badgeRect.setAttribute('width', String(Math.round(badgeW)));
                             badgeRect.setAttribute('height', '14');
                             badgeRect.setAttribute('rx', '7');
-                            badgeRect.setAttribute('fill', '#451a03');
-                            badgeRect.setAttribute('stroke', '#f59e0b');
-                            badgeRect.setAttribute('stroke-width', '1');
+                            badgeRect.setAttribute('fill', isHigh ? '#4c0519' : '#451a03');
+                            badgeRect.setAttribute('stroke', isHigh ? '#fb7185' : '#f59e0b');
+                            badgeRect.setAttribute('stroke-width', isFocusedSlot ? '1.4' : '1');
                             overlayGoalsLayer.appendChild(badgeRect);
 
                             const badgeTxt = document.createElementNS(SVG_NS, 'text');
                             badgeTxt.setAttribute('x', String(xCenter));
                             badgeTxt.setAttribute('y', String(topY + 1));
-                            badgeTxt.setAttribute('fill', '#fcd34d');
-                            badgeTxt.setAttribute('font-size', '8');
+                            badgeTxt.setAttribute('fill', isHigh ? '#fecdd3' : '#fcd34d');
+                            badgeTxt.setAttribute('font-size', '7.8');
                             badgeTxt.setAttribute('font-weight', 'bold');
                             badgeTxt.setAttribute('text-anchor', 'middle');
-                            badgeTxt.textContent = 'Conflict';
+                            badgeTxt.textContent = badgeLabel;
                             overlayGoalsLayer.appendChild(badgeTxt);
                         }
                     }
@@ -6453,12 +6655,14 @@
                 });
 
                 if (pointDetailEl) {
-                    const focusSlot = tod.peakOverlapSlot || slots[0];
+                    const focusSlot = (highlightedOverlapSlotKey && slots.find((s) => s.key === highlightedOverlapSlotKey))
+                        || tod.peakOverlapSlot
+                        || slots[0];
                     pointDetailEl.textContent = focusSlot.label + ' (' + focusSlot.period + '): ' +
                         snapA.code + ' ' + focusSlot.shareA + '% vs ' + snapB.code + ' ' + focusSlot.shareB + '% • ' +
                         (focusSlot.isConflict
-                            ? ('Conflict Risk (' + focusSlot.overlapPct + '% min overlap)')
-                            : ('Peak Overlap ' + focusSlot.overlapPct + '% (' + tod.conflictSlots.length + ' conflicts)'));
+                            ? ('Conflict Risk (' + focusSlot.overlapPct + '% min overlap · ~' + focusSlot.sharedHoursApprox.toFixed(1) + 'h/wk shared)')
+                            : ('Shared ' + focusSlot.overlapPct + '% (~' + focusSlot.sharedHoursApprox.toFixed(1) + 'h/wk · ' + tod.totalOverlapPct + '% daily overlap)'));
                 }
             }
 
@@ -6857,6 +7061,7 @@
                 }
                 updateCorrelationBadge(snapA, snapB);
                 updateGapTrendBadge(snapA, snapB);
+                updateTimeOverlapAlert(snapA, snapB);
                 const nextAlignmentKey = [
                     snapA.code,
                     snapB.code,
@@ -6977,6 +7182,7 @@
                     selectB.value = subjectB;
                 }
                 subjectA = nextA;
+                highlightedOverlapSlotKey = null;
                 renderOverlayAll();
             });
 
@@ -6987,6 +7193,7 @@
                     selectA.value = subjectA;
                 }
                 subjectB = nextB;
+                highlightedOverlapSlotKey = null;
                 renderOverlayAll();
             });
 
@@ -6997,6 +7204,7 @@
                     subjectB = prevA;
                     selectA.value = subjectA;
                     selectB.value = subjectB;
+                    highlightedOverlapSlotKey = null;
                     renderOverlayAll();
                 });
             }
@@ -7042,6 +7250,11 @@
             if (viewDimToggleBtn) {
                 viewDimToggleBtn.addEventListener('click', () => {
                     setOverlayViewDimension(overlayViewDimension === 'time_of_day' ? 'intensity' : 'time_of_day');
+                });
+            }
+            if (overlapAlertJumpBtn) {
+                overlapAlertJumpBtn.addEventListener('click', () => {
+                    setOverlayViewDimension('time_of_day');
                 });
             }
 
