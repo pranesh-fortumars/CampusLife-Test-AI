@@ -1699,6 +1699,90 @@
                             </svg>
                         </div>
 
+                        <!-- Multi-Select Lecture Hours Filter (Shown in Time-of-Day Distribution View) -->
+                        <div id="overlayLectureHoursFilterBar"
+                             aria-hidden="true"
+                             data-active-blocks="6"
+                             class="hidden mb-3.5 rounded-xl bg-slate-800/75 border border-amber-400/35 px-3.5 py-2.5 text-xs">
+                            <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+                                <div class="flex flex-wrap items-center gap-2 min-w-0">
+                                    <span class="inline-flex items-center gap-1.5 font-extrabold text-amber-200">
+                                        <svg class="w-3.5 h-3.5 text-amber-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z"/>
+                                        </svg>
+                                        <span>Filter Lecture Hours</span>
+                                    </span>
+                                    <span id="overlayLectureHoursCount" class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-500/20 text-amber-200 border border-amber-400/40">
+                                        All 6 blocks (6 AM – 12 AM)
+                                    </span>
+                                </div>
+                                <div class="flex flex-wrap items-center gap-1.5" role="group" aria-label="Toggle lecture hour period blocks">
+                                    <button type="button"
+                                            id="overlayLectureHoursPresetMorning"
+                                            data-lecture-period="morning"
+                                            aria-pressed="true"
+                                            title="Toggle Morning lecture blocks (6–9 AM &amp; 9–12 PM)"
+                                            class="px-2 py-1 rounded-lg text-[10.5px] font-bold bg-amber-500/25 text-amber-100 border border-amber-400/50 hover:bg-amber-500/35 transition cursor-pointer focus:outline-none focus:ring-2 focus:ring-amber-300">
+                                        Morning (6 AM–12 PM)
+                                    </button>
+                                    <button type="button"
+                                            id="overlayLectureHoursPresetAfternoon"
+                                            data-lecture-period="afternoon"
+                                            aria-pressed="true"
+                                            title="Toggle Afternoon lecture blocks (12–3 PM &amp; 3–6 PM)"
+                                            class="px-2 py-1 rounded-lg text-[10.5px] font-bold bg-amber-500/25 text-amber-100 border border-amber-400/50 hover:bg-amber-500/35 transition cursor-pointer focus:outline-none focus:ring-2 focus:ring-amber-300">
+                                        Afternoon (12–6 PM)
+                                    </button>
+                                    <button type="button"
+                                            id="overlayLectureHoursPresetEvening"
+                                            data-lecture-period="evening"
+                                            aria-pressed="true"
+                                            title="Toggle Evening lecture blocks (6–9 PM &amp; 9–12 AM)"
+                                            class="px-2 py-1 rounded-lg text-[10.5px] font-bold bg-amber-500/25 text-amber-100 border border-amber-400/50 hover:bg-amber-500/35 transition cursor-pointer focus:outline-none focus:ring-2 focus:ring-amber-300">
+                                        Evening (6 PM–12 AM)
+                                    </button>
+                                    <button type="button"
+                                            id="overlayLectureHoursResetBtn"
+                                            title="Select all 6 lecture hour windows"
+                                            class="px-2 py-1 rounded-lg text-[10.5px] font-semibold bg-slate-700/80 hover:bg-slate-600 text-slate-200 border border-slate-600 transition cursor-pointer focus:outline-none focus:ring-2 focus:ring-amber-300">
+                                        All Hours
+                                    </button>
+                                </div>
+                            </div>
+                            <div id="overlayLectureHoursCheckboxGroup" class="flex flex-wrap items-center gap-1.5" role="group" aria-label="Multi-select specific lecture hour blocks">
+                                <label class="overlay-lecture-hour-chip inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-amber-500/20 border border-amber-400/45 text-amber-100 text-[11px] font-bold cursor-pointer select-none transition hover:bg-amber-500/30">
+                                    <input type="checkbox" class="overlay-lecture-hour-checkbox rounded border-amber-400/60 bg-slate-900 text-amber-400 focus:ring-amber-400 cursor-pointer" value="6-9am" data-lecture-hour-key="6-9am" data-lecture-period="morning" checked>
+                                    <span>6–9 AM</span>
+                                    <span class="text-[9.5px] font-semibold text-amber-300/80">Morning</span>
+                                </label>
+                                <label class="overlay-lecture-hour-chip inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-amber-500/20 border border-amber-400/45 text-amber-100 text-[11px] font-bold cursor-pointer select-none transition hover:bg-amber-500/30">
+                                    <input type="checkbox" class="overlay-lecture-hour-checkbox rounded border-amber-400/60 bg-slate-900 text-amber-400 focus:ring-amber-400 cursor-pointer" value="9-12pm" data-lecture-hour-key="9-12pm" data-lecture-period="morning" checked>
+                                    <span>9–12 PM</span>
+                                    <span class="text-[9.5px] font-semibold text-amber-300/80">Morning</span>
+                                </label>
+                                <label class="overlay-lecture-hour-chip inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-amber-500/20 border border-amber-400/45 text-amber-100 text-[11px] font-bold cursor-pointer select-none transition hover:bg-amber-500/30">
+                                    <input type="checkbox" class="overlay-lecture-hour-checkbox rounded border-amber-400/60 bg-slate-900 text-amber-400 focus:ring-amber-400 cursor-pointer" value="12-3pm" data-lecture-hour-key="12-3pm" data-lecture-period="afternoon" checked>
+                                    <span>12–3 PM</span>
+                                    <span class="text-[9.5px] font-semibold text-amber-300/80">Afternoon</span>
+                                </label>
+                                <label class="overlay-lecture-hour-chip inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-amber-500/20 border border-amber-400/45 text-amber-100 text-[11px] font-bold cursor-pointer select-none transition hover:bg-amber-500/30">
+                                    <input type="checkbox" class="overlay-lecture-hour-checkbox rounded border-amber-400/60 bg-slate-900 text-amber-400 focus:ring-amber-400 cursor-pointer" value="3-6pm" data-lecture-hour-key="3-6pm" data-lecture-period="afternoon" checked>
+                                    <span>3–6 PM</span>
+                                    <span class="text-[9.5px] font-semibold text-amber-300/80">Afternoon</span>
+                                </label>
+                                <label class="overlay-lecture-hour-chip inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-amber-500/20 border border-amber-400/45 text-amber-100 text-[11px] font-bold cursor-pointer select-none transition hover:bg-amber-500/30">
+                                    <input type="checkbox" class="overlay-lecture-hour-checkbox rounded border-amber-400/60 bg-slate-900 text-amber-400 focus:ring-amber-400 cursor-pointer" value="6-9pm" data-lecture-hour-key="6-9pm" data-lecture-period="evening" checked>
+                                    <span>6–9 PM</span>
+                                    <span class="text-[9.5px] font-semibold text-amber-300/80">Evening</span>
+                                </label>
+                                <label class="overlay-lecture-hour-chip inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-amber-500/20 border border-amber-400/45 text-amber-100 text-[11px] font-bold cursor-pointer select-none transition hover:bg-amber-500/30">
+                                    <input type="checkbox" class="overlay-lecture-hour-checkbox rounded border-amber-400/60 bg-slate-900 text-amber-400 focus:ring-amber-400 cursor-pointer" value="9-12am" data-lecture-hour-key="9-12am" data-lecture-period="evening" checked>
+                                    <span>9–12 AM</span>
+                                    <span class="text-[9.5px] font-semibold text-amber-300/80">Evening</span>
+                                </label>
+                            </div>
+                        </div>
+
                         <!-- Automatic Overlap Alert (>20% Shared Typical Study Time) -->
                         <div id="overlayTimeOverlapAlert"
                              role="alert"
@@ -5499,6 +5583,13 @@
             const overlapAlertMessageEl = document.getElementById('overlayTimeOverlapAlertMessage');
             const overlapAlertJumpBtn = document.getElementById('overlayTimeOverlapJumpBtn');
             const overlapAlertHoursListEl = document.getElementById('overlayTimeOverlapHoursList');
+            const lectureHoursFilterBar = document.getElementById('overlayLectureHoursFilterBar');
+            const lectureHoursCountEl = document.getElementById('overlayLectureHoursCount');
+            const lecturePresetMorningBtn = document.getElementById('overlayLectureHoursPresetMorning');
+            const lecturePresetAfternoonBtn = document.getElementById('overlayLectureHoursPresetAfternoon');
+            const lecturePresetEveningBtn = document.getElementById('overlayLectureHoursPresetEvening');
+            const lectureHoursResetBtn = document.getElementById('overlayLectureHoursResetBtn');
+            const lectureHourCheckboxes = Array.from(panel.querySelectorAll('.overlay-lecture-hour-checkbox'));
 
             const overlaySvg = document.getElementById('subjectOverlaySvg');
             const overlayDefs = document.getElementById('subjectOverlayDefs');
@@ -5524,13 +5615,18 @@
             };
 
             const TIME_OF_DAY_SLOTS = [
-                { key: '6-9am', label: '6–9 AM', period: 'Early Morning' },
-                { key: '9-12pm', label: '9–12 PM', period: 'Late Morning' },
-                { key: '12-3pm', label: '12–3 PM', period: 'Early Afternoon' },
-                { key: '3-6pm', label: '3–6 PM', period: 'Late Afternoon' },
-                { key: '6-9pm', label: '6–9 PM', period: 'Evening Peak' },
-                { key: '9-12am', label: '9–12 AM', period: 'Late Night' }
+                { key: '6-9am', label: '6–9 AM', period: 'Early Morning', group: 'morning' },
+                { key: '9-12pm', label: '9–12 PM', period: 'Late Morning', group: 'morning' },
+                { key: '12-3pm', label: '12–3 PM', period: 'Early Afternoon', group: 'afternoon' },
+                { key: '3-6pm', label: '3–6 PM', period: 'Late Afternoon', group: 'afternoon' },
+                { key: '6-9pm', label: '6–9 PM', period: 'Evening Peak', group: 'evening' },
+                { key: '9-12am', label: '9–12 AM', period: 'Late Night', group: 'evening' }
             ];
+            const TIME_OF_DAY_PERIOD_GROUPS = {
+                morning: ['6-9am', '9-12pm'],
+                afternoon: ['12-3pm', '3-6pm'],
+                evening: ['6-9pm', '9-12am']
+            };
             const SUBJECT_TIME_OF_DAY_PROFILES = {
                 CS201: [8, 16, 12, 18, 34, 12],
                 MATH204: [14, 32, 22, 16, 12, 4],
@@ -5546,12 +5642,101 @@
             let overlayDateRange = '30d'; // '7d' | '30d'
             let overlayViewDimension = 'intensity'; // 'intensity' | 'time_of_day'
             let highlightedOverlapSlotKey = null;
+            let selectedTimeOfDayKeys = new Set(TIME_OF_DAY_SLOTS.map((s) => s.key));
 
-            function getTimeOfDayComparisonData(snapA, snapB) {
+            function getOrderedSelectedLectureHourKeys() {
+                const ordered = TIME_OF_DAY_SLOTS.filter((s) => selectedTimeOfDayKeys.has(s.key)).map((s) => s.key);
+                return ordered.length ? ordered : [TIME_OF_DAY_SLOTS[0].key];
+            }
+
+            function getLectureHoursSummaryLabel() {
+                const activeKeys = getOrderedSelectedLectureHourKeys();
+                if (activeKeys.length === TIME_OF_DAY_SLOTS.length) {
+                    return 'All 6 blocks (6 AM – 12 AM)';
+                }
+                const activeSet = new Set(activeKeys);
+                const fullPeriods = ['morning', 'afternoon', 'evening'].filter((name) =>
+                    TIME_OF_DAY_PERIOD_GROUPS[name].every((k) => activeSet.has(k))
+                );
+                if (activeKeys.length === 2 && fullPeriods.length === 1) {
+                    if (fullPeriods[0] === 'morning') return 'Morning Only (6 AM – 12 PM)';
+                    if (fullPeriods[0] === 'afternoon') return 'Afternoon Only (12–6 PM)';
+                    return 'Evening Only (6 PM – 12 AM)';
+                }
+                if (activeKeys.length === 4 && fullPeriods.length === 2) {
+                    const labels = fullPeriods.map((p) => p.charAt(0).toUpperCase() + p.slice(1));
+                    return labels.join(' & ') + ' (4 blocks)';
+                }
+                if (activeKeys.length === 1) {
+                    const singleSlot = TIME_OF_DAY_SLOTS.find((s) => s.key === activeKeys[0]);
+                    return singleSlot ? (singleSlot.label + ' (' + singleSlot.period + ')') : '1 block selected';
+                }
+                return activeKeys.length + ' of ' + TIME_OF_DAY_SLOTS.length + ' lecture blocks';
+            }
+
+            function syncLectureHoursFilterUI() {
+                const activeKeys = getOrderedSelectedLectureHourKeys();
+                const activeSet = new Set(activeKeys);
+
+                if (lectureHoursFilterBar) {
+                    lectureHoursFilterBar.setAttribute('data-active-blocks', String(activeKeys.length));
+                    lectureHoursFilterBar.setAttribute('data-active-keys', activeKeys.join(','));
+                }
+                if (lectureHoursCountEl) {
+                    lectureHoursCountEl.textContent = getLectureHoursSummaryLabel();
+                }
+
+                lectureHourCheckboxes.forEach((cb) => {
+                    const key = cb.getAttribute('data-lecture-hour-key') || cb.value;
+                    const checked = activeSet.has(key);
+                    cb.checked = checked;
+                    const chipLabel = cb.closest('.overlay-lecture-hour-chip');
+                    if (chipLabel) {
+                        chipLabel.className = checked
+                            ? 'overlay-lecture-hour-chip inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-amber-500/20 border border-amber-400/45 text-amber-100 text-[11px] font-bold cursor-pointer select-none transition hover:bg-amber-500/30'
+                            : 'overlay-lecture-hour-chip inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-900/75 border border-slate-700 text-slate-400 text-[11px] font-semibold cursor-pointer select-none transition hover:border-slate-500 hover:text-slate-200';
+                    }
+                });
+
+                const syncPresetBtn = (btn, groupKeys) => {
+                    if (!btn) return;
+                    const selectedInGroup = groupKeys.filter((k) => activeSet.has(k)).length;
+                    const allSelected = selectedInGroup === groupKeys.length;
+                    const someSelected = selectedInGroup > 0 && !allSelected;
+                    btn.setAttribute('aria-pressed', String(allSelected));
+                    btn.className = allSelected
+                        ? 'px-2 py-1 rounded-lg text-[10.5px] font-bold bg-amber-500/25 text-amber-100 border border-amber-400/50 hover:bg-amber-500/35 transition cursor-pointer focus:outline-none focus:ring-2 focus:ring-amber-300'
+                        : (someSelected
+                            ? 'px-2 py-1 rounded-lg text-[10.5px] font-bold bg-amber-500/10 text-amber-200 border border-amber-400/30 hover:bg-amber-500/20 transition cursor-pointer focus:outline-none focus:ring-2 focus:ring-amber-300'
+                            : 'px-2 py-1 rounded-lg text-[10.5px] font-semibold bg-slate-900/70 text-slate-400 border border-slate-700 hover:text-slate-200 hover:border-slate-500 transition cursor-pointer focus:outline-none focus:ring-2 focus:ring-amber-300');
+                };
+
+                syncPresetBtn(lecturePresetMorningBtn, TIME_OF_DAY_PERIOD_GROUPS.morning);
+                syncPresetBtn(lecturePresetAfternoonBtn, TIME_OF_DAY_PERIOD_GROUPS.afternoon);
+                syncPresetBtn(lecturePresetEveningBtn, TIME_OF_DAY_PERIOD_GROUPS.evening);
+
+                if (lectureHoursResetBtn) {
+                    const isAllSelected = activeKeys.length === TIME_OF_DAY_SLOTS.length;
+                    lectureHoursResetBtn.disabled = isAllSelected;
+                    lectureHoursResetBtn.className = isAllSelected
+                        ? 'px-2 py-1 rounded-lg text-[10.5px] font-semibold bg-slate-800/60 text-slate-500 border border-slate-700/60 cursor-default opacity-60'
+                        : 'px-2 py-1 rounded-lg text-[10.5px] font-bold bg-slate-700/90 hover:bg-slate-600 text-amber-200 border border-amber-400/40 transition cursor-pointer focus:outline-none focus:ring-2 focus:ring-amber-300';
+                }
+            }
+
+            function getTimeOfDayComparisonData(snapA, snapB, ignoreFilter) {
                 const profileA = SUBJECT_TIME_OF_DAY_PROFILES[snapA.code] || [16, 17, 17, 17, 17, 16];
                 const profileB = SUBJECT_TIME_OF_DAY_PROFILES[snapB.code] || [16, 17, 17, 17, 17, 16];
+                const applyFilter = !ignoreFilter && overlayViewDimension === 'time_of_day';
+                const activeKeys = applyFilter ? new Set(getOrderedSelectedLectureHourKeys()) : null;
+
                 let totalOverlapPct = 0;
-                const slots = TIME_OF_DAY_SLOTS.map((slot, idx) => {
+                const mappedSlots = TIME_OF_DAY_SLOTS
+                    .map((slot, idx) => ({ slot: slot, idx: idx }))
+                    .filter((entry) => !activeKeys || activeKeys.has(entry.slot.key));
+
+                const effectiveSlots = mappedSlots.length ? mappedSlots : [{ slot: TIME_OF_DAY_SLOTS[0], idx: 0 }];
+                const slots = effectiveSlots.map(({ slot, idx }) => {
                     const shareA = profileA[idx] || 0;
                     const shareB = profileB[idx] || 0;
                     const overlapPct = Math.min(shareA, shareB);
@@ -5565,6 +5750,7 @@
                         key: slot.key,
                         label: slot.label,
                         period: slot.period,
+                        group: slot.group,
                         shareA: shareA,
                         shareB: shareB,
                         hoursA: hoursA,
@@ -5600,7 +5786,8 @@
                     exceedsTwentyPct: exceedsTwentyPct,
                     conflictSlots: conflictSlots,
                     alertSlots: alertSlots,
-                    peakOverlapSlot: peakOverlapSlot
+                    peakOverlapSlot: peakOverlapSlot,
+                    isFiltered: Boolean(applyFilter && slots.length < TIME_OF_DAY_SLOTS.length)
                 };
             }
 
@@ -5785,6 +5972,27 @@
                 if (!corrBadge) return;
                 if (overlayViewDimension === 'time_of_day') {
                     const tod = getTimeOfDayComparisonData(snapA, snapB);
+                    if (tod.slots.length < 2) {
+                        const single = tod.slots[0];
+                        const overlap = single ? single.overlapPct : 0;
+                        const isConflict = Boolean(single && single.isConflict);
+                        const matchLabel = isConflict ? 'Block Conflict' : 'Single Block';
+                        const badgeClasses = isConflict
+                            ? 'inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-rose-500/15 text-rose-300 border border-rose-500/35'
+                            : 'inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-sky-500/15 text-sky-300 border border-sky-500/35';
+                        corrBadge.className = badgeClasses;
+                        corrBadge.setAttribute('data-correlation', '0.00');
+                        corrBadge.setAttribute('data-corr-strength', isConflict ? 'tod-single-conflict' : 'tod-single-block');
+                        corrBadge.setAttribute(
+                            'title',
+                            'Single lecture block active (' + (single ? single.label : '') + '): ' + overlap + '% shared study window between ' + snapA.code + ' and ' + snapB.code + '.'
+                        );
+                        corrBadge.innerHTML =
+                            '<span>' + overlap + '% Overlap</span>' +
+                            '<span aria-hidden="true">·</span>' +
+                            '<span>' + matchLabel + '</span>';
+                        return;
+                    }
                     const r = computePearsonCorrelation(
                         tod.slots.map((s) => s.shareA),
                         tod.slots.map((s) => s.shareB)
@@ -5981,7 +6189,11 @@
 
             function updateTimeOverlapAlert(snapA, snapB) {
                 if (!overlapAlertEl) return;
-                const tod = getTimeOfDayComparisonData(snapA, snapB);
+                const isTodView = overlayViewDimension === 'time_of_day';
+                const tod = getTimeOfDayComparisonData(snapA, snapB, !isTodView);
+                if (highlightedOverlapSlotKey && !tod.slots.some((s) => s.key === highlightedOverlapSlotKey)) {
+                    highlightedOverlapSlotKey = null;
+                }
                 if (!tod.exceedsTwentyPct) {
                     overlapAlertEl.classList.add('hidden');
                     overlapAlertEl.setAttribute('data-alert-active', 'false');
@@ -5992,7 +6204,6 @@
                 }
 
                 const hasSingleSlotConflict = tod.conflictSlots.length > 0;
-                const isTodView = overlayViewDimension === 'time_of_day';
                 overlapAlertEl.classList.remove('hidden');
                 overlapAlertEl.setAttribute('data-alert-active', 'true');
                 overlapAlertEl.setAttribute('data-overlap-total-pct', String(tod.totalOverlapPct));
@@ -6022,9 +6233,10 @@
                 }
                 if (overlapAlertMessageEl) {
                     const slotNames = tod.alertSlots.map((s) => s.label + ' (' + s.overlapPct + '%)').join(', ');
+                    const scopePhrase = tod.isFiltered ? 'selected lecture blocks' : 'daily study distribution';
                     overlapAlertMessageEl.textContent = hasSingleSlotConflict
-                        ? (snapA.code + ' and ' + snapB.code + ' share ' + tod.totalOverlapPct + '% of their daily study distribution, exceeding 20% in ' + slotNames + '.')
-                        : (snapA.code + ' and ' + snapB.code + ' share ' + tod.totalOverlapPct + '% of their typical study time across the day, concentrated in ' + slotNames + '.');
+                        ? (snapA.code + ' and ' + snapB.code + ' share ' + tod.totalOverlapPct + '% across ' + scopePhrase + ', exceeding 20% in ' + slotNames + '.')
+                        : (snapA.code + ' and ' + snapB.code + ' share ' + tod.totalOverlapPct + '% across ' + scopePhrase + ', concentrated in ' + slotNames + '.');
                 }
                 if (overlapAlertJumpBtn) {
                     overlapAlertJumpBtn.classList.toggle('hidden', isTodView);
@@ -6063,7 +6275,8 @@
                     });
                 }
 
-                const alertKey = [snapA.code, snapB.code, tod.totalOverlapPct, tod.conflictSlots.length, overlayViewDimension].join('|');
+                const filterSig = isTodView ? getOrderedSelectedLectureHourKeys().join(',') : 'all';
+                const alertKey = [snapA.code, snapB.code, tod.totalOverlapPct, tod.conflictSlots.length, overlayViewDimension, filterSig].join('|');
                 if (alertKey !== lastOverlapAlertKey) {
                     lastOverlapAlertKey = alertKey;
                     triggerAlignmentBadgeAnimation(overlapAlertEl);
@@ -6305,6 +6518,14 @@
 
             function buildSmoothAreaPaths(coords, baselineY) {
                 if (!coords.length) return { linePath: '', areaPath: '' };
+                if (coords.length === 1) {
+                    const p = coords[0];
+                    const xStart = p.x - 46;
+                    const xEnd = p.x + 46;
+                    const linePath = 'M ' + xStart + ' ' + p.y + ' L ' + xEnd + ' ' + p.y;
+                    const areaPath = linePath + ' L ' + xEnd + ' ' + baselineY + ' L ' + xStart + ' ' + baselineY + ' Z';
+                    return { linePath: linePath, areaPath: areaPath };
+                }
                 let linePath = 'M ' + coords[0].x + ' ' + coords[0].y;
                 for (let i = 0; i < coords.length - 1; i++) {
                     const p0 = coords[i];
@@ -6405,15 +6626,20 @@
 
                 const tod = getTimeOfDayComparisonData(snapA, snapB);
                 const slots = tod.slots;
+                if (highlightedOverlapSlotKey && !slots.some((s) => s.key === highlightedOverlapSlotKey)) {
+                    highlightedOverlapSlotKey = null;
+                }
 
                 if (axisModeBadge) {
-                    axisModeBadge.textContent = 'Axis: Time-of-Day Distribution (6 AM – 12 AM)';
+                    axisModeBadge.textContent = tod.isFiltered
+                        ? ('Axis: Time-of-Day · ' + getLectureHoursSummaryLabel())
+                        : 'Axis: Time-of-Day Distribution (6 AM – 12 AM)';
                     axisModeBadge.className = 'px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-500/15 text-amber-300 border border-amber-400/35 shrink-0';
                 }
                 overlaySvg.setAttribute(
                     'aria-label',
                     'Time-of-day study distribution comparing ' + snapA.code + ' and ' + snapB.code +
-                    ' across six daily windows from 6 AM to midnight to identify schedule conflicts.'
+                    ' across ' + slots.length + ' selected daily lecture windows (' + getLectureHoursSummaryLabel() + ') to identify schedule conflicts.'
                 );
 
                 const leftX = 68;
@@ -6430,6 +6656,9 @@
                 const yMax = yStep * 3;
                 const count = Math.max(1, slots.length);
                 const stepX = count > 1 ? (rightX - leftX) / (count - 1) : 0;
+                const getSlotX = (idx) => count === 1
+                    ? Math.round((leftX + rightX) / 2)
+                    : Math.round(leftX + idx * stepX);
 
                 overlayGridLayer.innerHTML = '';
 
@@ -6487,8 +6716,8 @@
                 overlayGridLayer.appendChild(ySpine);
 
                 slots.forEach((_, idx) => {
-                    const x = Math.round(leftX + idx * stepX);
-                    if (idx > 0) {
+                    const x = getSlotX(idx);
+                    if (idx > 0 || count === 1) {
                         const vGuide = document.createElementNS(SVG_NS, 'line');
                         vGuide.setAttribute('x1', String(x));
                         vGuide.setAttribute('y1', String(topY));
@@ -6517,14 +6746,16 @@
                 xTitle.setAttribute('font-weight', 'bold');
                 xTitle.setAttribute('text-anchor', 'middle');
                 xTitle.setAttribute('opacity', '0.92');
-                xTitle.textContent = 'Time-of-Day Window · Typical Study Share (%) & Schedule Overlap Zones';
+                xTitle.textContent = tod.isFiltered
+                    ? ('Filtered Lecture Hours (' + getLectureHoursSummaryLabel() + ') · Typical Study Share (%)')
+                    : 'Time-of-Day Window · Typical Study Share (%) & Schedule Overlap Zones';
                 overlayGridLayer.appendChild(xTitle);
 
                 // Render schedule overlap & conflict highlight zones in overlayGoalsLayer
                 overlayGoalsLayer.innerHTML = '';
-                const bandHalfW = Math.min(34, stepX * 0.34);
+                const bandHalfW = count === 1 ? 62 : Math.min(34, stepX * 0.34);
                 slots.forEach((slot, idx) => {
-                    const xCenter = Math.round(leftX + idx * stepX);
+                    const xCenter = getSlotX(idx);
                     const bandX = Math.max(leftX + 2, xCenter - bandHalfW);
                     const bandRight = Math.min(rightX - 2, xCenter + bandHalfW);
                     const bandW = Math.max(18, bandRight - bandX);
@@ -6601,7 +6832,7 @@
                 });
 
                 const coordsA = slots.map((slot, idx) => ({
-                    x: Math.round(leftX + idx * stepX),
+                    x: getSlotX(idx),
                     y: Math.round((bottomY - Math.max(0, Math.min(1, slot.shareA / yMax)) * chartHeight) * 10) / 10,
                     share: slot.shareA,
                     hours: slot.hoursA,
@@ -6610,7 +6841,7 @@
                     slot: slot
                 }));
                 const coordsB = slots.map((slot, idx) => ({
-                    x: Math.round(leftX + idx * stepX),
+                    x: getSlotX(idx),
                     y: Math.round((bottomY - Math.max(0, Math.min(1, slot.shareB / yMax)) * chartHeight) * 10) / 10,
                     share: slot.shareB,
                     hours: slot.hoursB,
@@ -6735,10 +6966,11 @@
                         snapA.code + ' ' + slot.shareA + '% (' + slot.hoursA.toFixed(1) + 'h/wk) vs ' +
                         snapB.code + ' ' + slot.shareB + '% (' + slot.hoursB.toFixed(1) + 'h/wk) • ' + conflictNote;
 
+                    const hitWidth = count === 1 ? 124 : Math.round(stepX * 0.9);
                     const hitRect = document.createElementNS(SVG_NS, 'rect');
-                    hitRect.setAttribute('x', String(Math.round(pA.x - stepX * 0.45)));
+                    hitRect.setAttribute('x', String(Math.round(pA.x - hitWidth / 2)));
                     hitRect.setAttribute('y', String(topY - 8));
-                    hitRect.setAttribute('width', String(Math.round(stepX * 0.9)));
+                    hitRect.setAttribute('width', String(hitWidth));
                     hitRect.setAttribute('height', String(chartHeight + 16));
                     hitRect.setAttribute('fill', 'transparent');
                     hitRect.setAttribute('tabindex', '0');
@@ -7197,6 +7429,7 @@
                     snapA.code,
                     snapB.code,
                     overlayViewDimension,
+                    overlayViewDimension === 'time_of_day' ? getOrderedSelectedLectureHourKeys().join(',') : 'all',
                     overlayDateRange,
                     overlayMode,
                     corrBadge ? corrBadge.getAttribute('data-correlation') : '',
@@ -7389,6 +7622,11 @@
                 if (timeframeControlsEl) {
                     timeframeControlsEl.classList.toggle('hidden', isTod);
                 }
+                if (lectureHoursFilterBar) {
+                    lectureHoursFilterBar.classList.toggle('hidden', !isTod);
+                    lectureHoursFilterBar.setAttribute('aria-hidden', String(!isTod));
+                }
+                syncLectureHoursFilterUI();
                 if (viewDimToggleBtn) {
                     viewDimToggleBtn.setAttribute('data-overlay-view', nextDim);
                     viewDimToggleBtn.setAttribute('aria-pressed', String(isTod));
@@ -7411,6 +7649,67 @@
                     renderOverlayAll();
                 }
             }
+
+            function toggleLecturePeriodGroup(groupName) {
+                const keys = TIME_OF_DAY_PERIOD_GROUPS[groupName];
+                if (!keys || !keys.length) return;
+                const allActive = keys.every((k) => selectedTimeOfDayKeys.has(k));
+                if (allActive) {
+                    const remaining = Array.from(selectedTimeOfDayKeys).filter((k) => !keys.includes(k));
+                    if (remaining.length > 0) {
+                        keys.forEach((k) => selectedTimeOfDayKeys.delete(k));
+                    } else {
+                        // Already soloed on this period; keep at least one block active
+                        return;
+                    }
+                } else {
+                    keys.forEach((k) => selectedTimeOfDayKeys.add(k));
+                }
+                if (highlightedOverlapSlotKey && !selectedTimeOfDayKeys.has(highlightedOverlapSlotKey)) {
+                    highlightedOverlapSlotKey = null;
+                }
+                syncLectureHoursFilterUI();
+                if (isOverlayActive) {
+                    renderOverlayAll();
+                }
+            }
+
+            lectureHourCheckboxes.forEach((cb) => {
+                cb.addEventListener('change', () => {
+                    const key = cb.getAttribute('data-lecture-hour-key') || cb.value;
+                    if (cb.checked) {
+                        selectedTimeOfDayKeys.add(key);
+                    } else {
+                        if (selectedTimeOfDayKeys.size <= 1) {
+                            cb.checked = true;
+                            syncLectureHoursFilterUI();
+                            return;
+                        }
+                        selectedTimeOfDayKeys.delete(key);
+                    }
+                    if (highlightedOverlapSlotKey && !selectedTimeOfDayKeys.has(highlightedOverlapSlotKey)) {
+                        highlightedOverlapSlotKey = null;
+                    }
+                    syncLectureHoursFilterUI();
+                    if (isOverlayActive) {
+                        renderOverlayAll();
+                    }
+                });
+            });
+
+            if (lecturePresetMorningBtn) lecturePresetMorningBtn.addEventListener('click', () => toggleLecturePeriodGroup('morning'));
+            if (lecturePresetAfternoonBtn) lecturePresetAfternoonBtn.addEventListener('click', () => toggleLecturePeriodGroup('afternoon'));
+            if (lecturePresetEveningBtn) lecturePresetEveningBtn.addEventListener('click', () => toggleLecturePeriodGroup('evening'));
+            if (lectureHoursResetBtn) {
+                lectureHoursResetBtn.addEventListener('click', () => {
+                    selectedTimeOfDayKeys = new Set(TIME_OF_DAY_SLOTS.map((s) => s.key));
+                    syncLectureHoursFilterUI();
+                    if (isOverlayActive) {
+                        renderOverlayAll();
+                    }
+                });
+            }
+            syncLectureHoursFilterUI();
 
             if (modeHistoryBtn) modeHistoryBtn.addEventListener('click', () => setOverlayMode('history'));
             if (modeDailyBtn) modeDailyBtn.addEventListener('click', () => setOverlayMode('daily'));
