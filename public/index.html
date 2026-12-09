@@ -84,7 +84,10 @@
             #subjectOverlayCorrBadge,
             #subjectOverlayGapTrendBadge,
             #overlayTimeOverlapAlert,
-            #subjectOverlaySvg .overlay-overlap-zone-focused {
+            #subjectOverlaySvg .overlay-overlap-zone-focused,
+            #subjectOverlayPanel .tod-comparison-slot-group,
+            #subjectOverlayPanel .tod-comparison-bar,
+            #subjectOverlayPanel #overlayLectureHoursFilterBar {
                 animation: none !important;
                 transition: none !important;
             }
@@ -116,11 +119,70 @@
                 stroke-opacity: 1;
             }
         }
+        @keyframes todComparisonBarEnter {
+            0% {
+                opacity: 0;
+                transform: translateY(10px) scaleY(0.16);
+            }
+            70% {
+                opacity: 1;
+                transform: translateY(-1px) scaleY(1.03);
+            }
+            100% {
+                opacity: 1;
+                transform: translateY(0) scaleY(1);
+            }
+        }
+        @keyframes todComparisonBarExit {
+            0% {
+                opacity: 1;
+                transform: translateY(0) scaleY(1);
+            }
+            100% {
+                opacity: 0;
+                transform: translateY(12px) scaleY(0.10);
+            }
+        }
+        @keyframes todFilterBarReveal {
+            0% {
+                opacity: 0;
+                transform: translateY(-6px);
+            }
+            100% {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
         #subjectOverlayCorrBadge,
         #subjectOverlayGapTrendBadge,
         #overlayTimeOverlapAlert {
             transition: color 220ms ease, background-color 220ms ease, border-color 220ms ease, box-shadow 260ms ease, transform 220ms ease;
             will-change: opacity, transform;
+        }
+        #subjectOverlayPanel #overlayLectureHoursFilterBar:not(.hidden) {
+            animation: todFilterBarReveal 220ms cubic-bezier(0.22, 1, 0.36, 1) both;
+        }
+        #subjectOverlayPanel .tod-comparison-slot-group {
+            transform-box: fill-box;
+            transform-origin: center bottom;
+            transition: opacity 240ms cubic-bezier(0.22, 1, 0.36, 1), transform 280ms cubic-bezier(0.22, 1, 0.36, 1);
+            will-change: opacity, transform;
+        }
+        #subjectOverlayPanel .tod-comparison-bar {
+            transform-box: fill-box;
+            transform-origin: center bottom;
+            transition: fill-opacity 220ms ease, stroke-opacity 220ms ease, opacity 220ms ease, transform 260ms cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        #subjectOverlayPanel .tod-comparison-slot-group.tod-slot-entering {
+            animation: todComparisonBarEnter 300ms cubic-bezier(0.22, 1, 0.36, 1) both;
+        }
+        #subjectOverlayPanel .tod-comparison-slot-group.tod-slot-entering .tod-comparison-bar-b {
+            animation: todComparisonBarEnter 320ms cubic-bezier(0.22, 1, 0.36, 1) both;
+            animation-delay: 45ms;
+        }
+        #subjectOverlayPanel .tod-comparison-slot-group.tod-slot-exiting {
+            pointer-events: none;
+            animation: todComparisonBarExit 240ms cubic-bezier(0.4, 0, 0.2, 1) forwards;
         }
         #subjectOverlayCorrBadge.overlay-badge-updating,
         #subjectOverlayGapTrendBadge.overlay-badge-updating,
@@ -1842,8 +1904,10 @@
                             <svg id="subjectOverlaySvg" viewBox="0 0 650 220" class="w-full h-52 sm:h-56 min-w-[480px]" role="img" aria-label="Overlaid comparison chart for two selected subjects in 4-Week Trend mode">
                                 <defs id="subjectOverlayDefs"></defs>
                                 <g id="overlayGridLayer"></g>
-                                <g id="overlaySeriesLayer"></g>
                                 <g id="overlayGoalsLayer"></g>
+                                <g id="overlayTodExitLayer" aria-hidden="true"></g>
+                                <g id="overlayTodBarsLayer"></g>
+                                <g id="overlaySeriesLayer"></g>
                                 <g id="overlayPointsLayer"></g>
                             </svg>
                         </div>
@@ -5596,6 +5660,8 @@
             const overlayGridLayer = document.getElementById('overlayGridLayer');
             const overlaySeriesLayer = document.getElementById('overlaySeriesLayer');
             const overlayGoalsLayer = document.getElementById('overlayGoalsLayer');
+            const overlayTodExitLayer = document.getElementById('overlayTodExitLayer');
+            const overlayTodBarsLayer = document.getElementById('overlayTodBarsLayer');
             const overlayPointsLayer = document.getElementById('overlayPointsLayer');
             const pointDetailEl = document.getElementById('overlayPointDetail');
             const legendLineA = document.getElementById('overlayLegendLineA');
@@ -5643,6 +5709,16 @@
             let overlayViewDimension = 'intensity'; // 'intensity' | 'time_of_day'
             let highlightedOverlapSlotKey = null;
             let selectedTimeOfDayKeys = new Set(TIME_OF_DAY_SLOTS.map((s) => s.key));
+            let prevTodRenderedSlots = new Map();
+            let todExitTimers = new Map();
+
+            function clearTodBarTransitions() {
+                prevTodRenderedSlots.clear();
+                todExitTimers.forEach((timerId) => clearTimeout(timerId));
+                todExitTimers.clear();
+                if (overlayTodExitLayer) overlayTodExitLayer.innerHTML = '';
+                if (overlayTodBarsLayer) overlayTodBarsLayer.innerHTML = '';
+            }
 
             function getOrderedSelectedLectureHourKeys() {
                 const ordered = TIME_OF_DAY_SLOTS.filter((s) => selectedTimeOfDayKeys.has(s.key)).map((s) => s.key);
@@ -6754,6 +6830,50 @@
                 // Render schedule overlap & conflict highlight zones in overlayGoalsLayer
                 overlayGoalsLayer.innerHTML = '';
                 const bandHalfW = count === 1 ? 62 : Math.min(34, stepX * 0.34);
+                const prefersReducedMotion = typeof window.matchMedia === 'function' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+                const nextSlotKeySet = new Set(slots.map((s) => s.key));
+
+                // Spawn smooth CSS exit animations for any Time-of-Day comparison bars filtered out
+                if (overlayTodExitLayer) {
+                    prevTodRenderedSlots.forEach((prevEntry, prevKey) => {
+                        if (nextSlotKeySet.has(prevKey)) return;
+                        if (prefersReducedMotion || !prevEntry || !prevEntry.element) return;
+
+                        const existingExit = overlayTodExitLayer.querySelector('[data-slot-key="' + prevKey + '"]');
+                        if (existingExit) existingExit.remove();
+                        if (todExitTimers.has(prevKey)) {
+                            clearTimeout(todExitTimers.get(prevKey));
+                            todExitTimers.delete(prevKey);
+                        }
+
+                        const exitClone = prevEntry.element.cloneNode(true);
+                        exitClone.classList.remove('tod-slot-entering', 'tod-slot-updating');
+                        exitClone.classList.add('tod-slot-exiting');
+                        exitClone.style.animationDelay = '0ms';
+                        exitClone.style.transition = '';
+                        exitClone.style.transform = '';
+                        exitClone.setAttribute('data-tod-state', 'exiting');
+                        overlayTodExitLayer.appendChild(exitClone);
+
+                        const removeExitNode = () => {
+                            if (exitClone.parentNode) exitClone.remove();
+                            if (todExitTimers.has(prevKey)) {
+                                clearTimeout(todExitTimers.get(prevKey));
+                                todExitTimers.delete(prevKey);
+                            }
+                        };
+                        exitClone.addEventListener('animationend', removeExitNode, { once: true });
+                        todExitTimers.set(prevKey, setTimeout(removeExitNode, 280));
+                    });
+                }
+
+                // Clear active comparison bars layer before rendering filtered active bars
+                if (overlayTodBarsLayer) {
+                    overlayTodBarsLayer.innerHTML = '';
+                }
+                const nextTodRenderedMap = new Map();
+                const barGap = count === 1 ? 6 : 3;
+
                 slots.forEach((slot, idx) => {
                     const xCenter = getSlotX(idx);
                     const bandX = Math.max(leftX + 2, xCenter - bandHalfW);
@@ -6762,6 +6882,83 @@
                     const isFocusedSlot = highlightedOverlapSlotKey
                         ? highlightedOverlapSlotKey === slot.key
                         : (tod.exceedsTwentyPct && slot.isConflict);
+
+                    // Paired side-by-side comparison bars for Subject A & Subject B with smooth enter/exit transitions
+                    if (overlayTodBarsLayer) {
+                        const isNewSlot = !prevTodRenderedSlots.has(slot.key);
+                        const prevInfo = prevTodRenderedSlots.get(slot.key);
+                        const barWidth = count === 1 ? 26 : Math.max(10, Math.min(18, Math.floor((bandW - barGap - 6) / 2)));
+                        const hA = Math.max(3, Math.round((Math.max(0, Math.min(1, slot.shareA / yMax)) * chartHeight) * 10) / 10);
+                        const hB = Math.max(3, Math.round((Math.max(0, Math.min(1, slot.shareB / yMax)) * chartHeight) * 10) / 10);
+                        const yA = Math.round((bottomY - hA) * 10) / 10;
+                        const yB = Math.round((bottomY - hB) * 10) / 10;
+
+                        const slotGroup = document.createElementNS(SVG_NS, 'g');
+                        slotGroup.setAttribute('data-slot-key', slot.key);
+                        slotGroup.setAttribute('data-role', 'tod-comparison-bar-group');
+                        slotGroup.setAttribute('data-tod-state', isNewSlot ? 'entering' : 'active');
+                        slotGroup.setAttribute(
+                            'class',
+                            isNewSlot
+                                ? 'tod-comparison-slot-group tod-slot-entering'
+                                : 'tod-comparison-slot-group tod-slot-updating'
+                        );
+                        if (isNewSlot && !prefersReducedMotion) {
+                            slotGroup.style.animationDelay = Math.min(150, idx * 28) + 'ms';
+                        }
+
+                        const barAEl = document.createElementNS(SVG_NS, 'rect');
+                        barAEl.setAttribute('x', String(Math.round((xCenter - barGap / 2 - barWidth) * 10) / 10));
+                        barAEl.setAttribute('y', String(yA));
+                        barAEl.setAttribute('width', String(barWidth));
+                        barAEl.setAttribute('height', String(hA));
+                        barAEl.setAttribute('rx', '3');
+                        barAEl.setAttribute('fill', snapA.color.fill);
+                        barAEl.setAttribute('fill-opacity', isFocusedSlot ? '0.52' : '0.36');
+                        barAEl.setAttribute('stroke', snapA.color.stroke);
+                        barAEl.setAttribute('stroke-opacity', '0.85');
+                        barAEl.setAttribute('stroke-width', '1.2');
+                        barAEl.setAttribute('class', 'tod-comparison-bar tod-comparison-bar-a');
+                        barAEl.setAttribute('data-subject', snapA.code);
+                        slotGroup.appendChild(barAEl);
+
+                        const barBEl = document.createElementNS(SVG_NS, 'rect');
+                        barBEl.setAttribute('x', String(Math.round((xCenter + barGap / 2) * 10) / 10));
+                        barBEl.setAttribute('y', String(yB));
+                        barBEl.setAttribute('width', String(barWidth));
+                        barBEl.setAttribute('height', String(hB));
+                        barBEl.setAttribute('rx', '3');
+                        barBEl.setAttribute('fill', snapB.color.fill);
+                        barBEl.setAttribute('fill-opacity', isFocusedSlot ? '0.46' : '0.30');
+                        barBEl.setAttribute('stroke', snapB.color.stroke);
+                        barBEl.setAttribute('stroke-opacity', '0.85');
+                        barBEl.setAttribute('stroke-width', '1.2');
+                        barBEl.setAttribute('stroke-dasharray', '3 2');
+                        barBEl.setAttribute('class', 'tod-comparison-bar tod-comparison-bar-b');
+                        barBEl.setAttribute('data-subject', snapB.code);
+                        slotGroup.appendChild(barBEl);
+
+                        overlayTodBarsLayer.appendChild(slotGroup);
+
+                        // Smooth CSS horizontal slide transition when neighboring slots enter or exit
+                        if (!isNewSlot && !prefersReducedMotion && prevInfo) {
+                            const dx = prevInfo.xCenter - xCenter;
+                            if (Math.abs(dx) >= 1) {
+                                slotGroup.style.transition = 'none';
+                                slotGroup.style.transform = 'translateX(' + dx + 'px)';
+                                void slotGroup.getBoundingClientRect();
+                                requestAnimationFrame(() => {
+                                    slotGroup.style.transition = '';
+                                    slotGroup.style.transform = 'translateX(0px)';
+                                });
+                            }
+                        }
+
+                        nextTodRenderedMap.set(slot.key, {
+                            xCenter: xCenter,
+                            element: slotGroup
+                        });
+                    }
 
                     if (slot.isAlertSlot || slot.isConflict || slot.isWatch) {
                         const isHigh = slot.isConflict;
@@ -6830,6 +7027,8 @@
                         }
                     }
                 });
+
+                prevTodRenderedSlots = nextTodRenderedMap;
 
                 const coordsA = slots.map((slot, idx) => ({
                     x: getSlotX(idx),
@@ -7028,6 +7227,7 @@
                     renderTimeOfDayDistributionChart(snapA, snapB);
                     return;
                 }
+                clearTodBarTransitions();
 
                 const isDailyMode = overlayMode === 'daily';
                 const histA = getOverlayHistorySeries(snapA);
@@ -7503,6 +7703,10 @@
                 toggleBtn.className = open
                     ? 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-violet-500 text-white font-semibold text-[11px] border border-violet-300/60 shadow-sm transition cursor-pointer focus:outline-none focus:ring-2 focus:ring-violet-400'
                     : 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-violet-600/85 hover:bg-violet-500 text-white font-semibold text-[11px] border border-violet-400/30 shadow-sm transition cursor-pointer focus:outline-none focus:ring-2 focus:ring-violet-400';
+
+                if (!open) {
+                    clearTodBarTransitions();
+                }
 
                 renderOverlayAll();
             }
