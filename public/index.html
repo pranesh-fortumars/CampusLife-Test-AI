@@ -2004,23 +2004,72 @@
                             </svg>
                         </div>
 
-                        <!-- Interactive Time-of-Day Distribution Lecture Block Legend Strip -->
+                        <!-- Interactive Time-of-Day Distribution Lecture Block Legend Strip & Searchable Comparison Table -->
                         <div id="overlayTodLegendStrip"
                              aria-hidden="true"
-                             class="hidden mt-3 pt-2.5 border-t border-slate-800/85">
-                            <div class="flex flex-wrap items-center justify-between gap-2 mb-2 text-[10.5px]">
-                                <span class="font-bold text-amber-200 inline-flex items-center gap-1.5">
-                                    <svg class="w-3.5 h-3.5 text-amber-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                             class="hidden mt-3.5 pt-3 border-t border-slate-800/85 space-y-2.5">
+                            <div class="flex flex-wrap items-center justify-between gap-2 text-[10.5px]">
+                                <div class="flex flex-wrap items-center gap-2 min-w-0">
+                                    <span class="font-bold text-amber-200 inline-flex items-center gap-1.5">
+                                        <svg class="w-3.5 h-3.5 text-amber-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                                        </svg>
+                                        <span>Time-of-Day Block Legend &amp; Breakdown</span>
+                                    </span>
+                                    <span id="overlayLectureBlockSearchCount" class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-800 text-amber-200 border border-amber-400/30">
+                                        6 of 6 blocks
+                                    </span>
+                                </div>
+                                <div class="relative flex items-center w-full sm:w-72">
+                                    <svg class="w-3.5 h-3.5 text-slate-400 absolute left-2.5 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-4.35-4.35m0 0A7.5 7.5 0 105.64 5.64a7.5 7.5 0 0010.61 10.61z"/>
                                     </svg>
-                                    <span>Time-of-Day Block Legend</span>
-                                </span>
-                                <span class="text-slate-400">Hover, focus, or click any block for its exact time range &amp; conflict status</span>
+                                    <input type="search"
+                                           id="overlayLectureBlockSearchInput"
+                                           autocomplete="off"
+                                           placeholder="Search lecture blocks (e.g. Evening Peak, Morning)..."
+                                           aria-label="Search comparison table and legend items by lecture block name"
+                                           class="w-full pl-8 pr-7 py-1.5 rounded-xl bg-slate-950/90 border border-slate-700 hover:border-amber-400/50 focus:border-amber-400 text-[11px] text-slate-100 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-amber-400/40 transition">
+                                    <button type="button"
+                                            id="overlayLectureBlockSearchClearBtn"
+                                            title="Clear lecture block search"
+                                            aria-label="Clear lecture block search"
+                                            class="hidden absolute right-1.5 p-1 rounded-md text-slate-400 hover:text-white hover:bg-slate-800 transition cursor-pointer focus:outline-none focus:ring-2 focus:ring-amber-300">
+                                        <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M6 18L18 6M6 6l12 12"/>
+                                        </svg>
+                                    </button>
+                                </div>
                             </div>
-                            <div id="overlayTodLegendItems"
-                                 role="list"
-                                 aria-label="Time-of-Day Distribution lecture hour block legend"
-                                 class="flex flex-wrap items-center gap-1.5">
+                            <div class="space-y-1.5">
+                                <div id="overlayTodLegendItems"
+                                     role="list"
+                                     aria-label="Time-of-Day Distribution lecture hour block legend"
+                                     class="flex flex-wrap items-center gap-1.5">
+                                </div>
+                                <p id="overlayTodLegendSearchEmpty" class="hidden text-[11px] text-amber-200/80 italic">
+                                    No legend items match the current lecture block search.
+                                </p>
+                            </div>
+
+                            <!-- Searchable Time-of-Day Lecture Block Comparison Table -->
+                            <div id="overlayTodComparisonTableCard" class="rounded-xl bg-slate-950/65 border border-slate-800 overflow-hidden">
+                                <div class="overflow-x-auto">
+                                    <table id="overlayTodComparisonTable" class="w-full text-left border-collapse text-[11px]">
+                                        <thead>
+                                            <tr class="bg-slate-900/95 border-b border-slate-800 text-[10px] uppercase tracking-wider text-slate-400">
+                                                <th scope="col" class="py-2 px-3 font-bold">Lecture Block</th>
+                                                <th scope="col" class="py-2 px-2.5 font-bold">Time Range</th>
+                                                <th scope="col" id="overlayTodTableHeadA" class="py-2 px-2.5 font-bold text-indigo-300">CS201</th>
+                                                <th scope="col" id="overlayTodTableHeadB" class="py-2 px-2.5 font-bold text-violet-300">MATH204</th>
+                                                <th scope="col" class="py-2 px-2.5 font-bold">Overlap</th>
+                                                <th scope="col" class="py-2 px-3 font-bold text-right">Chart Filter</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody id="overlayTodComparisonTableBody" class="divide-y divide-slate-800/75 text-slate-200">
+                                        </tbody>
+                                    </table>
+                                </div>
                             </div>
                         </div>
 
@@ -5836,6 +5885,13 @@
             const todTooltipOverlapNoteEl = document.getElementById('overlayTodTooltipOverlapNote');
             const todTooltipActionBtn = document.getElementById('overlayTodTooltipActionBtn');
             const todTooltipCloseBtn = document.getElementById('overlayTodTooltipCloseBtn');
+            const lectureBlockSearchInput = document.getElementById('overlayLectureBlockSearchInput');
+            const lectureBlockSearchClearBtn = document.getElementById('overlayLectureBlockSearchClearBtn');
+            const lectureBlockSearchCountEl = document.getElementById('overlayLectureBlockSearchCount');
+            const todLegendSearchEmptyEl = document.getElementById('overlayTodLegendSearchEmpty');
+            const todTableHeadAEl = document.getElementById('overlayTodTableHeadA');
+            const todTableHeadBEl = document.getElementById('overlayTodTableHeadB');
+            const todTableBodyEl = document.getElementById('overlayTodComparisonTableBody');
 
             if (!container || !chartSvg || !toggleBtn || !panel || !selectA || !selectB || !overlaySvg) return;
 
@@ -7973,7 +8029,7 @@
             }
 
             function showTodLegendTooltip(slotKey, triggerEl) {
-                if (!todLegendTooltipEl || !triggerEl || overlayViewDimension !== 'time_of_day') return;
+                if (!todLegendTooltipEl || !triggerEl || !isOverlayActive) return;
                 if (todTooltipHideTimer) {
                     clearTimeout(todTooltipHideTimer);
                     todTooltipHideTimer = null;
@@ -8069,20 +8125,157 @@
                 todLegendTooltipEl.style.top = desiredTop + 'px';
             }
 
+            let lectureBlockSearchQuery = '';
+
+            function matchesLectureBlockSearch(slot, query) {
+                const raw = (query || '').trim().toLowerCase();
+                if (!raw) return true;
+                const normQuery = raw.replace(/[–—]/g, '-').replace(/\s+/g, ' ');
+                const haystack = [
+                    slot.period,
+                    slot.label,
+                    slot.fullRange,
+                    slot.group,
+                    slot.key,
+                    slot.rangeDescription
+                ].join(' ').toLowerCase().replace(/[–—]/g, '-').replace(/\s+/g, ' ');
+                const compactHaystack = haystack.replace(/[:\s]/g, '');
+                const compactQuery = normQuery.replace(/[:\s]/g, '');
+                return haystack.includes(normQuery) || compactHaystack.includes(compactQuery);
+            }
+
+            function renderTodComparisonTable(matchedSlots, totalSlotsCount, snapA, snapB) {
+                if (!todTableBodyEl) return;
+                if (todTableHeadAEl) {
+                    todTableHeadAEl.textContent = snapA.code + ' (% / Hrs)';
+                    todTableHeadAEl.className = 'py-2 px-2.5 font-bold ' + snapA.color.textClass;
+                }
+                if (todTableHeadBEl) {
+                    todTableHeadBEl.textContent = snapB.code + ' (% / Hrs)';
+                    todTableHeadBEl.className = 'py-2 px-2.5 font-bold ' + snapB.color.textClass;
+                }
+
+                todTableBodyEl.innerHTML = '';
+                if (!matchedSlots.length) {
+                    const emptyTr = document.createElement('tr');
+                    emptyTr.setAttribute('data-role', 'tod-table-empty');
+                    const emptyTd = document.createElement('td');
+                    emptyTd.setAttribute('colspan', '6');
+                    emptyTd.className = 'py-4 px-3 text-center text-slate-400';
+                    const safeTerm = document.createElement('span');
+                    safeTerm.className = 'font-bold text-amber-200';
+                    safeTerm.textContent = '"' + lectureBlockSearchQuery.trim() + '"';
+                    emptyTd.appendChild(document.createTextNode('No lecture blocks match '));
+                    emptyTd.appendChild(safeTerm);
+                    emptyTd.appendChild(document.createTextNode(' across ' + totalSlotsCount + ' blocks. '));
+                    const resetBtn = document.createElement('button');
+                    resetBtn.type = 'button';
+                    resetBtn.className = 'ml-1.5 px-2 py-0.5 rounded-md bg-amber-500/20 hover:bg-amber-500/35 text-amber-200 border border-amber-400/40 font-bold text-[10px] transition cursor-pointer';
+                    resetBtn.textContent = 'Reset Search';
+                    resetBtn.addEventListener('click', () => {
+                        lectureBlockSearchQuery = '';
+                        if (lectureBlockSearchInput) lectureBlockSearchInput.value = '';
+                        renderTodLegendStrip(getSubjectSnapshot(subjectA), getSubjectSnapshot(subjectB));
+                    });
+                    emptyTd.appendChild(resetBtn);
+                    emptyTr.appendChild(emptyTd);
+                    todTableBodyEl.appendChild(emptyTr);
+                    return;
+                }
+
+                matchedSlots.forEach((slot) => {
+                    const isIncluded = selectedTimeOfDayKeys.has(slot.key);
+                    const isFocused = highlightedOverlapSlotKey === slot.key;
+                    const dotColor = slot.isConflict && isIncluded
+                        ? 'bg-rose-400'
+                        : (slot.group === 'morning' ? 'bg-sky-400' : (slot.group === 'afternoon' ? 'bg-amber-400' : 'bg-violet-400'));
+
+                    const tr = document.createElement('tr');
+                    tr.setAttribute('data-tod-table-slot', slot.key);
+                    tr.setAttribute('data-slot-period', slot.period);
+                    tr.className = isFocused
+                        ? 'tod-comparison-table-row bg-amber-500/12 hover:bg-amber-500/20 transition cursor-pointer'
+                        : (isIncluded
+                            ? 'tod-comparison-table-row hover:bg-slate-800/65 transition cursor-pointer'
+                            : 'tod-comparison-table-row opacity-55 hover:opacity-85 hover:bg-slate-900/75 transition cursor-pointer');
+
+                    const overlapBadgeClass = slot.isConflict
+                        ? 'px-2 py-0.5 rounded-full text-[10px] font-bold bg-rose-500/20 text-rose-200 border border-rose-400/45'
+                        : (slot.isWatch
+                            ? 'px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-500/18 text-amber-200 border border-amber-400/40'
+                            : 'px-2 py-0.5 rounded-full text-[10px] font-semibold bg-slate-800 text-slate-300 border border-slate-700');
+                    const overlapText = slot.isConflict
+                        ? (slot.overlapPct + '% Conflict')
+                        : (slot.isWatch ? (slot.overlapPct + '% Shared') : (slot.overlapPct + '% Low'));
+                    const statusPill = isIncluded
+                        ? '<span class="px-2 py-0.5 rounded-md text-[10px] font-bold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">Active</span>'
+                        : '<span class="px-2 py-0.5 rounded-md text-[10px] font-semibold bg-slate-800 text-slate-400 border border-slate-700">Filtered Out</span>';
+
+                    tr.innerHTML =
+                        '<td class="py-2 px-3 whitespace-nowrap">' +
+                            '<div class="inline-flex items-center gap-2">' +
+                                '<span class="w-2 h-2 rounded-full ' + dotColor + ' shrink-0" aria-hidden="true"></span>' +
+                                '<div>' +
+                                    '<span class="font-bold text-white">' + slot.period + '</span>' +
+                                    '<span class="ml-1.5 text-[10px] font-semibold text-slate-400">(' + slot.label + ')</span>' +
+                                '</div>' +
+                            '</div>' +
+                        '</td>' +
+                        '<td class="py-2 px-2.5 whitespace-nowrap text-slate-300 font-medium">' + slot.fullRange + '</td>' +
+                        '<td class="py-2 px-2.5 whitespace-nowrap font-bold ' + snapA.color.textClass + '">' + slot.shareA + '% <span class="text-slate-400 font-normal">(' + slot.hoursA.toFixed(1) + 'h)</span></td>' +
+                        '<td class="py-2 px-2.5 whitespace-nowrap font-bold ' + snapB.color.textClass + '">' + slot.shareB + '% <span class="text-slate-400 font-normal">(' + slot.hoursB.toFixed(1) + 'h)</span></td>' +
+                        '<td class="py-2 px-2.5 whitespace-nowrap"><span class="' + overlapBadgeClass + '">' + overlapText + '</span></td>' +
+                        '<td class="py-2 px-3 whitespace-nowrap text-right">' + statusPill + '</td>';
+
+                    tr.addEventListener('click', () => {
+                        if (!selectedTimeOfDayKeys.has(slot.key)) {
+                            selectedTimeOfDayKeys.add(slot.key);
+                            syncLectureHoursFilterUI();
+                        }
+                        highlightedOverlapSlotKey = (highlightedOverlapSlotKey === slot.key && overlayViewDimension === 'time_of_day') ? null : slot.key;
+                        if (overlayViewDimension !== 'time_of_day') {
+                            setOverlayViewDimension('time_of_day');
+                        } else {
+                            renderOverlayAll();
+                        }
+                    });
+                    todTableBodyEl.appendChild(tr);
+                });
+            }
+
             function renderTodLegendStrip(snapA, snapB) {
                 if (!todLegendStripEl || !todLegendItemsEl) return;
-                const isTod = isOverlayActive && overlayViewDimension === 'time_of_day';
-                todLegendStripEl.classList.toggle('hidden', !isTod);
-                todLegendStripEl.setAttribute('aria-hidden', String(!isTod));
-                if (!isTod) {
+                todLegendStripEl.classList.toggle('hidden', !isOverlayActive);
+                todLegendStripEl.setAttribute('aria-hidden', String(!isOverlayActive));
+                if (!isOverlayActive) {
                     hideTodLegendTooltip(true);
                     return;
                 }
 
                 const fullTod = getTimeOfDayComparisonData(snapA, snapB, true);
+                const matchedSlots = fullTod.slots.filter((s) => matchesLectureBlockSearch(s, lectureBlockSearchQuery));
+                const hasQuery = Boolean(lectureBlockSearchQuery.trim());
+
+                if (lectureBlockSearchClearBtn) {
+                    lectureBlockSearchClearBtn.classList.toggle('hidden', !hasQuery);
+                }
+                if (lectureBlockSearchCountEl) {
+                    lectureBlockSearchCountEl.textContent = hasQuery
+                        ? (matchedSlots.length + ' of ' + fullTod.slots.length + ' matches')
+                        : (fullTod.slots.length + ' of ' + fullTod.slots.length + ' blocks');
+                    lectureBlockSearchCountEl.className = hasQuery
+                        ? (matchedSlots.length > 0
+                            ? 'px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-500/25 text-amber-200 border border-amber-400/50'
+                            : 'px-2 py-0.5 rounded-full text-[10px] font-bold bg-rose-500/20 text-rose-200 border border-rose-400/40')
+                        : 'px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-800 text-amber-200 border border-amber-400/30';
+                }
+                if (todLegendSearchEmptyEl) {
+                    todLegendSearchEmptyEl.classList.toggle('hidden', matchedSlots.length > 0);
+                }
+
                 todLegendItemsEl.innerHTML = '';
 
-                fullTod.slots.forEach((slot) => {
+                matchedSlots.forEach((slot) => {
                     const isIncluded = selectedTimeOfDayKeys.has(slot.key);
                     const isFocused = highlightedOverlapSlotKey === slot.key;
                     const dotColor = slot.isConflict && isIncluded
@@ -8094,8 +8287,9 @@
                     itemBtn.setAttribute('role', 'listitem');
                     itemBtn.setAttribute('data-tod-legend-key', slot.key);
                     itemBtn.setAttribute('data-tod-range', slot.fullRange);
+                    itemBtn.setAttribute('data-slot-period', slot.period);
                     itemBtn.setAttribute('aria-pressed', String(isIncluded));
-                    itemBtn.setAttribute('aria-label', slot.label + ' (' + slot.fullRange + ', ' + slot.period + ') — ' + slot.rangeDescription);
+                    itemBtn.setAttribute('aria-label', slot.period + ' · ' + slot.label + ' (' + slot.fullRange + ') — ' + slot.rangeDescription);
                     itemBtn.setAttribute('title', slot.fullRange + ' (' + slot.period + '): ' + slot.rangeDescription);
                     itemBtn.className = isFocused
                         ? 'tod-legend-item inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-amber-400 text-slate-950 border border-amber-200 text-[10.5px] font-extrabold shadow-sm transition cursor-pointer focus:outline-none focus:ring-2 focus:ring-amber-300'
@@ -8111,6 +8305,7 @@
                     itemBtn.innerHTML =
                         '<span class="w-2 h-2 rounded-full ' + (isFocused ? 'bg-slate-950' : dotColor) + ' shrink-0" aria-hidden="true"></span>' +
                         '<span>' + slot.label + '</span>' +
+                        '<span class="text-[9.5px] ' + (isFocused ? 'text-slate-900/80 font-semibold' : 'text-slate-400 font-normal') + '">· ' + slot.period + '</span>' +
                         '<span class="text-[9.5px] ' + (isFocused ? 'text-slate-900 font-bold' : (slot.isConflict && isIncluded ? 'text-rose-300 font-bold' : 'text-slate-400')) + '">' + statusMini + '</span>';
 
                     itemBtn.addEventListener('mouseenter', () => showTodLegendTooltip(slot.key, itemBtn));
@@ -8122,9 +8317,12 @@
                             selectedTimeOfDayKeys.add(slot.key);
                             highlightedOverlapSlotKey = slot.key;
                             syncLectureHoursFilterUI();
-                            renderOverlayAll();
                         } else {
-                            highlightedOverlapSlotKey = highlightedOverlapSlotKey === slot.key ? null : slot.key;
+                            highlightedOverlapSlotKey = (highlightedOverlapSlotKey === slot.key && overlayViewDimension === 'time_of_day') ? null : slot.key;
+                        }
+                        if (overlayViewDimension !== 'time_of_day') {
+                            setOverlayViewDimension('time_of_day');
+                        } else {
                             renderOverlayAll();
                         }
                         const refreshedBtn = todLegendItemsEl.querySelector('[data-tod-legend-key="' + slot.key + '"]');
@@ -8133,6 +8331,35 @@
                         }
                     });
                     todLegendItemsEl.appendChild(itemBtn);
+                });
+
+                renderTodComparisonTable(matchedSlots, fullTod.slots.length, snapA, snapB);
+            }
+
+            if (lectureBlockSearchInput) {
+                lectureBlockSearchInput.addEventListener('input', () => {
+                    lectureBlockSearchQuery = lectureBlockSearchInput.value || '';
+                    hideTodLegendTooltip(true);
+                    renderTodLegendStrip(getSubjectSnapshot(subjectA), getSubjectSnapshot(subjectB));
+                });
+                lectureBlockSearchInput.addEventListener('keydown', (evt) => {
+                    if (evt.key === 'Escape' && lectureBlockSearchQuery) {
+                        evt.stopPropagation();
+                        lectureBlockSearchQuery = '';
+                        lectureBlockSearchInput.value = '';
+                        renderTodLegendStrip(getSubjectSnapshot(subjectA), getSubjectSnapshot(subjectB));
+                    }
+                });
+            }
+            if (lectureBlockSearchClearBtn) {
+                lectureBlockSearchClearBtn.addEventListener('click', () => {
+                    lectureBlockSearchQuery = '';
+                    if (lectureBlockSearchInput) {
+                        lectureBlockSearchInput.value = '';
+                        lectureBlockSearchInput.focus();
+                    }
+                    hideTodLegendTooltip(true);
+                    renderTodLegendStrip(getSubjectSnapshot(subjectA), getSubjectSnapshot(subjectB));
                 });
             }
 
@@ -8157,9 +8384,13 @@
                         highlightedOverlapSlotKey = slotKey;
                         syncLectureHoursFilterUI();
                     } else {
-                        highlightedOverlapSlotKey = highlightedOverlapSlotKey === slotKey ? null : slotKey;
+                        highlightedOverlapSlotKey = (highlightedOverlapSlotKey === slotKey && overlayViewDimension === 'time_of_day') ? null : slotKey;
                     }
-                    renderOverlayAll();
+                    if (overlayViewDimension !== 'time_of_day') {
+                        setOverlayViewDimension('time_of_day');
+                    } else {
+                        renderOverlayAll();
+                    }
                     const refreshedBtn = todLegendItemsEl && todLegendItemsEl.querySelector('[data-tod-legend-key="' + slotKey + '"]');
                     if (refreshedBtn) showTodLegendTooltip(slotKey, refreshedBtn);
                 });
