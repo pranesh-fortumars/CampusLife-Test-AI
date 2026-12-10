@@ -298,7 +298,17 @@
             }
             to {
                 opacity: 0;
-                transform: translateY(6px) scale(0.97);
+                transform: translateY(8px) scale(0.97);
+            }
+        }
+        @keyframes todLegendTooltipOutDown {
+            from {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+            to {
+                opacity: 0;
+                transform: translateY(-8px) scale(0.97);
             }
         }
         #subjectOverlayPanel #overlayTodLegendTooltip {
@@ -323,6 +333,10 @@
         #subjectOverlayPanel #overlayTodLegendTooltip.tod-tooltip-leaving:not(.hidden) {
             pointer-events: none;
             animation: todLegendTooltipOut 140ms cubic-bezier(0.4, 0, 1, 1) forwards;
+        }
+        #subjectOverlayPanel #overlayTodLegendTooltip[data-placement="bottom"].tod-tooltip-leaving:not(.hidden) {
+            pointer-events: none;
+            animation: todLegendTooltipOutDown 140ms cubic-bezier(0.4, 0, 1, 1) forwards;
         }
         @keyframes goalLineTooltipSlideUpFadeIn {
             from {
@@ -8181,6 +8195,9 @@
                 todLegendTooltipEl.classList.toggle('tod-tooltip-glide', !wasHidden);
                 todLegendTooltipEl.setAttribute('data-active-slot', slotKey);
                 todLegendTooltipEl.setAttribute('aria-hidden', 'false');
+                if (!wasHidden && isNewSlot) {
+                    todLegendTooltipEl.classList.add('tod-tooltip-anim-reset');
+                }
                 todLegendTooltipEl.classList.remove('hidden');
 
                 const panelRect = panel.getBoundingClientRect();
@@ -8200,8 +8217,7 @@
                 todLegendTooltipEl.style.left = clampedLeft + 'px';
                 todLegendTooltipEl.style.top = desiredTop + 'px';
 
-                if (wasHidden || isNewSlot) {
-                    todLegendTooltipEl.classList.add('tod-tooltip-anim-reset');
+                if (!wasHidden && isNewSlot) {
                     void todLegendTooltipEl.offsetWidth;
                     todLegendTooltipEl.classList.remove('tod-tooltip-anim-reset');
                 }
