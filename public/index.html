@@ -92,7 +92,9 @@
             #subjectOverlayPanel .tod-comparison-slot-group,
             #subjectOverlayPanel .tod-comparison-bar,
             #subjectOverlayPanel #overlayLectureHoursFilterBar,
-            #subjectOverlayPanel #overlayTodLegendTooltip {
+            #subjectOverlayPanel #overlayTodLegendTooltip,
+            #subjectOverlayPanel .tod-comparison-table-row,
+            #subjectOverlayPanel #overlayTodComparisonTableBody tr[data-role="tod-table-empty"] {
                 animation: none !important;
                 transition: none !important;
                 filter: none !important;
@@ -337,6 +339,22 @@
         #subjectOverlayPanel #overlayTodLegendTooltip[data-placement="bottom"].tod-tooltip-leaving:not(.hidden) {
             pointer-events: none;
             animation: todLegendTooltipOutDown 140ms cubic-bezier(0.4, 0, 1, 1) forwards;
+        }
+        @keyframes todTableRowStaggerFadeIn {
+            0% {
+                opacity: 0;
+                transform: translateY(7px);
+            }
+            100% {
+                opacity: var(--row-target-opacity, 1);
+                transform: translateY(0);
+            }
+        }
+        #subjectOverlayPanel .tod-comparison-table-row.tod-row-stagger-enter,
+        #subjectOverlayPanel #overlayTodComparisonTableBody tr[data-role="tod-table-empty"].tod-row-stagger-enter {
+            animation: todTableRowStaggerFadeIn 240ms cubic-bezier(0.22, 1, 0.36, 1) both;
+            animation-delay: calc(var(--tod-row-index, 0) * 45ms);
+            will-change: opacity, transform;
         }
         @keyframes goalLineTooltipSlideUpFadeIn {
             from {
@@ -8224,6 +8242,8 @@
             }
 
             let lectureBlockSearchQuery = '';
+            let lastTodTableFilterSignature = '';
+            let pendingTodTableStaggerAnim = false;
 
             function matchesLectureBlockSearch(slot, query) {
                 const raw = (query || '').trim().toLowerCase();
@@ -8253,10 +8273,23 @@
                     todTableHeadBEl.className = 'py-2 px-2.5 font-bold ' + snapB.color.textClass;
                 }
 
+                const filterSignature =
+                    (lectureBlockSearchQuery || '').trim().toLowerCase() +
+                    '|' +
+                    Array.from(selectedTimeOfDayKeys).sort().join(',');
+                const shouldStaggerRows = pendingTodTableStaggerAnim || (filterSignature !== lastTodTableFilterSignature);
+                lastTodTableFilterSignature = filterSignature;
+                pendingTodTableStaggerAnim = false;
+
                 todTableBodyEl.innerHTML = '';
                 if (!matchedSlots.length) {
                     const emptyTr = document.createElement('tr');
                     emptyTr.setAttribute('data-role', 'tod-table-empty');
+                    emptyTr.style.setProperty('--tod-row-index', '0');
+                    emptyTr.style.setProperty('--row-target-opacity', '1');
+                    if (shouldStaggerRows) {
+                        emptyTr.className = 'tod-row-stagger-enter';
+                    }
                     const emptyTd = document.createElement('td');
                     emptyTd.setAttribute('colspan', '6');
                     emptyTd.className = 'py-4 px-3 text-center text-slate-400';
@@ -8272,6 +8305,7 @@
                     resetBtn.textContent = 'Reset Search';
                     resetBtn.addEventListener('click', () => {
                         lectureBlockSearchQuery = '';
+                        pendingTodTableStaggerAnim = true;
                         if (lectureBlockSearchInput) lectureBlockSearchInput.value = '';
                         renderTodLegendStrip(getSubjectSnapshot(subjectA), getSubjectSnapshot(subjectB));
                     });
@@ -8281,7 +8315,7 @@
                     return;
                 }
 
-                matchedSlots.forEach((slot) => {
+                matchedSlots.forEach((slot, rowIndex) => {
                     const isIncluded = selectedTimeOfDayKeys.has(slot.key);
                     const isFocused = highlightedOverlapSlotKey === slot.key;
                     const dotColor = slot.isConflict && isIncluded
@@ -8291,11 +8325,14 @@
                     const tr = document.createElement('tr');
                     tr.setAttribute('data-tod-table-slot', slot.key);
                     tr.setAttribute('data-slot-period', slot.period);
+                    tr.style.setProperty('--tod-row-index', String(rowIndex));
+                    tr.style.setProperty('--row-target-opacity', isIncluded ? '1' : '0.55');
+                    const staggerClass = shouldStaggerRows ? ' tod-row-stagger-enter' : '';
                     tr.className = isFocused
-                        ? 'tod-comparison-table-row bg-amber-500/12 hover:bg-amber-500/20 transition cursor-pointer'
+                        ? 'tod-comparison-table-row bg-amber-500/12 hover:bg-amber-500/20 transition cursor-pointer' + staggerClass
                         : (isIncluded
-                            ? 'tod-comparison-table-row hover:bg-slate-800/65 transition cursor-pointer'
-                            : 'tod-comparison-table-row opacity-55 hover:opacity-85 hover:bg-slate-900/75 transition cursor-pointer');
+                            ? 'tod-comparison-table-row hover:bg-slate-800/65 transition cursor-pointer' + staggerClass
+                            : 'tod-comparison-table-row opacity-55 hover:opacity-85 hover:bg-slate-900/75 transition cursor-pointer' + staggerClass);
 
                     const overlapBadgeClass = slot.isConflict
                         ? 'px-2 py-0.5 rounded-full text-[10px] font-bold bg-rose-500/20 text-rose-200 border border-rose-400/45'
@@ -8328,6 +8365,7 @@
                     tr.addEventListener('click', () => {
                         if (!selectedTimeOfDayKeys.has(slot.key)) {
                             selectedTimeOfDayKeys.add(slot.key);
+                            pendingTodTableStaggerAnim = true;
                             syncLectureHoursFilterUI();
                         }
                         highlightedOverlapSlotKey = (highlightedOverlapSlotKey === slot.key && overlayViewDimension === 'time_of_day') ? null : slot.key;
@@ -8437,6 +8475,7 @@
             if (lectureBlockSearchInput) {
                 lectureBlockSearchInput.addEventListener('input', () => {
                     lectureBlockSearchQuery = lectureBlockSearchInput.value || '';
+                    pendingTodTableStaggerAnim = true;
                     hideTodLegendTooltip(true);
                     renderTodLegendStrip(getSubjectSnapshot(subjectA), getSubjectSnapshot(subjectB));
                 });
@@ -8444,6 +8483,7 @@
                     if (evt.key === 'Escape' && lectureBlockSearchQuery) {
                         evt.stopPropagation();
                         lectureBlockSearchQuery = '';
+                        pendingTodTableStaggerAnim = true;
                         lectureBlockSearchInput.value = '';
                         renderTodLegendStrip(getSubjectSnapshot(subjectA), getSubjectSnapshot(subjectB));
                     }
@@ -8452,6 +8492,7 @@
             if (lectureBlockSearchClearBtn) {
                 lectureBlockSearchClearBtn.addEventListener('click', () => {
                     lectureBlockSearchQuery = '';
+                    pendingTodTableStaggerAnim = true;
                     if (lectureBlockSearchInput) {
                         lectureBlockSearchInput.value = '';
                         lectureBlockSearchInput.focus();
@@ -8699,6 +8740,7 @@
                 if (highlightedOverlapSlotKey && !selectedTimeOfDayKeys.has(highlightedOverlapSlotKey)) {
                     highlightedOverlapSlotKey = null;
                 }
+                pendingTodTableStaggerAnim = true;
                 syncLectureHoursFilterUI();
                 if (isOverlayActive) {
                     renderOverlayAll();
@@ -8721,6 +8763,7 @@
                     if (highlightedOverlapSlotKey && !selectedTimeOfDayKeys.has(highlightedOverlapSlotKey)) {
                         highlightedOverlapSlotKey = null;
                     }
+                    pendingTodTableStaggerAnim = true;
                     syncLectureHoursFilterUI();
                     if (isOverlayActive) {
                         renderOverlayAll();
@@ -8734,6 +8777,7 @@
             if (lectureHoursResetBtn) {
                 lectureHoursResetBtn.addEventListener('click', () => {
                     selectedTimeOfDayKeys = new Set(TIME_OF_DAY_SLOTS.map((s) => s.key));
+                    pendingTodTableStaggerAnim = true;
                     syncLectureHoursFilterUI();
                     if (isOverlayActive) {
                         renderOverlayAll();
