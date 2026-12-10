@@ -340,19 +340,19 @@
             pointer-events: none;
             animation: todLegendTooltipOutDown 140ms cubic-bezier(0.4, 0, 1, 1) forwards;
         }
-        @keyframes todTableRowStaggerFadeIn {
+        @keyframes todTableRowSlideFadeIn {
             0% {
                 opacity: 0;
-                transform: translateY(7px);
+                transform: translate3d(-14px, 4px, 0);
             }
             100% {
                 opacity: var(--row-target-opacity, 1);
-                transform: translateY(0);
+                transform: translate3d(0, 0, 0);
             }
         }
-        #subjectOverlayPanel .tod-comparison-table-row.tod-row-stagger-enter,
+        #subjectOverlayPanel #overlayTodComparisonTableBody .tod-comparison-table-row.tod-row-stagger-enter,
         #subjectOverlayPanel #overlayTodComparisonTableBody tr[data-role="tod-table-empty"].tod-row-stagger-enter {
-            animation: todTableRowStaggerFadeIn 240ms cubic-bezier(0.22, 1, 0.36, 1) both;
+            animation: todTableRowSlideFadeIn 260ms cubic-bezier(0.22, 1, 0.36, 1) both;
             animation-delay: calc(var(--tod-row-index, 0) * 45ms);
             will-change: opacity, transform;
         }
@@ -8273,14 +8273,16 @@
                     todTableHeadBEl.className = 'py-2 px-2.5 font-bold ' + snapB.color.textClass;
                 }
 
+                const trimmedQuery = (lectureBlockSearchQuery || '').trim();
                 const filterSignature =
-                    (lectureBlockSearchQuery || '').trim().toLowerCase() +
+                    trimmedQuery.toLowerCase() +
                     '|' +
                     Array.from(selectedTimeOfDayKeys).sort().join(',');
                 const shouldStaggerRows = pendingTodTableStaggerAnim || (filterSignature !== lastTodTableFilterSignature);
                 lastTodTableFilterSignature = filterSignature;
                 pendingTodTableStaggerAnim = false;
 
+                todTableBodyEl.setAttribute('data-search-active', trimmedQuery ? 'true' : 'false');
                 todTableBodyEl.innerHTML = '';
                 if (!matchedSlots.length) {
                     const emptyTr = document.createElement('tr');
@@ -8473,12 +8475,14 @@
             }
 
             if (lectureBlockSearchInput) {
-                lectureBlockSearchInput.addEventListener('input', () => {
+                const handleLectureSearchChange = () => {
                     lectureBlockSearchQuery = lectureBlockSearchInput.value || '';
                     pendingTodTableStaggerAnim = true;
                     hideTodLegendTooltip(true);
                     renderTodLegendStrip(getSubjectSnapshot(subjectA), getSubjectSnapshot(subjectB));
-                });
+                };
+                lectureBlockSearchInput.addEventListener('input', handleLectureSearchChange);
+                lectureBlockSearchInput.addEventListener('search', handleLectureSearchChange);
                 lectureBlockSearchInput.addEventListener('keydown', (evt) => {
                     if (evt.key === 'Escape' && lectureBlockSearchQuery) {
                         evt.stopPropagation();
