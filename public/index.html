@@ -274,15 +274,55 @@
         @keyframes todLegendTooltipIn {
             from {
                 opacity: 0;
-                transform: translateY(4px) scale(0.97);
+                transform: translateY(10px) scale(0.96);
             }
             to {
                 opacity: 1;
                 transform: translateY(0) scale(1);
             }
         }
+        @keyframes todLegendTooltipInDown {
+            from {
+                opacity: 0;
+                transform: translateY(-10px) scale(0.96);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+        @keyframes todLegendTooltipOut {
+            from {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+            to {
+                opacity: 0;
+                transform: translateY(6px) scale(0.97);
+            }
+        }
+        #subjectOverlayPanel #overlayTodLegendTooltip {
+            will-change: opacity, transform;
+            transform-origin: center bottom;
+        }
+        #subjectOverlayPanel #overlayTodLegendTooltip[data-placement="bottom"] {
+            transform-origin: center top;
+        }
+        #subjectOverlayPanel #overlayTodLegendTooltip.tod-tooltip-glide:not(.hidden) {
+            transition: left 180ms cubic-bezier(0.22, 1, 0.36, 1), top 180ms cubic-bezier(0.22, 1, 0.36, 1);
+        }
         #subjectOverlayPanel #overlayTodLegendTooltip:not(.hidden) {
-            animation: todLegendTooltipIn 170ms cubic-bezier(0.22, 1, 0.36, 1) both;
+            animation: todLegendTooltipIn 220ms cubic-bezier(0.22, 1, 0.36, 1) both;
+        }
+        #subjectOverlayPanel #overlayTodLegendTooltip[data-placement="bottom"]:not(.hidden) {
+            animation: todLegendTooltipInDown 220ms cubic-bezier(0.22, 1, 0.36, 1) both;
+        }
+        #subjectOverlayPanel #overlayTodLegendTooltip.tod-tooltip-anim-reset {
+            animation: none !important;
+        }
+        #subjectOverlayPanel #overlayTodLegendTooltip.tod-tooltip-leaving:not(.hidden) {
+            pointer-events: none;
+            animation: todLegendTooltipOut 140ms cubic-bezier(0.4, 0, 1, 1) forwards;
         }
         @keyframes goalLineTooltipSlideUpFadeIn {
             from {
@@ -7998,33 +8038,57 @@
             }
 
             let todTooltipHideTimer = null;
+            let todTooltipExitTimer = null;
             let activeTodTooltipSlotKey = '';
             let activeTodTooltipTriggerEl = null;
+
+            function finalizeHideTodLegendTooltip() {
+                if (activeTodTooltipTriggerEl) {
+                    activeTodTooltipTriggerEl.removeAttribute('aria-describedby');
+                    activeTodTooltipTriggerEl = null;
+                }
+                activeTodTooltipSlotKey = '';
+                if (todLegendTooltipEl) {
+                    todLegendTooltipEl.classList.add('hidden');
+                    todLegendTooltipEl.classList.remove('tod-tooltip-anim-reset', 'tod-tooltip-leaving', 'tod-tooltip-glide');
+                    todLegendTooltipEl.setAttribute('aria-hidden', 'true');
+                    todLegendTooltipEl.setAttribute('data-active-slot', '');
+                    todLegendTooltipEl.removeAttribute('data-placement');
+                }
+            }
 
             function hideTodLegendTooltip(immediate) {
                 if (todTooltipHideTimer) {
                     clearTimeout(todTooltipHideTimer);
                     todTooltipHideTimer = null;
                 }
-                const doHide = () => {
+                if (todTooltipExitTimer) {
+                    clearTimeout(todTooltipExitTimer);
+                    todTooltipExitTimer = null;
+                }
+                const startHide = () => {
                     if (!immediate && todLegendTooltipEl && todLegendTooltipEl.contains(document.activeElement)) {
                         return;
                     }
-                    if (activeTodTooltipTriggerEl) {
-                        activeTodTooltipTriggerEl.removeAttribute('aria-describedby');
-                        activeTodTooltipTriggerEl = null;
+                    if (!todLegendTooltipEl || todLegendTooltipEl.classList.contains('hidden')) {
+                        finalizeHideTodLegendTooltip();
+                        return;
                     }
-                    activeTodTooltipSlotKey = '';
-                    if (todLegendTooltipEl) {
-                        todLegendTooltipEl.classList.add('hidden');
-                        todLegendTooltipEl.setAttribute('aria-hidden', 'true');
-                        todLegendTooltipEl.setAttribute('data-active-slot', '');
+                    if (immediate) {
+                        finalizeHideTodLegendTooltip();
+                        return;
                     }
+                    todLegendTooltipEl.classList.remove('tod-tooltip-anim-reset', 'tod-tooltip-glide');
+                    todLegendTooltipEl.classList.add('tod-tooltip-leaving');
+                    todTooltipExitTimer = setTimeout(() => {
+                        todTooltipExitTimer = null;
+                        finalizeHideTodLegendTooltip();
+                    }, 150);
                 };
                 if (immediate) {
-                    doHide();
+                    startHide();
                 } else {
-                    todTooltipHideTimer = setTimeout(doHide, 160);
+                    todTooltipHideTimer = setTimeout(startHide, 150);
                 }
             }
 
@@ -8034,12 +8098,19 @@
                     clearTimeout(todTooltipHideTimer);
                     todTooltipHideTimer = null;
                 }
+                if (todTooltipExitTimer) {
+                    clearTimeout(todTooltipExitTimer);
+                    todTooltipExitTimer = null;
+                }
 
                 const snapA = getSubjectSnapshot(subjectA);
                 const snapB = getSubjectSnapshot(subjectB);
                 const fullTod = getTimeOfDayComparisonData(snapA, snapB, true);
                 const slot = fullTod.slots.find((s) => s.key === slotKey);
                 if (!slot) return;
+
+                const wasHidden = todLegendTooltipEl.classList.contains('hidden') || todLegendTooltipEl.classList.contains('tod-tooltip-leaving');
+                const isNewSlot = activeTodTooltipSlotKey !== slotKey;
 
                 if (activeTodTooltipTriggerEl && activeTodTooltipTriggerEl !== triggerEl) {
                     activeTodTooltipTriggerEl.removeAttribute('aria-describedby');
@@ -8106,6 +8177,8 @@
                     }
                 }
 
+                todLegendTooltipEl.classList.remove('tod-tooltip-leaving');
+                todLegendTooltipEl.classList.toggle('tod-tooltip-glide', !wasHidden);
                 todLegendTooltipEl.setAttribute('data-active-slot', slotKey);
                 todLegendTooltipEl.setAttribute('aria-hidden', 'false');
                 todLegendTooltipEl.classList.remove('hidden');
@@ -8118,11 +8191,20 @@
                 const maxLeft = Math.max(12, panel.clientWidth - tipW - 12);
                 const clampedLeft = Math.max(12, Math.min(maxLeft, Math.round(desiredLeft)));
                 let desiredTop = Math.round((trigRect.top - panelRect.top) - tipH - 10);
+                let placement = 'top';
                 if (desiredTop < 12) {
                     desiredTop = Math.round((trigRect.bottom - panelRect.top) + 8);
+                    placement = 'bottom';
                 }
+                todLegendTooltipEl.setAttribute('data-placement', placement);
                 todLegendTooltipEl.style.left = clampedLeft + 'px';
                 todLegendTooltipEl.style.top = desiredTop + 'px';
+
+                if (wasHidden || isNewSlot) {
+                    todLegendTooltipEl.classList.add('tod-tooltip-anim-reset');
+                    void todLegendTooltipEl.offsetWidth;
+                    todLegendTooltipEl.classList.remove('tod-tooltip-anim-reset');
+                }
             }
 
             let lectureBlockSearchQuery = '';
@@ -8369,6 +8451,11 @@
                         clearTimeout(todTooltipHideTimer);
                         todTooltipHideTimer = null;
                     }
+                    if (todTooltipExitTimer) {
+                        clearTimeout(todTooltipExitTimer);
+                        todTooltipExitTimer = null;
+                    }
+                    todLegendTooltipEl.classList.remove('tod-tooltip-leaving');
                 });
                 todLegendTooltipEl.addEventListener('mouseleave', () => hideTodLegendTooltip(false));
             }
