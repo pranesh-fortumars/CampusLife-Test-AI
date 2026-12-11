@@ -356,6 +356,23 @@
             animation-delay: calc(var(--tod-row-index, 0) * 45ms);
             will-change: opacity, transform;
         }
+        @keyframes todTableRowJumpPulse {
+            0% {
+                background-color: rgba(244, 63, 94, 0.32);
+                box-shadow: inset 3px 0 0 0 rgba(251, 113, 133, 0.95), inset 0 0 0 1px rgba(251, 113, 133, 0.65);
+            }
+            45% {
+                background-color: rgba(244, 63, 94, 0.22);
+                box-shadow: inset 4px 0 0 0 rgba(251, 113, 133, 1), inset 0 0 16px 0 rgba(244, 63, 94, 0.28);
+            }
+            100% {
+                background-color: rgba(244, 63, 94, 0);
+                box-shadow: inset 0 0 0 0 rgba(251, 113, 133, 0);
+            }
+        }
+        #subjectOverlayPanel #overlayTodComparisonTableBody .tod-comparison-table-row.tod-row-jump-highlight {
+            animation: todTableRowJumpPulse 1.65s cubic-bezier(0.22, 1, 0.36, 1) both;
+        }
         @keyframes goalLineTooltipSlideUpFadeIn {
             from {
                 opacity: 0;
@@ -1868,6 +1885,17 @@
                                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
                                         </svg>
                                         <span id="overlayViewDimensionLabel">View: Study Intensity → Time-of-Day</span>
+                                    </button>
+                                    <button type="button"
+                                            id="overlayJumpConflictRowBtn"
+                                            data-target-conflict-slot=""
+                                            title="Scroll directly to the first active conflict row in the comparison table"
+                                            aria-label="Jump to first active conflict row in the comparison table"
+                                            class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-rose-500/18 hover:bg-rose-500/32 border border-rose-400/50 text-rose-200 hover:text-white text-[11px] font-bold transition cursor-pointer focus:outline-none focus:ring-2 focus:ring-rose-400">
+                                        <svg class="w-3.5 h-3.5 shrink-0 text-rose-300" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M19 14l-7 7m0 0l-7-7m7 7V3"/>
+                                        </svg>
+                                        <span id="overlayJumpConflictRowLabel">Jump to Conflict</span>
                                     </button>
                                 </div>
 
@@ -5964,6 +5992,8 @@
             const todTableHeadAEl = document.getElementById('overlayTodTableHeadA');
             const todTableHeadBEl = document.getElementById('overlayTodTableHeadB');
             const todTableBodyEl = document.getElementById('overlayTodComparisonTableBody');
+            const jumpConflictRowBtn = document.getElementById('overlayJumpConflictRowBtn');
+            const jumpConflictRowLabelEl = document.getElementById('overlayJumpConflictRowLabel');
 
             if (!container || !chartSvg || !toggleBtn || !panel || !selectA || !selectB || !overlaySvg) return;
 
@@ -8327,6 +8357,9 @@
                     const tr = document.createElement('tr');
                     tr.setAttribute('data-tod-table-slot', slot.key);
                     tr.setAttribute('data-slot-period', slot.period);
+                    tr.setAttribute('data-slot-active', isIncluded ? 'true' : 'false');
+                    tr.setAttribute('data-slot-conflict', slot.isConflict ? 'true' : 'false');
+                    tr.setAttribute('data-slot-alert', slot.isAlertSlot ? 'true' : 'false');
                     tr.style.setProperty('--tod-row-index', String(rowIndex));
                     tr.style.setProperty('--row-target-opacity', isIncluded ? '1' : '0.55');
                     const staggerClass = shouldStaggerRows ? ' tod-row-stagger-enter' : '';
@@ -8472,6 +8505,103 @@
                 });
 
                 renderTodComparisonTable(matchedSlots, fullTod.slots.length, snapA, snapB);
+                syncJumpConflictButton(snapA, snapB);
+            }
+
+            let todRowJumpHighlightTimer = null;
+
+            function getFirstActiveConflictSlot(snapA, snapB) {
+                const fullTod = getTimeOfDayComparisonData(snapA, snapB, true);
+                const activeSlots = fullTod.slots.filter((s) => selectedTimeOfDayKeys.has(s.key));
+                const directConflict = activeSlots.find((s) => s.isConflict);
+                if (directConflict) {
+                    return { slot: directConflict, isDirectConflict: true };
+                }
+                const alertSlot = activeSlots.find((s) => s.isAlertSlot);
+                if (alertSlot) {
+                    return { slot: alertSlot, isDirectConflict: false };
+                }
+                return null;
+            }
+
+            function syncJumpConflictButton(snapA, snapB) {
+                if (!jumpConflictRowBtn) return;
+                const target = isOverlayActive ? getFirstActiveConflictSlot(snapA, snapB) : null;
+                if (!target) {
+                    jumpConflictRowBtn.disabled = true;
+                    jumpConflictRowBtn.setAttribute('aria-disabled', 'true');
+                    jumpConflictRowBtn.setAttribute('data-target-conflict-slot', '');
+                    jumpConflictRowBtn.title = 'No active conflict rows match the current lecture hour filter';
+                    jumpConflictRowBtn.className = 'inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-slate-800/70 border border-slate-700 text-slate-500 text-[11px] font-semibold opacity-60 cursor-not-allowed';
+                    if (jumpConflictRowLabelEl) {
+                        jumpConflictRowLabelEl.textContent = 'No Active Conflict';
+                    }
+                    return;
+                }
+                const { slot, isDirectConflict } = target;
+                jumpConflictRowBtn.disabled = false;
+                jumpConflictRowBtn.setAttribute('aria-disabled', 'false');
+                jumpConflictRowBtn.setAttribute('data-target-conflict-slot', slot.key);
+                jumpConflictRowBtn.title = 'Scroll directly to first active conflict row: ' + slot.period + ' (' + slot.fullRange + ', ' + slot.overlapPct + '% shared)';
+                jumpConflictRowBtn.setAttribute('aria-label', 'Jump to first active conflict row: ' + slot.period + ' (' + slot.label + ')');
+                jumpConflictRowBtn.className = isDirectConflict
+                    ? 'inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-rose-500/18 hover:bg-rose-500/32 border border-rose-400/50 text-rose-200 hover:text-white text-[11px] font-bold transition cursor-pointer focus:outline-none focus:ring-2 focus:ring-rose-400'
+                    : 'inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-amber-500/18 hover:bg-amber-500/32 border border-amber-400/50 text-amber-200 hover:text-white text-[11px] font-bold transition cursor-pointer focus:outline-none focus:ring-2 focus:ring-amber-400';
+                if (jumpConflictRowLabelEl) {
+                    jumpConflictRowLabelEl.textContent = 'Jump to Conflict (' + slot.label + ')';
+                }
+            }
+
+            function jumpToFirstActiveConflictRow() {
+                if (!isOverlayActive || !todTableBodyEl) return;
+                const snapA = getSubjectSnapshot(subjectA);
+                const snapB = getSubjectSnapshot(subjectB);
+                const target = getFirstActiveConflictSlot(snapA, snapB);
+                if (!target) return;
+
+                let targetRow =
+                    todTableBodyEl.querySelector('tr[data-slot-active="true"][data-slot-conflict="true"]') ||
+                    todTableBodyEl.querySelector('tr[data-slot-active="true"][data-slot-alert="true"]');
+
+                if (!targetRow && lectureBlockSearchQuery.trim()) {
+                    lectureBlockSearchQuery = '';
+                    pendingTodTableStaggerAnim = true;
+                    if (lectureBlockSearchInput) {
+                        lectureBlockSearchInput.value = '';
+                    }
+                    renderTodLegendStrip(snapA, snapB);
+                    targetRow =
+                        todTableBodyEl.querySelector('tr[data-slot-active="true"][data-slot-conflict="true"]') ||
+                        todTableBodyEl.querySelector('tr[data-slot-active="true"][data-slot-alert="true"]');
+                }
+
+                if (!targetRow) return;
+
+                const prefersReducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+                targetRow.scrollIntoView({
+                    behavior: prefersReducedMotion ? 'auto' : 'smooth',
+                    block: 'center',
+                    inline: 'nearest'
+                });
+
+                if (todRowJumpHighlightTimer) {
+                    clearTimeout(todRowJumpHighlightTimer);
+                    todRowJumpHighlightTimer = null;
+                }
+                todTableBodyEl.querySelectorAll('.tod-row-jump-highlight').forEach((row) => {
+                    row.classList.remove('tod-row-jump-highlight');
+                });
+                targetRow.classList.remove('tod-row-stagger-enter');
+                void targetRow.offsetWidth;
+                targetRow.classList.add('tod-row-jump-highlight');
+                todRowJumpHighlightTimer = setTimeout(() => {
+                    targetRow.classList.remove('tod-row-jump-highlight');
+                    todRowJumpHighlightTimer = null;
+                }, 1800);
+            }
+
+            if (jumpConflictRowBtn) {
+                jumpConflictRowBtn.addEventListener('click', jumpToFirstActiveConflictRow);
             }
 
             if (lectureBlockSearchInput) {
