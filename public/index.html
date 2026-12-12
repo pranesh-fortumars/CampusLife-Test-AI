@@ -8239,11 +8239,12 @@
                     }
                 }
 
+                const shouldAnimateIn = wasHidden || isNewSlot;
                 todLegendTooltipEl.classList.remove('tod-tooltip-leaving');
                 todLegendTooltipEl.classList.toggle('tod-tooltip-glide', !wasHidden);
                 todLegendTooltipEl.setAttribute('data-active-slot', slotKey);
                 todLegendTooltipEl.setAttribute('aria-hidden', 'false');
-                if (!wasHidden && isNewSlot) {
+                if (shouldAnimateIn) {
                     todLegendTooltipEl.classList.add('tod-tooltip-anim-reset');
                 }
                 todLegendTooltipEl.classList.remove('hidden');
@@ -8265,7 +8266,7 @@
                 todLegendTooltipEl.style.left = clampedLeft + 'px';
                 todLegendTooltipEl.style.top = desiredTop + 'px';
 
-                if (!wasHidden && isNewSlot) {
+                if (shouldAnimateIn) {
                     void todLegendTooltipEl.offsetWidth;
                     todLegendTooltipEl.classList.remove('tod-tooltip-anim-reset');
                 }
