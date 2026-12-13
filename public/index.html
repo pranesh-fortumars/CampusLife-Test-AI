@@ -96,7 +96,8 @@
             #subjectOverlayPanel #overlayTodLegendTooltip,
             #subjectOverlayPanel .tod-comparison-table-row,
             #subjectOverlayPanel #overlayTodComparisonTableBody tr[data-role="tod-table-empty"],
-            #subjectOverlayPanel #overlayTodLegendItems .tod-legend-item {
+            #subjectOverlayPanel #overlayTodLegendItems .tod-legend-item,
+            #subjectOverlayPanel #subjectOverlayOverlapWarningBadge {
                 animation: none !important;
                 transition: none !important;
                 filter: none !important;
@@ -292,8 +293,23 @@
         }
         #subjectOverlayCorrBadge.overlay-badge-updating,
         #subjectOverlayGapTrendBadge.overlay-badge-updating,
-        #overlayTimeOverlapAlert.overlay-badge-updating {
+        #overlayTimeOverlapAlert.overlay-badge-updating,
+        #subjectOverlayOverlapWarningBadge.overlay-badge-updating {
             animation: overlayBadgeHighlightFade 320ms cubic-bezier(0.22, 1, 0.36, 1) both;
+        }
+        @keyframes overlayOverlapWarningGlow {
+            0%, 100% {
+                box-shadow: 0 0 0 0 rgba(244, 63, 94, 0.22), 0 0 8px 0 rgba(244, 63, 94, 0.25);
+            }
+            50% {
+                box-shadow: 0 0 0 3px rgba(244, 63, 94, 0.16), 0 0 14px 2px rgba(251, 113, 133, 0.55);
+            }
+        }
+        #subjectOverlayPanel #subjectOverlayOverlapWarningBadge:not(.hidden) {
+            animation: overlayOverlapWarningGlow 2.1s ease-in-out infinite;
+        }
+        #subjectOverlayPanel #subjectOverlayOverlapWarningBadge.overlay-badge-updating:not(.hidden) {
+            animation: overlayBadgeHighlightFade 320ms cubic-bezier(0.22, 1, 0.36, 1) both, overlayOverlapWarningGlow 2.1s ease-in-out 320ms infinite;
         }
         #subjectOverlaySvg .overlay-overlap-zone-focused {
             animation: overlayConflictPulse 1.7s ease-in-out infinite;
@@ -1828,6 +1844,19 @@
                                     </span>
                                     <span id="subjectOverlayFilterNote" class="hidden px-2 py-0.5 rounded-full text-[10px] font-semibold bg-amber-500/15 text-amber-300 border border-amber-500/30">
                                         Hidden in bar filter
+                                    </span>
+                                    <span id="subjectOverlayOverlapWarningBadge"
+                                          role="status"
+                                          aria-live="polite"
+                                          data-overlap-warning="false"
+                                          data-overlap-total-pct="0"
+                                          title="Time-of-day study overlap warning when shared hours exceed 30%"
+                                          class="hidden inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-rose-500/22 text-rose-100 border border-rose-400/65 shadow-sm">
+                                        <span class="w-1.5 h-1.5 rounded-full bg-current shrink-0" aria-hidden="true"></span>
+                                        <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.3" d="M12 9v2m0 4h.01M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/>
+                                        </svg>
+                                        <span id="subjectOverlayOverlapWarningText">High Time Overlap (&gt;30%)</span>
                                     </span>
                                 </div>
                                 <p class="text-[11px] text-slate-400">Select two subjects to overlay directly on top of each other—both on the weekly bars above and on the shared time-series axes below.</p>
@@ -5980,6 +6009,8 @@
             const corrBadge = document.getElementById('subjectOverlayCorrBadge');
             const gapTrendBadge = document.getElementById('subjectOverlayGapTrendBadge');
             const filterNote = document.getElementById('subjectOverlayFilterNote');
+            const overlapWarningBadgeEl = document.getElementById('subjectOverlayOverlapWarningBadge');
+            const overlapWarningTextEl = document.getElementById('subjectOverlayOverlapWarningText');
             const kpiLogged = document.getElementById('overlayKpiLogged');
             const kpiLoggedDiff = document.getElementById('overlayKpiLoggedDiff');
             const kpiGoalPct = document.getElementById('overlayKpiGoalPct');
@@ -6683,10 +6714,43 @@
             let lastOverlayAlignmentKey = '';
             let lastOverlapAlertKey = '';
 
+            let lastHeaderOverlapWarningKey = '';
+
+            function syncHeaderOverlapWarningBadge(tod, snapA, snapB) {
+                if (!overlapWarningBadgeEl) return;
+                const exceedsThirtyPct = tod.totalOverlapPct > 30;
+                overlapWarningBadgeEl.setAttribute('data-overlap-total-pct', String(tod.totalOverlapPct));
+                overlapWarningBadgeEl.setAttribute('data-overlap-warning', exceedsThirtyPct ? 'true' : 'false');
+                if (!exceedsThirtyPct) {
+                    overlapWarningBadgeEl.classList.add('hidden');
+                    lastHeaderOverlapWarningKey = '';
+                    return;
+                }
+
+                const hasSingleSlotConflict = tod.conflictSlots.length > 0;
+                const peakLabel = tod.peakOverlapSlot ? tod.peakOverlapSlot.label : '';
+                const scopePhrase = tod.isFiltered ? 'filtered lecture blocks' : 'daily time-of-day blocks';
+                overlapWarningBadgeEl.classList.remove('hidden');
+                overlapWarningBadgeEl.className = hasSingleSlotConflict
+                    ? 'inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-rose-500/24 text-rose-100 border border-rose-400/70 shadow-sm'
+                    : 'inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-amber-500/22 text-amber-100 border border-amber-400/65 shadow-sm';
+                if (overlapWarningTextEl) {
+                    overlapWarningTextEl.textContent = (hasSingleSlotConflict ? 'Overlap Warning: ' : 'High Overlap: ') + tod.totalOverlapPct + '% (>30%)';
+                }
+                overlapWarningBadgeEl.title = snapA.code + ' & ' + snapB.code + ' share ' + tod.totalOverlapPct + '% across ' + scopePhrase + ' (peak in ' + peakLabel + ').';
+
+                const nextWarningKey = snapA.code + '|' + snapB.code + '|' + tod.totalOverlapPct + '|' + tod.conflictSlots.length;
+                if (nextWarningKey !== lastHeaderOverlapWarningKey) {
+                    lastHeaderOverlapWarningKey = nextWarningKey;
+                    triggerAlignmentBadgeAnimation(overlapWarningBadgeEl);
+                }
+            }
+
             function updateTimeOverlapAlert(snapA, snapB) {
                 if (!overlapAlertEl) return;
                 const isTodView = overlayViewDimension === 'time_of_day';
                 const tod = getTimeOfDayComparisonData(snapA, snapB, !isTodView);
+                syncHeaderOverlapWarningBadge(tod, snapA, snapB);
                 if (highlightedOverlapSlotKey && !tod.slots.some((s) => s.key === highlightedOverlapSlotKey)) {
                     highlightedOverlapSlotKey = null;
                 }
