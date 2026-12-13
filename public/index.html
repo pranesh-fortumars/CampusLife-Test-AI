@@ -95,7 +95,8 @@
             #subjectOverlayPanel #overlayLectureHoursFilterBar,
             #subjectOverlayPanel #overlayTodLegendTooltip,
             #subjectOverlayPanel .tod-comparison-table-row,
-            #subjectOverlayPanel #overlayTodComparisonTableBody tr[data-role="tod-table-empty"] {
+            #subjectOverlayPanel #overlayTodComparisonTableBody tr[data-role="tod-table-empty"],
+            #subjectOverlayPanel #overlayTodLegendItems .tod-legend-item {
                 animation: none !important;
                 transition: none !important;
                 filter: none !important;
@@ -121,6 +122,27 @@
         }
         #subjectOverlayPanel.overlay-panel-anim-reset {
             animation: none !important;
+        }
+        #subjectOverlayPanel #overlayTodLegendItems .tod-legend-item.tod-legend-stagger-transition {
+            transition-property: opacity, transform, background-color, border-color, color;
+            transition-duration: 240ms, 240ms, 150ms, 150ms, 150ms;
+            transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1), cubic-bezier(0.22, 1, 0.36, 1), ease, ease, ease;
+            transition-delay: calc(60ms + (var(--tod-legend-index, 0) * 45ms)),
+                              calc(60ms + (var(--tod-legend-index, 0) * 45ms)),
+                              0ms,
+                              0ms,
+                              0ms;
+            will-change: opacity, transform;
+        }
+        #subjectOverlayPanel #overlayTodLegendItems .tod-legend-item.tod-legend-stagger-transition:nth-child(1) { transition-delay: 60ms, 60ms, 0ms, 0ms, 0ms; }
+        #subjectOverlayPanel #overlayTodLegendItems .tod-legend-item.tod-legend-stagger-transition:nth-child(2) { transition-delay: 105ms, 105ms, 0ms, 0ms, 0ms; }
+        #subjectOverlayPanel #overlayTodLegendItems .tod-legend-item.tod-legend-stagger-transition:nth-child(3) { transition-delay: 150ms, 150ms, 0ms, 0ms, 0ms; }
+        #subjectOverlayPanel #overlayTodLegendItems .tod-legend-item.tod-legend-stagger-transition:nth-child(4) { transition-delay: 195ms, 195ms, 0ms, 0ms, 0ms; }
+        #subjectOverlayPanel #overlayTodLegendItems .tod-legend-item.tod-legend-stagger-transition:nth-child(5) { transition-delay: 240ms, 240ms, 0ms, 0ms, 0ms; }
+        #subjectOverlayPanel #overlayTodLegendItems .tod-legend-item.tod-legend-stagger-transition:nth-child(6) { transition-delay: 285ms, 285ms, 0ms, 0ms, 0ms; }
+        #subjectOverlayPanel #overlayTodLegendItems .tod-legend-item.tod-legend-stagger-init {
+            opacity: 0 !important;
+            transform: translateY(8px) scale(0.96);
         }
         @keyframes overlayBadgeHighlightFade {
             0% {
@@ -8450,6 +8472,9 @@
                 });
             }
 
+            let pendingTodLegendStaggerOpen = false;
+            let todLegendStaggerCleanupTimer = null;
+
             function renderTodLegendStrip(snapA, snapB) {
                 if (!todLegendStripEl || !todLegendItemsEl) return;
                 todLegendStripEl.classList.toggle('hidden', !isOverlayActive);
@@ -8462,6 +8487,9 @@
                 const fullTod = getTimeOfDayComparisonData(snapA, snapB, true);
                 const matchedSlots = fullTod.slots.filter((s) => matchesLectureBlockSearch(s, lectureBlockSearchQuery));
                 const hasQuery = Boolean(lectureBlockSearchQuery.trim());
+                const prefersReducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+                const shouldStaggerLegendOnOpen = pendingTodLegendStaggerOpen && !prefersReducedMotion;
+                pendingTodLegendStaggerOpen = false;
 
                 if (lectureBlockSearchClearBtn) {
                     lectureBlockSearchClearBtn.classList.toggle('hidden', !hasQuery);
@@ -8482,7 +8510,7 @@
 
                 todLegendItemsEl.innerHTML = '';
 
-                matchedSlots.forEach((slot) => {
+                matchedSlots.forEach((slot, legendIndex) => {
                     const isIncluded = selectedTimeOfDayKeys.has(slot.key);
                     const isFocused = highlightedOverlapSlotKey === slot.key;
                     const dotColor = slot.isConflict && isIncluded
@@ -8498,13 +8526,22 @@
                     itemBtn.setAttribute('aria-pressed', String(isIncluded));
                     itemBtn.setAttribute('aria-label', slot.period + ' · ' + slot.label + ' (' + slot.fullRange + ') — ' + slot.rangeDescription);
                     itemBtn.setAttribute('title', slot.fullRange + ' (' + slot.period + '): ' + slot.rangeDescription);
+                    itemBtn.style.setProperty('--tod-legend-index', String(legendIndex));
+                    const legendStaggerClasses = shouldStaggerLegendOnOpen ? ' tod-legend-stagger-transition tod-legend-stagger-init' : '';
                     itemBtn.className = isFocused
-                        ? 'tod-legend-item inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-amber-400 text-slate-950 border border-amber-200 text-[10.5px] font-extrabold shadow-sm transition cursor-pointer focus:outline-none focus:ring-2 focus:ring-amber-300'
+                        ? 'tod-legend-item inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-amber-400 text-slate-950 border border-amber-200 text-[10.5px] font-extrabold shadow-sm transition cursor-pointer focus:outline-none focus:ring-2 focus:ring-amber-300' + legendStaggerClasses
                         : (isIncluded
                             ? (slot.isConflict
-                                ? 'tod-legend-item inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-rose-500/15 hover:bg-rose-500/28 text-rose-100 border border-rose-400/45 text-[10.5px] font-bold transition cursor-pointer focus:outline-none focus:ring-2 focus:ring-rose-300'
-                                : 'tod-legend-item inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-800/90 hover:bg-slate-700 text-slate-200 border border-slate-700 hover:border-amber-400/50 text-[10.5px] font-semibold transition cursor-pointer focus:outline-none focus:ring-2 focus:ring-amber-300')
-                            : 'tod-legend-item inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-900/70 hover:bg-slate-800 text-slate-500 border border-slate-800 text-[10.5px] font-medium opacity-75 transition cursor-pointer focus:outline-none focus:ring-2 focus:ring-amber-300');
+                                ? 'tod-legend-item inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-rose-500/15 hover:bg-rose-500/28 text-rose-100 border border-rose-400/45 text-[10.5px] font-bold transition cursor-pointer focus:outline-none focus:ring-2 focus:ring-rose-300' + legendStaggerClasses
+                                : 'tod-legend-item inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-800/90 hover:bg-slate-700 text-slate-200 border border-slate-700 hover:border-amber-400/50 text-[10.5px] font-semibold transition cursor-pointer focus:outline-none focus:ring-2 focus:ring-amber-300' + legendStaggerClasses)
+                            : 'tod-legend-item inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-900/70 hover:bg-slate-800 text-slate-500 border border-slate-800 text-[10.5px] font-medium opacity-75 transition cursor-pointer focus:outline-none focus:ring-2 focus:ring-amber-300' + legendStaggerClasses);
+                    if (shouldStaggerLegendOnOpen) {
+                        itemBtn.addEventListener('transitionend', (evt) => {
+                            if (evt.propertyName === 'opacity') {
+                                itemBtn.classList.remove('tod-legend-stagger-transition');
+                            }
+                        }, { once: true });
+                    }
 
                     const statusMini = !isIncluded
                         ? 'off'
@@ -8731,9 +8768,14 @@
             function setOverlayOpen(open) {
                 const wasHidden = panel.classList.contains('hidden');
                 isOverlayActive = open;
+                if (todLegendStaggerCleanupTimer) {
+                    clearTimeout(todLegendStaggerCleanupTimer);
+                    todLegendStaggerCleanupTimer = null;
+                }
 
                 if (open && wasHidden) {
                     panel.classList.add('overlay-panel-anim-reset');
+                    pendingTodLegendStaggerOpen = true;
                 }
                 panel.classList.toggle('hidden', !open);
                 panel.setAttribute('aria-hidden', String(!open));
@@ -8749,6 +8791,7 @@
                 if (!open) {
                     panel.classList.remove('overlay-panel-entering', 'overlay-panel-anim-reset');
                     lastTodTableFilterSignature = '';
+                    pendingTodLegendStaggerOpen = false;
                     clearTodBarTransitions();
                     hideTodLegendTooltip(true);
                 }
@@ -8759,6 +8802,20 @@
                     void panel.offsetWidth;
                     panel.classList.remove('overlay-panel-anim-reset');
                     panel.classList.add('overlay-panel-entering');
+                    if (todLegendItemsEl) {
+                        const staggerBtns = todLegendItemsEl.querySelectorAll('.tod-legend-stagger-init');
+                        staggerBtns.forEach((btn) => {
+                            btn.classList.remove('tod-legend-stagger-init');
+                        });
+                        todLegendStaggerCleanupTimer = setTimeout(() => {
+                            if (todLegendItemsEl) {
+                                todLegendItemsEl.querySelectorAll('.tod-legend-stagger-transition').forEach((btn) => {
+                                    btn.classList.remove('tod-legend-stagger-transition');
+                                });
+                            }
+                            todLegendStaggerCleanupTimer = null;
+                        }, 650);
+                    }
                 }
             }
 
