@@ -378,6 +378,12 @@
             animation-delay: calc(var(--tod-row-index, 0) * 45ms);
             will-change: opacity, transform;
         }
+        #subjectOverlayPanel #overlayTodComparisonTableBody tr.tod-row-stagger-enter:nth-child(1) { animation-delay: calc(var(--tod-row-index, 0) * 45ms); }
+        #subjectOverlayPanel #overlayTodComparisonTableBody tr.tod-row-stagger-enter:nth-child(2) { animation-delay: calc(var(--tod-row-index, 1) * 45ms); }
+        #subjectOverlayPanel #overlayTodComparisonTableBody tr.tod-row-stagger-enter:nth-child(3) { animation-delay: calc(var(--tod-row-index, 2) * 45ms); }
+        #subjectOverlayPanel #overlayTodComparisonTableBody tr.tod-row-stagger-enter:nth-child(4) { animation-delay: calc(var(--tod-row-index, 3) * 45ms); }
+        #subjectOverlayPanel #overlayTodComparisonTableBody tr.tod-row-stagger-enter:nth-child(5) { animation-delay: calc(var(--tod-row-index, 4) * 45ms); }
+        #subjectOverlayPanel #overlayTodComparisonTableBody tr.tod-row-stagger-enter:nth-child(6) { animation-delay: calc(var(--tod-row-index, 5) * 45ms); }
         @keyframes todTableRowJumpPulse {
             0% {
                 background-color: rgba(244, 63, 94, 0.32);
@@ -8420,6 +8426,13 @@
                         '<td class="py-2 px-2.5 whitespace-nowrap"><span class="' + overlapBadgeClass + '">' + overlapText + '</span></td>' +
                         '<td class="py-2 px-3 whitespace-nowrap text-right">' + statusPill + '</td>';
 
+                    if (shouldStaggerRows) {
+                        tr.addEventListener('animationend', (evt) => {
+                            if (evt.animationName === 'todTableRowSlideFadeIn') {
+                                tr.classList.remove('tod-row-stagger-enter');
+                            }
+                        }, { once: true });
+                    }
                     tr.addEventListener('click', () => {
                         if (!selectedTimeOfDayKeys.has(slot.key)) {
                             selectedTimeOfDayKeys.add(slot.key);
@@ -8735,6 +8748,7 @@
 
                 if (!open) {
                     panel.classList.remove('overlay-panel-entering', 'overlay-panel-anim-reset');
+                    lastTodTableFilterSignature = '';
                     clearTodBarTransitions();
                     hideTodLegendTooltip(true);
                 }
