@@ -8477,9 +8477,13 @@
                     resetBtn.className = 'ml-1.5 px-2 py-0.5 rounded-md bg-amber-500/20 hover:bg-amber-500/35 text-amber-200 border border-amber-400/40 font-bold text-[10px] transition cursor-pointer';
                     resetBtn.textContent = 'Reset Search';
                     resetBtn.addEventListener('click', () => {
+                        cancelLectureSearchDebounce();
                         lectureBlockSearchQuery = '';
                         pendingTodTableStaggerAnim = true;
-                        if (lectureBlockSearchInput) lectureBlockSearchInput.value = '';
+                        if (lectureBlockSearchInput) {
+                            lectureBlockSearchInput.value = '';
+                            lectureBlockSearchInput.setAttribute('data-debouncing', 'false');
+                        }
                         renderTodLegendStrip(getSubjectSnapshot(subjectA), getSubjectSnapshot(subjectB));
                     });
                     emptyTd.appendChild(resetBtn);
@@ -8726,11 +8730,13 @@
                     todTableBodyEl.querySelector('tr[data-slot-active="true"][data-slot-conflict="true"]') ||
                     todTableBodyEl.querySelector('tr[data-slot-active="true"][data-slot-alert="true"]');
 
-                if (!targetRow && lectureBlockSearchQuery.trim()) {
+                if (!targetRow && ((lectureBlockSearchQuery || '').trim() || (lectureBlockSearchInput && (lectureBlockSearchInput.value || '').trim()))) {
+                    cancelLectureSearchDebounce();
                     lectureBlockSearchQuery = '';
                     pendingTodTableStaggerAnim = true;
                     if (lectureBlockSearchInput) {
                         lectureBlockSearchInput.value = '';
+                        lectureBlockSearchInput.setAttribute('data-debouncing', 'false');
                     }
                     renderTodLegendStrip(snapA, snapB);
                     targetRow =
@@ -8767,18 +8773,54 @@
                 jumpConflictRowBtn.addEventListener('click', jumpToFirstActiveConflictRow);
             }
 
+            const LECTURE_SEARCH_DEBOUNCE_MS = 180;
+            let lectureBlockSearchDebounceTimer = null;
+
+            function cancelLectureSearchDebounce() {
+                if (lectureBlockSearchDebounceTimer) {
+                    clearTimeout(lectureBlockSearchDebounceTimer);
+                    lectureBlockSearchDebounceTimer = null;
+                }
+                if (lectureBlockSearchInput) {
+                    lectureBlockSearchInput.setAttribute('data-debouncing', 'false');
+                }
+            }
+
+            function commitLectureBlockSearchFilter() {
+                cancelLectureSearchDebounce();
+                if (!lectureBlockSearchInput) return;
+                const nextQuery = lectureBlockSearchInput.value || '';
+                lectureBlockSearchQuery = nextQuery;
+                pendingTodTableStaggerAnim = true;
+                hideTodLegendTooltip(true);
+                renderTodLegendStrip(getSubjectSnapshot(subjectA), getSubjectSnapshot(subjectB));
+            }
+
             if (lectureBlockSearchInput) {
-                const handleLectureSearchChange = () => {
-                    lectureBlockSearchQuery = lectureBlockSearchInput.value || '';
-                    pendingTodTableStaggerAnim = true;
-                    hideTodLegendTooltip(true);
-                    renderTodLegendStrip(getSubjectSnapshot(subjectA), getSubjectSnapshot(subjectB));
-                };
-                lectureBlockSearchInput.addEventListener('input', handleLectureSearchChange);
-                lectureBlockSearchInput.addEventListener('search', handleLectureSearchChange);
+                lectureBlockSearchInput.setAttribute('data-debouncing', 'false');
+                lectureBlockSearchInput.addEventListener('input', () => {
+                    const rawVal = lectureBlockSearchInput.value || '';
+                    if (lectureBlockSearchClearBtn) {
+                        lectureBlockSearchClearBtn.classList.toggle('hidden', !rawVal.trim());
+                    }
+                    if (lectureBlockSearchDebounceTimer) {
+                        clearTimeout(lectureBlockSearchDebounceTimer);
+                    }
+                    lectureBlockSearchInput.setAttribute('data-debouncing', 'true');
+                    lectureBlockSearchDebounceTimer = setTimeout(() => {
+                        lectureBlockSearchDebounceTimer = null;
+                        commitLectureBlockSearchFilter();
+                    }, LECTURE_SEARCH_DEBOUNCE_MS);
+                });
+                lectureBlockSearchInput.addEventListener('search', () => {
+                    commitLectureBlockSearchFilter();
+                });
                 lectureBlockSearchInput.addEventListener('keydown', (evt) => {
-                    if (evt.key === 'Escape' && lectureBlockSearchQuery) {
+                    if (evt.key === 'Enter') {
+                        commitLectureBlockSearchFilter();
+                    } else if (evt.key === 'Escape' && (lectureBlockSearchQuery || (lectureBlockSearchInput.value || ''))) {
                         evt.stopPropagation();
+                        cancelLectureSearchDebounce();
                         lectureBlockSearchQuery = '';
                         pendingTodTableStaggerAnim = true;
                         lectureBlockSearchInput.value = '';
@@ -8788,6 +8830,7 @@
             }
             if (lectureBlockSearchClearBtn) {
                 lectureBlockSearchClearBtn.addEventListener('click', () => {
+                    cancelLectureSearchDebounce();
                     lectureBlockSearchQuery = '';
                     pendingTodTableStaggerAnim = true;
                     if (lectureBlockSearchInput) {
@@ -8882,6 +8925,7 @@
                     panel.classList.remove('overlay-panel-entering', 'overlay-panel-anim-reset');
                     lastTodTableFilterSignature = '';
                     pendingTodLegendStaggerOpen = false;
+                    cancelLectureSearchDebounce();
                     clearTodBarTransitions();
                     hideTodLegendTooltip(true);
                 }
