@@ -103,8 +103,11 @@
                 transition: none !important;
                 filter: none !important;
             }
-            #subjectOverlayPanel #overlayTodComparisonTableBody .tod-comparison-table-row:hover {
+            #subjectOverlayPanel #overlayTodComparisonTableBody .tod-comparison-table-row:hover,
+            #subjectOverlayPanel #overlayTodComparisonTableBody .tod-comparison-table-row:active,
+            #subjectOverlayPanel #overlayTodComparisonTableBody .tod-comparison-table-row.tod-row-click-highlight {
                 transform: none !important;
+                animation: none !important;
             }
         }
         @keyframes subjectOverlayPanelSlideInFade {
@@ -479,6 +482,58 @@
         }
         #subjectOverlayPanel #overlayTodComparisonTableBody .tod-comparison-table-row.tod-row-jump-highlight {
             animation: todTableRowJumpPulse 1.65s cubic-bezier(0.22, 1, 0.36, 1) both;
+        }
+        @keyframes todTableRowClickHighlight {
+            0% {
+                transform: translate3d(1px, 0, 0) scale(0.992);
+                box-shadow: inset 3px 0 0 0 rgba(251, 191, 36, 0.92), inset 0 0 0 1.5px rgba(251, 191, 36, 0.65);
+            }
+            42% {
+                opacity: 1;
+                transform: translate3d(4px, 0, 0) scale(1.015);
+                background-color: rgba(245, 158, 11, 0.22);
+                box-shadow: inset 4px 0 0 0 rgba(251, 191, 36, 1), inset 0 0 0 1.5px rgba(251, 191, 36, 0.92), 0 8px 18px -6px rgba(245, 158, 11, 0.38);
+            }
+            100% {
+                opacity: var(--row-target-opacity, 0.92);
+                transform: translate3d(0, 0, 0) scale(1);
+                box-shadow: inset 3px 0 0 0 rgba(251, 191, 36, 0.55), inset 0 0 0 1px rgba(251, 191, 36, 0.28);
+            }
+        }
+        @keyframes todTableRowConflictClickHighlight {
+            0% {
+                transform: translate3d(1px, 0, 0) scale(0.992);
+                box-shadow: inset 3px 0 0 0 rgba(251, 113, 133, 0.92), inset 0 0 0 1.5px rgba(251, 113, 133, 0.65);
+            }
+            42% {
+                opacity: 1;
+                transform: translate3d(4px, 0, 0) scale(1.015);
+                background-color: rgba(244, 63, 94, 0.22);
+                box-shadow: inset 4px 0 0 0 rgba(251, 113, 133, 1), inset 0 0 0 1.5px rgba(251, 113, 133, 0.95), 0 8px 18px -6px rgba(244, 63, 94, 0.42);
+            }
+            100% {
+                opacity: var(--row-target-opacity, 0.92);
+                transform: translate3d(0, 0, 0) scale(1);
+                box-shadow: inset 3px 0 0 0 rgba(251, 113, 133, 0.6), inset 0 0 0 1px rgba(251, 113, 133, 0.3);
+            }
+        }
+        #subjectOverlayPanel #overlayTodComparisonTableBody .tod-comparison-table-row:active {
+            transform: translate3d(2px, 0, 0) scale(0.992);
+            box-shadow: inset 3px 0 0 0 rgba(251, 191, 36, 0.95), inset 0 0 0 1.5px rgba(251, 191, 36, 0.72);
+        }
+        #subjectOverlayPanel #overlayTodComparisonTableBody .tod-comparison-table-row[data-slot-focused="true"] {
+            box-shadow: inset 3px 0 0 0 rgba(251, 191, 36, 0.85), inset 0 0 0 1px rgba(251, 191, 36, 0.45);
+        }
+        #subjectOverlayPanel #overlayTodComparisonTableBody .tod-comparison-table-row[data-slot-focused="true"][data-slot-conflict="true"] {
+            box-shadow: inset 3px 0 0 0 rgba(251, 113, 133, 0.9), inset 0 0 0 1px rgba(251, 113, 133, 0.5);
+        }
+        #subjectOverlayPanel #overlayTodComparisonTableBody .tod-comparison-table-row.tod-row-click-highlight {
+            position: relative;
+            z-index: 2;
+            animation: todTableRowClickHighlight 520ms cubic-bezier(0.22, 1, 0.36, 1) both;
+        }
+        #subjectOverlayPanel #overlayTodComparisonTableBody .tod-comparison-table-row[data-slot-conflict="true"].tod-row-click-highlight {
+            animation: todTableRowConflictClickHighlight 520ms cubic-bezier(0.22, 1, 0.36, 1) both;
         }
         @keyframes goalLineTooltipSlideUpFadeIn {
             from {
@@ -8795,6 +8850,7 @@
             let lectureBlockSearchQuery = '';
             let lastTodTableFilterSignature = '';
             let pendingTodTableStaggerAnim = false;
+            let pendingTodClickedRowKey = null;
 
             function matchesLectureBlockSearch(slot, query) {
                 const raw = (query || '').trim().toLowerCase();
@@ -8832,6 +8888,10 @@
                 const shouldStaggerRows = pendingTodTableStaggerAnim || (filterSignature !== lastTodTableFilterSignature);
                 lastTodTableFilterSignature = filterSignature;
                 pendingTodTableStaggerAnim = false;
+                const clickedRowKey = pendingTodClickedRowKey;
+                pendingTodClickedRowKey = null;
+                const prefersReducedMotionForClick = typeof window.matchMedia === 'function' &&
+                    window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
                 todTableBodyEl.setAttribute('data-search-active', trimmedQuery ? 'true' : 'false');
                 todTableBodyEl.innerHTML = '';
@@ -8880,19 +8940,22 @@
                         : (slot.group === 'morning' ? 'bg-sky-400' : (slot.group === 'afternoon' ? 'bg-amber-400' : 'bg-violet-400'));
 
                     const tr = document.createElement('tr');
+                    const isClickedRow = Boolean(clickedRowKey && clickedRowKey === slot.key && !prefersReducedMotionForClick);
                     tr.setAttribute('data-tod-table-slot', slot.key);
                     tr.setAttribute('data-slot-period', slot.period);
                     tr.setAttribute('data-slot-active', isIncluded ? 'true' : 'false');
                     tr.setAttribute('data-slot-conflict', slot.isConflict ? 'true' : 'false');
                     tr.setAttribute('data-slot-alert', slot.isAlertSlot ? 'true' : 'false');
+                    tr.setAttribute('data-slot-focused', isFocused ? 'true' : 'false');
                     tr.style.setProperty('--tod-row-index', String(rowIndex));
                     tr.style.setProperty('--row-target-opacity', isIncluded ? '0.92' : '0.55');
-                    const staggerClass = shouldStaggerRows ? ' tod-row-stagger-enter' : '';
+                    const staggerClass = (shouldStaggerRows && !isClickedRow) ? ' tod-row-stagger-enter' : '';
+                    const clickHighlightClass = isClickedRow ? ' tod-row-click-highlight' : '';
                     tr.className = isFocused
-                        ? 'tod-comparison-table-row bg-amber-500/12 hover:bg-amber-500/22 cursor-pointer' + staggerClass
+                        ? 'tod-comparison-table-row bg-amber-500/12 hover:bg-amber-500/22 cursor-pointer' + staggerClass + clickHighlightClass
                         : (isIncluded
-                            ? 'tod-comparison-table-row hover:bg-slate-800/75 cursor-pointer' + staggerClass
-                            : 'tod-comparison-table-row hover:bg-slate-900/80 cursor-pointer' + staggerClass);
+                            ? 'tod-comparison-table-row hover:bg-slate-800/75 cursor-pointer' + staggerClass + clickHighlightClass
+                            : 'tod-comparison-table-row hover:bg-slate-900/80 cursor-pointer' + staggerClass + clickHighlightClass);
 
                     const overlapBadgeClass = slot.isConflict
                         ? 'px-2 py-0.5 rounded-full text-[10px] font-bold bg-rose-500/20 text-rose-200 border border-rose-400/45'
@@ -8922,14 +8985,22 @@
                         '<td class="py-2 px-2.5 whitespace-nowrap"><span class="' + overlapBadgeClass + '">' + overlapText + '</span></td>' +
                         '<td class="py-2 px-3 whitespace-nowrap text-right">' + statusPill + '</td>';
 
-                    if (shouldStaggerRows) {
+                    if (shouldStaggerRows && !isClickedRow) {
                         tr.addEventListener('animationend', (evt) => {
                             if (evt.animationName === 'todTableRowSlideFadeIn') {
                                 tr.classList.remove('tod-row-stagger-enter');
                             }
                         }, { once: true });
                     }
+                    if (isClickedRow) {
+                        tr.addEventListener('animationend', (evt) => {
+                            if (evt.animationName === 'todTableRowClickHighlight' || evt.animationName === 'todTableRowConflictClickHighlight') {
+                                tr.classList.remove('tod-row-click-highlight');
+                            }
+                        }, { once: true });
+                    }
                     tr.addEventListener('click', () => {
+                        pendingTodClickedRowKey = slot.key;
                         if (!selectedTimeOfDayKeys.has(slot.key)) {
                             selectedTimeOfDayKeys.add(slot.key);
                             pendingTodTableStaggerAnim = true;
@@ -9305,6 +9376,7 @@
                     panel.classList.remove('overlay-panel-entering', 'overlay-panel-anim-reset');
                     lastTodTableFilterSignature = '';
                     pendingTodLegendStaggerOpen = false;
+                    pendingTodClickedRowKey = null;
                     cancelLectureSearchDebounce();
                     clearTodBarTransitions();
                     hideTodLegendTooltip(true);
