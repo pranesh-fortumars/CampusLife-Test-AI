@@ -2117,8 +2117,11 @@
                                     <span>Start</span>
                                     <input type="date"
                                            id="overlayCustomStartDate"
+                                           name="overlayCustomStartDate"
                                            value="2026-11-07"
                                            aria-label="Comparison start date"
+                                           aria-describedby="overlayCustomDateError"
+                                           aria-invalid="false"
                                            class="px-2 py-1 rounded-lg bg-slate-950/90 border border-slate-700 hover:border-sky-400/60 focus:border-sky-400 text-[11px] font-semibold text-slate-100 focus:outline-none focus:ring-2 focus:ring-sky-400/40 transition">
                                 </label>
                                 <span class="text-slate-500 text-[11px] font-bold" aria-hidden="true">to</span>
@@ -2126,8 +2129,11 @@
                                     <span>End</span>
                                     <input type="date"
                                            id="overlayCustomEndDate"
+                                           name="overlayCustomEndDate"
                                            value="2026-12-06"
                                            aria-label="Comparison end date"
+                                           aria-describedby="overlayCustomDateError"
+                                           aria-invalid="false"
                                            class="px-2 py-1 rounded-lg bg-slate-950/90 border border-slate-700 hover:border-sky-400/60 focus:border-sky-400 text-[11px] font-semibold text-slate-100 focus:outline-none focus:ring-2 focus:ring-sky-400/40 transition">
                                 </label>
                                 <button type="button"
@@ -9437,6 +9443,7 @@
                 }
                 [customStartInput, customEndInput].forEach((inputEl) => {
                     if (!inputEl) return;
+                    inputEl.setAttribute('aria-invalid', String(hasError));
                     inputEl.className = hasError
                         ? 'px-2 py-1 rounded-lg bg-slate-950/90 border border-rose-400/75 text-[11px] font-semibold text-rose-100 focus:outline-none focus:ring-2 focus:ring-rose-400/50 transition'
                         : 'px-2 py-1 rounded-lg bg-slate-950/90 border border-slate-700 hover:border-sky-400/60 focus:border-sky-400 text-[11px] font-semibold text-slate-100 focus:outline-none focus:ring-2 focus:ring-sky-400/40 transition';
@@ -9507,8 +9514,14 @@
                 const nextRange = range === '7d' ? '7d' : (range === 'custom' ? 'custom' : '30d');
 
                 if (nextRange === 'custom') {
-                    const candidateStart = (opts.start || (customStartInput && customStartInput.value) || overlayCustomStartDate || '').trim();
-                    const candidateEnd = (opts.end || (customEndInput && customEndInput.value) || overlayCustomEndDate || '').trim();
+                    const rawStart = opts.start !== undefined
+                        ? opts.start
+                        : (customStartInput ? customStartInput.value : overlayCustomStartDate);
+                    const rawEnd = opts.end !== undefined
+                        ? opts.end
+                        : (customEndInput ? customEndInput.value : overlayCustomEndDate);
+                    const candidateStart = String(rawStart || '').trim();
+                    const candidateEnd = String(rawEnd || '').trim();
                     const parsedStart = parseOverlayIsoDate(candidateStart);
                     const parsedEnd = parseOverlayIsoDate(candidateEnd);
                     if (!parsedStart || !parsedEnd) {
@@ -9724,12 +9737,16 @@
                     if (customStartInput) customStartInput.focus();
                 });
             }
-            if (customStartInput) {
-                customStartInput.addEventListener('change', () => setOverlayDateRange('custom'));
-            }
-            if (customEndInput) {
-                customEndInput.addEventListener('change', () => setOverlayDateRange('custom'));
-            }
+            [customStartInput, customEndInput].forEach((inputEl) => {
+                if (!inputEl) return;
+                inputEl.addEventListener('change', () => setOverlayDateRange('custom'));
+                inputEl.addEventListener('keydown', (evt) => {
+                    if (evt.key === 'Enter') {
+                        evt.preventDefault();
+                        setOverlayDateRange('custom');
+                    }
+                });
+            });
             if (customApplyBtn) {
                 customApplyBtn.addEventListener('click', () => setOverlayDateRange('custom'));
             }
