@@ -105,9 +105,14 @@
             }
             #subjectOverlayPanel #overlayTodComparisonTableBody .tod-comparison-table-row:hover,
             #subjectOverlayPanel #overlayTodComparisonTableBody .tod-comparison-table-row:active,
-            #subjectOverlayPanel #overlayTodComparisonTableBody .tod-comparison-table-row.tod-row-click-highlight {
+            #subjectOverlayPanel #overlayTodComparisonTableBody .tod-comparison-table-row.tod-row-click-highlight,
+            #subjectOverlayPanel .overlay-date-transition-target,
+            #subjectOverlayPanel.overlay-date-range-updating .overlay-date-transition-target,
+            #subjectOverlayPanel.overlay-date-range-updating #overlayCustomRangeSpanBadge,
+            #subjectOverlayPanel.overlay-date-range-updating #overlayCustomDateModeBadge {
                 transform: none !important;
                 animation: none !important;
+                transition: none !important;
             }
         }
         @keyframes subjectOverlayPanelSlideInFade {
@@ -289,6 +294,48 @@
         }
         #subjectOverlayPanel #overlayCustomDateRangeBar input[type="date"]::-webkit-calendar-picker-indicator:hover {
             opacity: 1;
+        }
+        @keyframes overlayDateRangeContentSlideFade {
+            0% {
+                opacity: 0;
+                transform: translate3d(0, 10px, 0) scale(0.992);
+            }
+            100% {
+                opacity: 1;
+                transform: translate3d(0, 0, 0) scale(1);
+            }
+        }
+        @keyframes overlayDateRangeSpanSlideFade {
+            0% {
+                opacity: 0.25;
+                transform: translate3d(-8px, 0, 0) scale(0.97);
+            }
+            100% {
+                opacity: 1;
+                transform: translate3d(0, 0, 0) scale(1);
+            }
+        }
+        #subjectOverlayPanel .overlay-date-transition-target {
+            will-change: opacity, transform;
+        }
+        #subjectOverlayPanel.overlay-date-range-updating .overlay-date-transition-target {
+            animation: overlayDateRangeContentSlideFade 320ms cubic-bezier(0.22, 1, 0.36, 1) both;
+        }
+        #subjectOverlayPanel.overlay-date-range-updating .overlay-date-transition-target[data-date-stagger="1"] {
+            animation-delay: 0ms;
+        }
+        #subjectOverlayPanel.overlay-date-range-updating .overlay-date-transition-target[data-date-stagger="2"] {
+            animation-delay: 45ms;
+        }
+        #subjectOverlayPanel.overlay-date-range-updating .overlay-date-transition-target[data-date-stagger="3"] {
+            animation-delay: 90ms;
+        }
+        #subjectOverlayPanel.overlay-date-range-updating .overlay-date-transition-target[data-date-stagger="4"] {
+            animation-delay: 130ms;
+        }
+        #subjectOverlayPanel.overlay-date-range-updating #overlayCustomRangeSpanBadge,
+        #subjectOverlayPanel.overlay-date-range-updating #overlayCustomDateModeBadge {
+            animation: overlayDateRangeSpanSlideFade 260ms cubic-bezier(0.22, 1, 0.36, 1) both;
         }
         #subjectOverlayPanel .tod-comparison-slot-group {
             transform-box: fill-box;
@@ -2201,7 +2248,7 @@
                         </div>
 
                         <!-- Side-by-Side KPI Comparison Strip -->
-                        <div class="grid grid-cols-2 lg:grid-cols-4 gap-2.5 my-3.5 text-xs">
+                        <div id="overlayKpiStrip" data-date-stagger="1" class="overlay-date-transition-target grid grid-cols-2 lg:grid-cols-4 gap-2.5 my-3.5 text-xs">
                             <div class="bg-slate-800/70 border border-slate-700/80 rounded-xl px-3 py-2">
                                 <p id="overlayKpiLoggedLabel" class="text-[10px] uppercase tracking-wider text-slate-400 font-semibold">This Week Logged</p>
                                 <p id="overlayKpiLogged" class="text-xs sm:text-sm font-extrabold text-white mt-0.5">5.5h vs 4.0h</p>
@@ -2225,7 +2272,7 @@
                         </div>
 
                         <!-- Compact Multi-Week / Rolling Historical Trend Line Graph (Always Visible) -->
-                        <div id="overlayMultiWeekGraphCard" class="mb-3.5 rounded-xl bg-slate-800/55 border border-slate-700/80 px-3 py-2.5">
+                        <div id="overlayMultiWeekGraphCard" data-date-stagger="2" class="overlay-date-transition-target mb-3.5 rounded-xl bg-slate-800/55 border border-slate-700/80 px-3 py-2.5">
                             <div class="flex flex-wrap items-center justify-between gap-2 mb-1.5 text-[11px]">
                                 <div class="flex items-center gap-2 min-w-0">
                                     <span id="overlayMiniGraphRangeBadge" class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-violet-500/15 text-violet-300 border border-violet-400/30 shrink-0">
@@ -2364,7 +2411,7 @@
                         </div>
 
                         <!-- Overlaid Dual-Series Area & Line Comparison SVG -->
-                        <div class="w-full overflow-x-auto relative">
+                        <div id="overlayChartSection" data-date-stagger="3" class="overlay-date-transition-target w-full overflow-x-auto relative">
                             <div class="flex flex-wrap items-center justify-between gap-2 text-[11px] mb-2">
                                 <div class="flex flex-wrap items-center gap-2 min-w-0">
                                     <span id="overlayAxisModeBadge" class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-indigo-500/15 text-indigo-300 border border-indigo-400/30 shrink-0">
@@ -2396,8 +2443,9 @@
 
                         <!-- Interactive Time-of-Day Distribution Lecture Block Legend Strip & Searchable Comparison Table -->
                         <div id="overlayTodLegendStrip"
+                             data-date-stagger="4"
                              aria-hidden="true"
-                             class="hidden mt-3.5 pt-3 border-t border-slate-800/85 space-y-2.5">
+                             class="overlay-date-transition-target hidden mt-3.5 pt-3 border-t border-slate-800/85 space-y-2.5">
                             <div class="flex flex-wrap items-center justify-between gap-2 text-[10.5px]">
                                 <div class="flex flex-wrap items-center gap-2 min-w-0">
                                     <span class="font-bold text-amber-200 inline-flex items-center gap-1.5">
@@ -9451,7 +9499,11 @@
                     : 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-violet-600/85 hover:bg-violet-500 text-white font-semibold text-[11px] border border-violet-400/30 shadow-sm transition cursor-pointer focus:outline-none focus:ring-2 focus:ring-violet-400';
 
                 if (!open) {
-                    panel.classList.remove('overlay-panel-entering', 'overlay-panel-anim-reset');
+                    panel.classList.remove('overlay-panel-entering', 'overlay-panel-anim-reset', 'overlay-date-range-updating');
+                    if (overlayRangeTransitionTimer) {
+                        clearTimeout(overlayRangeTransitionTimer);
+                        overlayRangeTransitionTimer = null;
+                    }
                     lastTodTableFilterSignature = '';
                     pendingTodLegendStaggerOpen = false;
                     pendingTodClickedRowKey = null;
@@ -9602,8 +9654,30 @@
                 }
             }
 
+            let overlayRangeTransitionTimer = null;
+
+            function triggerOverlayDateRangeTransition() {
+                if (!panel || !isOverlayActive) return;
+                const prefersReducedMotion = typeof window.matchMedia === 'function' &&
+                    window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+                if (prefersReducedMotion) return;
+
+                if (overlayRangeTransitionTimer) {
+                    clearTimeout(overlayRangeTransitionTimer);
+                    overlayRangeTransitionTimer = null;
+                }
+                panel.classList.remove('overlay-date-range-updating');
+                void panel.offsetWidth;
+                panel.classList.add('overlay-date-range-updating');
+                overlayRangeTransitionTimer = setTimeout(() => {
+                    panel.classList.remove('overlay-date-range-updating');
+                    overlayRangeTransitionTimer = null;
+                }, 520);
+            }
+
             function setOverlayDateRange(range, options) {
                 const opts = options || {};
+                const prevSignature = overlayDateRange + '|' + overlayCustomStartDate + '|' + overlayCustomEndDate;
                 const validRanges = ['7d', '14d', '30d', 'semester', 'custom'];
                 const nextRange = validRanges.includes(range) ? range : '30d';
 
@@ -9675,8 +9749,12 @@
                     swapModeLabel.textContent = 'Swap → ' + histBtnText;
                 }
                 syncCustomDateBarUI('');
+                const nextSignature = overlayDateRange + '|' + overlayCustomStartDate + '|' + overlayCustomEndDate;
                 if (isOverlayActive) {
                     renderOverlayAll();
+                    if (nextSignature !== prevSignature || opts.forceTransition) {
+                        triggerOverlayDateRangeTransition();
+                    }
                 }
                 return true;
             }
@@ -9853,15 +9931,15 @@
                 inputEl.addEventListener('keydown', (evt) => {
                     if (evt.key === 'Enter') {
                         evt.preventDefault();
-                        setOverlayDateRange('custom');
+                        setOverlayDateRange('custom', { forceTransition: true });
                     }
                 });
             });
             if (customApplyBtn) {
-                customApplyBtn.addEventListener('click', () => setOverlayDateRange('custom'));
+                customApplyBtn.addEventListener('click', () => setOverlayDateRange('custom', { forceTransition: true }));
             }
             if (customResetBtn) {
-                customResetBtn.addEventListener('click', () => setOverlayDateRange('30d'));
+                customResetBtn.addEventListener('click', () => setOverlayDateRange('30d', { forceTransition: true }));
             }
             syncCustomDateBarUI('');
             if (viewDimToggleBtn) {
