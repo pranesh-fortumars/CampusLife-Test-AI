@@ -2236,6 +2236,20 @@
                                         Semester
                                     </button>
                                 </div>
+                                <div class="inline-flex items-center gap-1.5">
+                                    <label for="overlayAcademicPresetSelect" class="sr-only">Academic date range presets</label>
+                                    <select id="overlayAcademicPresetSelect"
+                                            name="overlayAcademicPresetSelect"
+                                            aria-label="Academic date range presets"
+                                            title="Choose a popular academic period preset (Midterms, Reading Period, Finals Week)"
+                                            class="px-2 py-0.5 rounded-md text-[10px] font-bold bg-slate-950/90 hover:bg-slate-800/90 text-violet-200 border border-violet-400/40 focus:border-violet-400 transition cursor-pointer focus:outline-none focus:ring-2 focus:ring-violet-400/50">
+                                        <option value="">Academic Presets…</option>
+                                        <option value="early_term">Early Term (Sep 1 – Sep 21)</option>
+                                        <option value="midterms">Midterms (Oct 12 – Oct 23)</option>
+                                        <option value="reading_period">Reading Period (Nov 25 – Dec 2)</option>
+                                        <option value="finals_week">Finals Week (Dec 3 – Dec 11)</option>
+                                    </select>
+                                </div>
                             </div>
                             <div class="flex flex-wrap items-center gap-2">
                                 <label for="overlayCustomStartDate" class="inline-flex items-center gap-1.5 text-[11px] font-semibold text-slate-300">
@@ -6302,6 +6316,7 @@
             const quickPresetBtns = quickDatePresetsEl
                 ? Array.from(quickDatePresetsEl.querySelectorAll('[data-overlay-quick-preset]'))
                 : [];
+            const academicPresetSelect = document.getElementById('overlayAcademicPresetSelect');
             const customDateBarEl = document.getElementById('overlayCustomDateRangeBar');
             const customStartInput = document.getElementById('overlayCustomStartDate');
             const customEndInput = document.getElementById('overlayCustomEndDate');
@@ -6476,7 +6491,11 @@
                 '7d': { start: '2026-11-30', end: '2026-12-06', label: 'Last 7 Days', shortBadge: '7d Preset' },
                 '14d': { start: '2026-11-23', end: '2026-12-06', label: 'Last 14 Days', shortBadge: '14d Preset' },
                 '30d': { start: '2026-11-07', end: '2026-12-06', label: 'Last 30 Days', shortBadge: '30d Preset' },
-                'semester': { start: '2026-09-01', end: '2026-12-06', label: 'Semester', shortBadge: 'Semester Preset' }
+                'semester': { start: '2026-09-01', end: '2026-12-06', label: 'Semester', shortBadge: 'Semester Preset' },
+                'early_term': { start: '2026-09-01', end: '2026-09-21', label: 'Early Term', shortBadge: 'Early Term Preset', isAcademicPreset: true },
+                'midterms': { start: '2026-10-12', end: '2026-10-23', label: 'Midterms', shortBadge: 'Midterms Preset', isAcademicPreset: true },
+                'reading_period': { start: '2026-11-25', end: '2026-12-02', label: 'Reading Period', shortBadge: 'Reading Period Preset', isAcademicPreset: true },
+                'finals_week': { start: '2026-12-03', end: '2026-12-11', label: 'Finals Week', shortBadge: 'Finals Week Preset', isAcademicPreset: true }
             };
             const OVERLAY_ANCHOR_WEEKS = [
                 { start: '2026-11-09', end: '2026-11-15', totals: { CS201: 3.4, MATH204: 2.8, CS310: 3.1, PHY102: 1.6, ENG215: 2.6 } },
@@ -6496,11 +6515,12 @@
             let subjectA = selectA.value || 'CS201';
             let subjectB = selectB.value || 'MATH204';
             let overlayMode = 'history'; // 'history' | 'daily'
-            let overlayDateRange = '30d'; // '7d' | '14d' | '30d' | 'semester' | 'custom'
+            let overlayDateRange = '30d'; // '7d' | '14d' | '30d' | 'semester' | 'early_term' | 'midterms' | 'reading_period' | 'finals_week' | 'custom'
             let overlayCustomStartDate = OVERLAY_PRESET_RANGES['30d'].start;
             let overlayCustomEndDate = OVERLAY_PRESET_RANGES['30d'].end;
             function isRangeWindowMode(rangeKey) {
-                return rangeKey === 'custom' || rangeKey === '14d' || rangeKey === 'semester';
+                if (rangeKey === 'custom' || rangeKey === '14d' || rangeKey === 'semester') return true;
+                return Boolean(OVERLAY_PRESET_RANGES[rangeKey] && OVERLAY_PRESET_RANGES[rangeKey].isAcademicPreset);
             }
             let overlayViewDimension = 'intensity'; // 'intensity' | 'time_of_day'
             let highlightedOverlapSlotKey = null;
@@ -6993,9 +7013,11 @@
                     const presetMeta = OVERLAY_PRESET_RANGES[overlayDateRange];
                     const isNamedPreset = Boolean(presetMeta);
                     const prefixTitle = isNamedPreset ? presetMeta.label : 'Custom';
-                    const axisPrefix = overlayDateRange === 'semester'
-                        ? 'Semester (' + rangeDisplay + ')'
-                        : (overlayDateRange === '14d' ? 'Last 14 Days' : ('Custom: ' + rangeDisplay));
+                    const axisPrefix = isNamedPreset
+                        ? (presetMeta.isAcademicPreset || overlayDateRange === 'semester'
+                            ? (presetMeta.label + ' (' + rangeDisplay + ')')
+                            : presetMeta.label)
+                        : ('Custom: ' + rangeDisplay);
 
                     return {
                         rangeKey: overlayDateRange,
@@ -7232,9 +7254,12 @@
                 const modeText = isDailyMode
                     ? (isRangeWindowMode(overlayDateRange) ? (histA.shortLabel + ' Cumulative Pace') : 'Mon–Fri Daily Pace')
                     : (histA.shortLabel + ' Trend');
+                const activePresetMeta = OVERLAY_PRESET_RANGES[overlayDateRange];
                 const prefixText = isDailyMode
                     ? 'Pace'
-                    : (overlayDateRange === '7d' ? '7d' : (overlayDateRange === 'semester' ? 'Sem' : (isRangeWindowMode(overlayDateRange) ? (histA.spanDays + 'd') : '30d')));
+                    : (activePresetMeta && activePresetMeta.isAcademicPreset
+                        ? activePresetMeta.label
+                        : (overlayDateRange === '7d' ? '7d' : (overlayDateRange === 'semester' ? 'Sem' : (isRangeWindowMode(overlayDateRange) ? (histA.spanDays + 'd') : '30d'))));
                 corrBadge.className = badgeClasses;
                 corrBadge.setAttribute('data-correlation', safeR.toFixed(2));
                 corrBadge.setAttribute('data-corr-strength', strengthKey);
@@ -7495,6 +7520,7 @@
                 const ptsB = histB.points || [];
                 if (!ptsA.length || !ptsB.length) return;
 
+                const isAcademicPreset = Boolean(OVERLAY_PRESET_RANGES[overlayDateRange] && OVERLAY_PRESET_RANGES[overlayDateRange].isAcademicPreset);
                 if (miniGraphRangeBadgeEl) {
                     miniGraphRangeBadgeEl.textContent = histA.badgeLabel;
                     miniGraphRangeBadgeEl.className = overlayDateRange === '7d'
@@ -7503,7 +7529,9 @@
                             ? 'px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/15 text-emerald-300 border border-emerald-400/35 shrink-0'
                             : (overlayDateRange === 'semester'
                                 ? 'px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-500/15 text-amber-300 border border-amber-400/35 shrink-0'
-                                : 'px-2 py-0.5 rounded-full text-[10px] font-bold bg-violet-500/15 text-violet-300 border border-violet-400/30 shrink-0'));
+                                : (isAcademicPreset
+                                    ? 'px-2 py-0.5 rounded-full text-[10px] font-bold bg-violet-500/20 text-violet-200 border border-violet-400/45 shrink-0'
+                                    : 'px-2 py-0.5 rounded-full text-[10px] font-bold bg-violet-500/15 text-violet-300 border border-violet-400/30 shrink-0')));
                 }
                 if (miniGraphTitleEl) {
                     miniGraphTitleEl.textContent = histA.cardTitle;
@@ -7550,11 +7578,14 @@
 
                 const netA = Math.round(((ptsA[count - 1].hours || 0) - (ptsA[0].hours || 0)) * 10) / 10;
                 const netB = Math.round(((ptsB[count - 1].hours || 0) - (ptsB[0].hours || 0)) * 10) / 10;
+                const academicMeta = OVERLAY_PRESET_RANGES[overlayDateRange];
                 const prefixChange = overlayDateRange === '7d'
                     ? '7-Day Change: '
                     : (overlayDateRange === 'semester'
                         ? 'Semester Change: '
-                        : (isRangeWindowMode(overlayDateRange) ? ('Range Change (' + histA.spanDays + 'd): ') : '30-Day Change: '));
+                        : (academicMeta && academicMeta.isAcademicPreset
+                            ? (academicMeta.label + ' Change: ')
+                            : (isRangeWindowMode(overlayDateRange) ? ('Range Change (' + histA.spanDays + 'd): ') : '30-Day Change: ')));
                 const defaultReadout = prefixChange + snapA.code + ' ' + (netA >= 0 ? '+' : '') + netA.toFixed(1) + 'h vs ' +
                     snapB.code + ' ' + (netB >= 0 ? '+' : '') + netB.toFixed(1) + 'h';
                 if (miniTrendReadoutEl) {
@@ -8402,6 +8433,7 @@
                 const seriesA = getOverlaySeriesForMode(snapA, histA);
                 const seriesB = getOverlaySeriesForMode(snapB, histB);
 
+                const isAcademicPreset = Boolean(OVERLAY_PRESET_RANGES[overlayDateRange] && OVERLAY_PRESET_RANGES[overlayDateRange].isAcademicPreset);
                 if (axisModeBadge) {
                     axisModeBadge.textContent = isDailyMode
                         ? ('Axis: ' + (isRangeWindowMode(overlayDateRange) ? ('Cumulative · ' + histA.shortLabel) : 'Daily Pace (Mon–Fri Cum.)'))
@@ -8414,7 +8446,9 @@
                                 ? 'px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/15 text-emerald-300 border border-emerald-400/35 shrink-0'
                                 : (overlayDateRange === 'semester'
                                     ? 'px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-500/15 text-amber-300 border border-amber-400/35 shrink-0'
-                                    : 'px-2 py-0.5 rounded-full text-[10px] font-bold bg-indigo-500/15 text-indigo-300 border border-indigo-400/30 shrink-0')));
+                                    : (isAcademicPreset
+                                        ? 'px-2 py-0.5 rounded-full text-[10px] font-bold bg-violet-500/20 text-violet-200 border border-violet-400/45 shrink-0'
+                                        : 'px-2 py-0.5 rounded-full text-[10px] font-bold bg-indigo-500/15 text-indigo-300 border border-indigo-400/30 shrink-0'))));
                 }
                 overlaySvg.setAttribute(
                     'aria-label',
@@ -8455,7 +8489,9 @@
                     ? '#67e8f9'
                     : (overlayDateRange === '7d' || overlayDateRange === '14d'
                         ? '#7dd3fc'
-                        : (overlayDateRange === 'custom' ? '#6ee7b7' : (overlayDateRange === 'semester' ? '#fcd34d' : '#c4b5fd')));
+                        : (overlayDateRange === 'custom'
+                            ? '#6ee7b7'
+                            : (overlayDateRange === 'semester' ? '#fcd34d' : (isAcademicPreset ? '#d8b4fe' : '#c4b5fd'))));
 
                 overlayGridLayer.innerHTML = '';
 
@@ -8837,9 +8873,12 @@
                 renderMiniMultiWeekGraph(snapA, snapB);
 
                 if (kpiLoggedLabelEl) {
+                    const kpiPresetMeta = OVERLAY_PRESET_RANGES[overlayDateRange];
                     kpiLoggedLabelEl.textContent = overlayDateRange === 'semester'
                         ? ('Semester Total (' + histKpiA.spanDays + 'd)')
-                        : (isWindowRange ? ('Range Total (' + histKpiA.spanDays + 'd)') : 'This Week Logged');
+                        : (kpiPresetMeta && kpiPresetMeta.isAcademicPreset
+                            ? (kpiPresetMeta.label + ' Total (' + histKpiA.spanDays + 'd)')
+                            : (isWindowRange ? ('Range Total (' + histKpiA.spanDays + 'd)') : 'This Week Logged'));
                 }
                 if (kpiLogged) kpiLogged.textContent = primaryA.toFixed(1) + 'h vs ' + primaryB.toFixed(1) + 'h';
                 if (kpiLoggedDiff) {
@@ -9636,6 +9675,10 @@
                 if (overlayDateRange === '14d') return '14-Day Trend';
                 if (overlayDateRange === 'semester') return 'Semester Trend';
                 if (overlayDateRange === 'custom') return 'Custom Range';
+                const presetMeta = OVERLAY_PRESET_RANGES[overlayDateRange];
+                if (presetMeta && presetMeta.isAcademicPreset) {
+                    return presetMeta.label + ' Trend';
+                }
                 return '30-Day Trend';
             }
 
@@ -9648,6 +9691,7 @@
                 const rangeLabel = formatOverlayDisplayRange(activeRange.start, activeRange.end, false);
                 const hasError = Boolean(errorMessage);
                 const presetMeta = OVERLAY_PRESET_RANGES[overlayDateRange];
+                const isAcademicPreset = Boolean(presetMeta && presetMeta.isAcademicPreset);
 
                 if (customDateBarEl) {
                     customDateBarEl.setAttribute('data-range-mode', overlayDateRange);
@@ -9660,7 +9704,9 @@
                             ? 'mt-3 mb-1 rounded-xl bg-emerald-500/10 border border-emerald-400/45 px-3.5 py-2 text-xs flex flex-wrap items-center justify-between gap-2.5'
                             : (overlayDateRange === 'semester'
                                 ? 'mt-3 mb-1 rounded-xl bg-amber-500/10 border border-amber-400/40 px-3.5 py-2 text-xs flex flex-wrap items-center justify-between gap-2.5'
-                                : 'mt-3 mb-1 rounded-xl bg-slate-800/65 border border-slate-700/85 px-3.5 py-2 text-xs flex flex-wrap items-center justify-between gap-2.5'));
+                                : (isAcademicPreset
+                                    ? 'mt-3 mb-1 rounded-xl bg-violet-500/10 border border-violet-400/45 px-3.5 py-2 text-xs flex flex-wrap items-center justify-between gap-2.5'
+                                    : 'mt-3 mb-1 rounded-xl bg-slate-800/65 border border-slate-700/85 px-3.5 py-2 text-xs flex flex-wrap items-center justify-between gap-2.5')));
                 }
                 if (customStartInput && !hasError && !syncOpts.preserveInputs) {
                     customStartInput.value = activeRange.start;
@@ -9681,7 +9727,9 @@
                         ? 'px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/20 text-emerald-200 border border-emerald-400/40'
                         : (overlayDateRange === 'semester'
                             ? 'px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-500/20 text-amber-200 border border-amber-400/40'
-                            : 'px-2 py-0.5 rounded-full text-[10px] font-bold bg-sky-500/15 text-sky-200 border border-sky-400/35');
+                            : (isAcademicPreset
+                                ? 'px-2 py-0.5 rounded-full text-[10px] font-bold bg-violet-500/20 text-violet-200 border border-violet-400/45'
+                                : 'px-2 py-0.5 rounded-full text-[10px] font-bold bg-sky-500/15 text-sky-200 border border-sky-400/35'));
                 }
                 if (customModeBadgeEl) {
                     customModeBadgeEl.textContent = hasError
@@ -9695,11 +9743,13 @@
                             ? 'px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/15 text-emerald-300 border border-emerald-400/35'
                             : (overlayDateRange === 'semester'
                                 ? 'px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-500/15 text-amber-200 border border-amber-400/35'
-                                : 'px-2 py-0.5 rounded-full text-[10px] font-semibold bg-slate-900/80 text-slate-300 border border-slate-700'));
+                                : (isAcademicPreset
+                                    ? 'px-2 py-0.5 rounded-full text-[10px] font-bold bg-violet-500/20 text-violet-200 border border-violet-400/45'
+                                    : 'px-2 py-0.5 rounded-full text-[10px] font-semibold bg-slate-900/80 text-slate-300 border border-slate-700')));
                 }
                 if (activePresetBadgeEl) {
                     const presetLabel = overlayDateRange === 'custom'
-                        ? ('Custom Range (' + spanDays + (spanDays === 1 ? 'd' : 'd') + ')')
+                        ? ('Custom Range (' + spanDays + 'd)')
                         : ('Preset: ' + (presetMeta ? presetMeta.label : 'Last 30 Days'));
                     activePresetBadgeEl.setAttribute('data-active-preset', overlayDateRange);
                     activePresetBadgeEl.setAttribute(
@@ -9712,12 +9762,22 @@
                         ? 'inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-500/15 text-emerald-200 border border-emerald-400/40'
                         : (overlayDateRange === 'semester'
                             ? 'inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-500/15 text-amber-200 border border-amber-400/40'
-                            : 'inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-sky-500/15 text-sky-200 border border-sky-400/35');
+                            : (isAcademicPreset
+                                ? 'inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-violet-500/20 text-violet-200 border border-violet-400/45'
+                                : 'inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-sky-500/15 text-sky-200 border border-sky-400/35'));
                     if (activePresetTextEl) {
                         activePresetTextEl.textContent = presetLabel;
                     } else {
                         activePresetBadgeEl.textContent = presetLabel;
                     }
+                }
+                if (academicPresetSelect) {
+                    const selectedAcademicVal = isAcademicPreset && !hasError ? overlayDateRange : '';
+                    academicPresetSelect.value = selectedAcademicVal;
+                    academicPresetSelect.setAttribute('data-academic-preset-active', String(Boolean(selectedAcademicVal)));
+                    academicPresetSelect.className = selectedAcademicVal
+                        ? 'px-2 py-0.5 rounded-md text-[10px] font-bold bg-violet-600/35 hover:bg-violet-600/50 text-white border border-violet-400/70 shadow-sm transition cursor-pointer focus:outline-none focus:ring-2 focus:ring-violet-400'
+                        : 'px-2 py-0.5 rounded-md text-[10px] font-bold bg-slate-950/90 hover:bg-slate-800/90 text-violet-200 border border-violet-400/40 focus:border-violet-400 transition cursor-pointer focus:outline-none focus:ring-2 focus:ring-violet-400/50';
                 }
                 if (customApplyBtn) {
                     customApplyBtn.setAttribute('aria-disabled', String(hasError));
@@ -9818,8 +9878,8 @@
             function setOverlayDateRange(range, options) {
                 const opts = options || {};
                 const prevSignature = overlayDateRange + '|' + overlayCustomStartDate + '|' + overlayCustomEndDate;
-                const validRanges = ['7d', '14d', '30d', 'semester', 'custom'];
-                const nextRange = validRanges.includes(range) ? range : '30d';
+                const isKnownPreset = Boolean(OVERLAY_PRESET_RANGES[range]);
+                const nextRange = (range === 'custom' || isKnownPreset) ? range : '30d';
 
                 if (nextRange === 'custom') {
                     const rawStart = opts.start !== undefined
@@ -10061,6 +10121,14 @@
                     }
                 });
             });
+            if (academicPresetSelect) {
+                academicPresetSelect.addEventListener('change', () => {
+                    const selectedKey = academicPresetSelect.value;
+                    if (selectedKey && OVERLAY_PRESET_RANGES[selectedKey]) {
+                        setOverlayDateRange(selectedKey);
+                    }
+                });
+            }
             [customStartInput, customEndInput].forEach((inputEl) => {
                 if (!inputEl) return;
                 inputEl.addEventListener('input', () => {
