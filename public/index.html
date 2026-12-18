@@ -110,6 +110,7 @@
             #subjectOverlayPanel.overlay-date-range-updating .overlay-date-transition-target,
             #subjectOverlayPanel.overlay-date-range-updating #overlayCustomRangeSpanBadge,
             #subjectOverlayPanel.overlay-date-range-updating #overlayCustomDateModeBadge,
+            #subjectOverlayPanel.overlay-date-range-updating #subjectOverlayActivePresetBadge,
             #subjectOverlayPanel #overlayCustomDateError {
                 transform: none !important;
                 animation: none !important;
@@ -335,7 +336,8 @@
             animation-delay: 130ms;
         }
         #subjectOverlayPanel.overlay-date-range-updating #overlayCustomRangeSpanBadge,
-        #subjectOverlayPanel.overlay-date-range-updating #overlayCustomDateModeBadge {
+        #subjectOverlayPanel.overlay-date-range-updating #overlayCustomDateModeBadge,
+        #subjectOverlayPanel.overlay-date-range-updating #subjectOverlayActivePresetBadge {
             animation: overlayDateRangeSpanSlideFade 260ms cubic-bezier(0.22, 1, 0.36, 1) both;
         }
         @keyframes overlayCustomDateErrorBadgeEnter {
@@ -1986,6 +1988,15 @@
                                     </h4>
                                     <span id="subjectOverlayDeltaPill" class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-violet-500/20 text-violet-200 border border-violet-500/35">
                                         CS201 +1.5h ahead of MATH204
+                                    </span>
+                                    <span id="subjectOverlayActivePresetBadge"
+                                          role="status"
+                                          aria-live="polite"
+                                          data-active-preset="30d"
+                                          title="Currently active date range preset: Last 30 Days (Nov 7 – Dec 6)"
+                                          class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-sky-500/15 text-sky-200 border border-sky-400/35">
+                                        <span class="w-1.5 h-1.5 rounded-full bg-current shrink-0" aria-hidden="true"></span>
+                                        <span id="subjectOverlayActivePresetText">Preset: Last 30 Days</span>
                                     </span>
                                     <span id="subjectOverlayCorrBadge"
                                           data-correlation="0.97"
@@ -6300,6 +6311,8 @@
             const customModeBadgeEl = document.getElementById('overlayCustomDateModeBadge');
             const customDateErrorEl = document.getElementById('overlayCustomDateError');
             const customDateErrorTextEl = document.getElementById('overlayCustomDateErrorText');
+            const activePresetBadgeEl = document.getElementById('subjectOverlayActivePresetBadge');
+            const activePresetTextEl = document.getElementById('subjectOverlayActivePresetText');
             const timeframeControlsEl = document.getElementById('overlayTimeframeControls');
             const modeHistoryBtn = document.getElementById('overlayModeHistoryBtn');
             const modeDailyBtn = document.getElementById('overlayModeDailyBtn');
@@ -9683,6 +9696,28 @@
                             : (overlayDateRange === 'semester'
                                 ? 'px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-500/15 text-amber-200 border border-amber-400/35'
                                 : 'px-2 py-0.5 rounded-full text-[10px] font-semibold bg-slate-900/80 text-slate-300 border border-slate-700'));
+                }
+                if (activePresetBadgeEl) {
+                    const presetLabel = overlayDateRange === 'custom'
+                        ? ('Custom Range (' + spanDays + (spanDays === 1 ? 'd' : 'd') + ')')
+                        : ('Preset: ' + (presetMeta ? presetMeta.label : 'Last 30 Days'));
+                    activePresetBadgeEl.setAttribute('data-active-preset', overlayDateRange);
+                    activePresetBadgeEl.setAttribute(
+                        'title',
+                        overlayDateRange === 'custom'
+                            ? ('Active custom date range: ' + rangeLabel + ' (' + spanDays + (spanDays === 1 ? ' day' : ' days') + ')')
+                            : ('Currently active date range preset: ' + (presetMeta ? presetMeta.label : 'Last 30 Days') + ' (' + rangeLabel + ')')
+                    );
+                    activePresetBadgeEl.className = overlayDateRange === 'custom'
+                        ? 'inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-500/15 text-emerald-200 border border-emerald-400/40'
+                        : (overlayDateRange === 'semester'
+                            ? 'inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-500/15 text-amber-200 border border-amber-400/40'
+                            : 'inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-sky-500/15 text-sky-200 border border-sky-400/35');
+                    if (activePresetTextEl) {
+                        activePresetTextEl.textContent = presetLabel;
+                    } else {
+                        activePresetBadgeEl.textContent = presetLabel;
+                    }
                 }
                 if (customApplyBtn) {
                     customApplyBtn.setAttribute('aria-disabled', String(hasError));
