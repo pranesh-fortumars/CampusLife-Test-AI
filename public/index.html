@@ -2284,6 +2284,44 @@
                                     </select>
                                 </div>
                             </div>
+                            <div id="overlayAcademicQuickPresets"
+                                 class="w-full flex flex-wrap items-center gap-1.5 pt-1.5 border-t border-slate-700/55"
+                                 role="group"
+                                 aria-label="Academic period quick-selection presets">
+                                <span class="text-[10px] font-bold uppercase tracking-wider text-violet-300/85 mr-0.5">Academic:</span>
+                                <button type="button"
+                                        id="overlayAcademicPresetEarlyTermBtn"
+                                        data-overlay-quick-preset="early_term"
+                                        aria-pressed="false"
+                                        title="Quick-select Early Term (Sep 1 – Sep 21)"
+                                        class="px-2 py-0.5 rounded-md text-[10px] font-bold bg-slate-900/85 hover:bg-violet-500/25 text-violet-200 hover:text-white border border-violet-400/30 hover:border-violet-400/55 transition cursor-pointer focus:outline-none focus:ring-2 focus:ring-violet-400">
+                                    Early Term
+                                </button>
+                                <button type="button"
+                                        id="overlayAcademicPresetMidtermsBtn"
+                                        data-overlay-quick-preset="midterms"
+                                        aria-pressed="false"
+                                        title="Quick-select Midterms (Oct 12 – Oct 23)"
+                                        class="px-2 py-0.5 rounded-md text-[10px] font-bold bg-slate-900/85 hover:bg-violet-500/25 text-violet-200 hover:text-white border border-violet-400/30 hover:border-violet-400/55 transition cursor-pointer focus:outline-none focus:ring-2 focus:ring-violet-400">
+                                    Midterms
+                                </button>
+                                <button type="button"
+                                        id="overlayAcademicPresetReadingPeriodBtn"
+                                        data-overlay-quick-preset="reading_period"
+                                        aria-pressed="false"
+                                        title="Quick-select Reading Period (Nov 25 – Dec 2)"
+                                        class="px-2 py-0.5 rounded-md text-[10px] font-bold bg-slate-900/85 hover:bg-violet-500/25 text-violet-200 hover:text-white border border-violet-400/30 hover:border-violet-400/55 transition cursor-pointer focus:outline-none focus:ring-2 focus:ring-violet-400">
+                                    Reading Period
+                                </button>
+                                <button type="button"
+                                        id="overlayAcademicPresetFinalsWeekBtn"
+                                        data-overlay-quick-preset="finals_week"
+                                        aria-pressed="false"
+                                        title="Quick-select Finals Week (Dec 3 – Dec 11)"
+                                        class="px-2 py-0.5 rounded-md text-[10px] font-bold bg-slate-900/85 hover:bg-violet-500/25 text-violet-200 hover:text-white border border-violet-400/30 hover:border-violet-400/55 transition cursor-pointer focus:outline-none focus:ring-2 focus:ring-violet-400">
+                                    Finals Week
+                                </button>
+                            </div>
                             <div class="flex flex-wrap items-center gap-2">
                                 <label for="overlayCustomStartDate" class="inline-flex items-center gap-1.5 text-[11px] font-semibold text-slate-300">
                                     <span>Start</span>
@@ -6345,12 +6383,12 @@
             const range30dBtn = document.getElementById('overlayRange30dBtn');
             const rangeSemesterBtn = document.getElementById('overlayRangeSemesterBtn');
             const rangeCustomBtn = document.getElementById('overlayRangeCustomBtn');
-            const quickDatePresetsEl = document.getElementById('overlayQuickDatePresets');
-            const quickPresetBtns = quickDatePresetsEl
-                ? Array.from(quickDatePresetsEl.querySelectorAll('[data-overlay-quick-preset]'))
-                : [];
-            const academicPresetSelect = document.getElementById('overlayAcademicPresetSelect');
             const customDateBarEl = document.getElementById('overlayCustomDateRangeBar');
+            const quickDatePresetsEl = document.getElementById('overlayQuickDatePresets');
+            const quickPresetBtns = customDateBarEl
+                ? Array.from(customDateBarEl.querySelectorAll('[data-overlay-quick-preset]'))
+                : (quickDatePresetsEl ? Array.from(quickDatePresetsEl.querySelectorAll('[data-overlay-quick-preset]')) : []);
+            const academicPresetSelect = document.getElementById('overlayAcademicPresetSelect');
             const customStartInput = document.getElementById('overlayCustomStartDate');
             const customEndInput = document.getElementById('overlayCustomEndDate');
             const customApplyBtn = document.getElementById('overlayCustomDateApplyBtn');
@@ -9838,14 +9876,19 @@
                 }
                 quickPresetBtns.forEach((btn) => {
                     const key = btn.getAttribute('data-overlay-quick-preset');
+                    const isBtnAcademic = Boolean(OVERLAY_PRESET_RANGES[key] && OVERLAY_PRESET_RANGES[key].isAcademicPreset);
                     const isActivePreset = overlayDateRange === key && !hasError;
                     btn.setAttribute('aria-pressed', String(isActivePreset));
                     if (isActivePreset) {
                         btn.className = key === 'semester'
                             ? 'px-2 py-0.5 rounded-md text-[10px] font-bold bg-amber-500 text-slate-950 border border-amber-300 shadow-sm transition cursor-pointer focus:outline-none focus:ring-2 focus:ring-amber-300'
-                            : 'px-2 py-0.5 rounded-md text-[10px] font-bold bg-sky-600 text-white border border-sky-400/60 shadow-sm transition cursor-pointer focus:outline-none focus:ring-2 focus:ring-sky-400';
+                            : (isBtnAcademic
+                                ? 'px-2 py-0.5 rounded-md text-[10px] font-bold bg-violet-600 text-white border border-violet-300/70 shadow-sm transition cursor-pointer focus:outline-none focus:ring-2 focus:ring-violet-300'
+                                : 'px-2 py-0.5 rounded-md text-[10px] font-bold bg-sky-600 text-white border border-sky-400/60 shadow-sm transition cursor-pointer focus:outline-none focus:ring-2 focus:ring-sky-400');
                     } else {
-                        btn.className = 'px-2 py-0.5 rounded-md text-[10px] font-bold bg-slate-900/85 hover:bg-slate-700/85 text-slate-300 hover:text-white border border-slate-700 transition cursor-pointer focus:outline-none focus:ring-2 focus:ring-sky-400';
+                        btn.className = isBtnAcademic
+                            ? 'px-2 py-0.5 rounded-md text-[10px] font-bold bg-slate-900/85 hover:bg-violet-500/25 text-violet-200 hover:text-white border border-violet-400/30 hover:border-violet-400/55 transition cursor-pointer focus:outline-none focus:ring-2 focus:ring-violet-400'
+                            : 'px-2 py-0.5 rounded-md text-[10px] font-bold bg-slate-900/85 hover:bg-slate-700/85 text-slate-300 hover:text-white border border-slate-700 transition cursor-pointer focus:outline-none focus:ring-2 focus:ring-sky-400';
                     }
                 });
                 if (customResetBtn) {
