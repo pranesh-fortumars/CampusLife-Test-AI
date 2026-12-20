@@ -112,6 +112,12 @@
             #subjectOverlayPanel.overlay-date-range-updating #overlayCustomRangeSpanBadge,
             #subjectOverlayPanel.overlay-date-range-updating #overlayCustomDateModeBadge,
             #subjectOverlayPanel.overlay-date-range-updating #subjectOverlayActivePresetBadge,
+            #subjectOverlayPanel.overlay-date-range-resetting .overlay-date-transition-target,
+            #subjectOverlayPanel.overlay-date-range-resetting #overlayCustomDateRangeBar,
+            #subjectOverlayPanel.overlay-date-range-resetting #overlayCustomRangeSpanBadge,
+            #subjectOverlayPanel.overlay-date-range-resetting #overlayCustomDateModeBadge,
+            #subjectOverlayPanel.overlay-date-range-resetting #subjectOverlayActivePresetBadge,
+            #subjectOverlayPanel.overlay-date-range-resetting .overlay-reset-icon,
             #subjectOverlayPanel #overlayCustomDateError {
                 transform: none !important;
                 animation: none !important;
@@ -340,6 +346,79 @@
         #subjectOverlayPanel.overlay-date-range-updating #overlayCustomDateModeBadge,
         #subjectOverlayPanel.overlay-date-range-updating #subjectOverlayActivePresetBadge {
             animation: overlayDateRangeSpanSlideFade 260ms cubic-bezier(0.22, 1, 0.36, 1) both;
+        }
+        @keyframes overlayDateResetScaleFade {
+            0% {
+                opacity: 0;
+                transform: scale(0.955);
+            }
+            65% {
+                opacity: 1;
+                transform: scale(1.006);
+            }
+            100% {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+        @keyframes overlayDateResetBadgeScaleFade {
+            0% {
+                opacity: 0.2;
+                transform: scale(0.88);
+            }
+            100% {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+        @keyframes overlayResetBarScaleFade {
+            0% {
+                opacity: 0.65;
+                transform: scale(0.985);
+            }
+            100% {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+        @keyframes overlayResetIconSpin {
+            0% {
+                opacity: 0.7;
+                transform: rotate(0deg) scale(0.86);
+            }
+            100% {
+                opacity: 1;
+                transform: rotate(-360deg) scale(1);
+            }
+        }
+        #subjectOverlayPanel.overlay-date-range-resetting .overlay-date-transition-target {
+            transform-origin: center center;
+            animation: overlayDateResetScaleFade 360ms cubic-bezier(0.22, 1, 0.36, 1) both;
+        }
+        #subjectOverlayPanel.overlay-date-range-resetting .overlay-date-transition-target[data-date-stagger="1"] {
+            animation-delay: 0ms;
+        }
+        #subjectOverlayPanel.overlay-date-range-resetting .overlay-date-transition-target[data-date-stagger="2"] {
+            animation-delay: 40ms;
+        }
+        #subjectOverlayPanel.overlay-date-range-resetting .overlay-date-transition-target[data-date-stagger="3"] {
+            animation-delay: 80ms;
+        }
+        #subjectOverlayPanel.overlay-date-range-resetting .overlay-date-transition-target[data-date-stagger="4"] {
+            animation-delay: 115ms;
+        }
+        #subjectOverlayPanel.overlay-date-range-resetting #overlayCustomDateRangeBar {
+            transform-origin: center center;
+            animation: overlayResetBarScaleFade 280ms cubic-bezier(0.22, 1, 0.36, 1) both;
+        }
+        #subjectOverlayPanel.overlay-date-range-resetting #overlayCustomRangeSpanBadge,
+        #subjectOverlayPanel.overlay-date-range-resetting #overlayCustomDateModeBadge,
+        #subjectOverlayPanel.overlay-date-range-resetting #subjectOverlayActivePresetBadge {
+            transform-origin: center center;
+            animation: overlayDateResetBadgeScaleFade 300ms cubic-bezier(0.22, 1, 0.36, 1) both;
+        }
+        #subjectOverlayPanel.overlay-date-range-resetting .overlay-reset-icon {
+            animation: overlayResetIconSpin 420ms cubic-bezier(0.22, 1, 0.36, 1) both;
         }
         @keyframes overlayCustomDateErrorBadgeEnter {
             0% {
@@ -2156,6 +2235,19 @@
                                             Custom Dates
                                         </button>
                                     </div>
+                                    <button type="button"
+                                            id="overlayResetToDefault30dBtn"
+                                            data-reset-ready="false"
+                                            disabled
+                                            aria-disabled="true"
+                                            aria-label="Reset comparison dates to the default 30-day preset"
+                                            title="Instantly revert comparison dates back to the default Last 30 Days preset (Nov 7 – Dec 6)"
+                                            class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-slate-800/65 text-slate-500 border border-slate-700/70 text-[11px] font-semibold opacity-60 cursor-default transition focus:outline-none focus:ring-2 focus:ring-sky-400">
+                                        <svg class="overlay-reset-icon w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10a7 7 0 111.75 4.62M3 10V5m0 5h5"/>
+                                        </svg>
+                                        <span>Reset 30d</span>
+                                    </button>
 
                                     <div id="overlayTimeframeControls" class="flex items-center gap-1.5 flex-wrap">
                                         <div class="flex items-center bg-slate-800/90 p-0.5 rounded-xl border border-slate-700" role="group" aria-label="Overlay comparison timeframe">
@@ -2354,10 +2446,16 @@
                                 </button>
                                 <button type="button"
                                         id="overlayCustomDateResetBtn"
-                                        title="Reset comparison date range to Last 30 Days"
+                                        data-reset-ready="false"
+                                        aria-disabled="true"
+                                        aria-label="Revert custom comparison dates back to the default 30-day preset"
+                                        title="Reset comparison date range to Last 30 Days (Nov 7 – Dec 6)"
                                         disabled
-                                        class="px-2 py-1 rounded-lg bg-slate-800/70 text-slate-500 border border-slate-700/70 text-[11px] font-semibold opacity-60 cursor-default transition focus:outline-none focus:ring-2 focus:ring-sky-400">
-                                    Reset (30d)
+                                        class="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-slate-800/70 text-slate-500 border border-slate-700/70 text-[11px] font-semibold opacity-60 cursor-default transition focus:outline-none focus:ring-2 focus:ring-sky-400">
+                                    <svg class="overlay-reset-icon w-3 h-3 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10a7 7 0 111.75 4.62M3 10V5m0 5h5"/>
+                                    </svg>
+                                    <span>Reset (30d)</span>
                                 </button>
                             </div>
                             <div class="w-full flex flex-wrap items-center justify-between gap-2 empty:hidden">
@@ -6393,6 +6491,7 @@
             const customEndInput = document.getElementById('overlayCustomEndDate');
             const customApplyBtn = document.getElementById('overlayCustomDateApplyBtn');
             const customResetBtn = document.getElementById('overlayCustomDateResetBtn');
+            const headerResetBtn = document.getElementById('overlayResetToDefault30dBtn');
             const customSpanBadgeEl = document.getElementById('overlayCustomRangeSpanBadge');
             const customModeBadgeEl = document.getElementById('overlayCustomDateModeBadge');
             const customDateErrorEl = document.getElementById('overlayCustomDateError');
@@ -9723,7 +9822,7 @@
                     : 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-violet-600/85 hover:bg-violet-500 text-white font-semibold text-[11px] border border-violet-400/30 shadow-sm transition cursor-pointer focus:outline-none focus:ring-2 focus:ring-violet-400';
 
                 if (!open) {
-                    panel.classList.remove('overlay-panel-entering', 'overlay-panel-anim-reset', 'overlay-date-range-updating');
+                    panel.classList.remove('overlay-panel-entering', 'overlay-panel-anim-reset', 'overlay-date-range-updating', 'overlay-date-range-resetting');
                     if (overlayRangeTransitionTimer) {
                         clearTimeout(overlayRangeTransitionTimer);
                         overlayRangeTransitionTimer = null;
@@ -9891,12 +9990,27 @@
                             : 'px-2 py-0.5 rounded-md text-[10px] font-bold bg-slate-900/85 hover:bg-slate-700/85 text-slate-300 hover:text-white border border-slate-700 transition cursor-pointer focus:outline-none focus:ring-2 focus:ring-sky-400';
                     }
                 });
+                const default30dRange = OVERLAY_PRESET_RANGES['30d'];
+                const inputsModifiedFrom30d = Boolean(
+                    (customStartInput && customStartInput.value && customStartInput.value !== default30dRange.start) ||
+                    (customEndInput && customEndInput.value && customEndInput.value !== default30dRange.end)
+                );
+                const isDefault30d = overlayDateRange === '30d' && !hasError && !inputsModifiedFrom30d;
                 if (customResetBtn) {
-                    const isDefault30d = overlayDateRange === '30d' && !hasError;
                     customResetBtn.disabled = isDefault30d;
+                    customResetBtn.setAttribute('aria-disabled', String(isDefault30d));
+                    customResetBtn.setAttribute('data-reset-ready', String(!isDefault30d));
                     customResetBtn.className = isDefault30d
-                        ? 'px-2 py-1 rounded-lg bg-slate-800/70 text-slate-500 border border-slate-700/70 text-[11px] font-semibold opacity-60 cursor-default transition focus:outline-none focus:ring-2 focus:ring-sky-400'
-                        : 'px-2 py-1 rounded-lg bg-slate-700/85 hover:bg-slate-600 text-sky-200 hover:text-white border border-sky-400/40 text-[11px] font-bold cursor-pointer transition focus:outline-none focus:ring-2 focus:ring-sky-400';
+                        ? 'inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-slate-800/70 text-slate-500 border border-slate-700/70 text-[11px] font-semibold opacity-60 cursor-default transition focus:outline-none focus:ring-2 focus:ring-sky-400'
+                        : 'inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-sky-500/20 hover:bg-sky-500/35 text-sky-200 hover:text-white border border-sky-400/50 text-[11px] font-bold cursor-pointer shadow-sm transition focus:outline-none focus:ring-2 focus:ring-sky-400';
+                }
+                if (headerResetBtn) {
+                    headerResetBtn.disabled = isDefault30d;
+                    headerResetBtn.setAttribute('aria-disabled', String(isDefault30d));
+                    headerResetBtn.setAttribute('data-reset-ready', String(!isDefault30d));
+                    headerResetBtn.className = isDefault30d
+                        ? 'inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-slate-800/65 text-slate-500 border border-slate-700/70 text-[11px] font-semibold opacity-60 cursor-default transition focus:outline-none focus:ring-2 focus:ring-sky-400'
+                        : 'inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-sky-500/20 hover:bg-sky-500/35 text-sky-200 hover:text-white border border-sky-400/55 text-[11px] font-bold shadow-sm cursor-pointer transition focus:outline-none focus:ring-2 focus:ring-sky-400';
                 }
                 if (customDateErrorEl) {
                     customDateErrorEl.setAttribute('data-validation-state', hasError ? 'invalid' : 'valid');
@@ -9950,7 +10064,7 @@
 
             let overlayRangeTransitionTimer = null;
 
-            function triggerOverlayDateRangeTransition() {
+            function triggerOverlayDateRangeTransition(mode) {
                 if (!panel || !isOverlayActive) return;
                 const prefersReducedMotion = typeof window.matchMedia === 'function' &&
                     window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -9960,13 +10074,14 @@
                     clearTimeout(overlayRangeTransitionTimer);
                     overlayRangeTransitionTimer = null;
                 }
-                panel.classList.remove('overlay-date-range-updating');
+                const activeClass = mode === 'scale-fade' ? 'overlay-date-range-resetting' : 'overlay-date-range-updating';
+                panel.classList.remove('overlay-date-range-updating', 'overlay-date-range-resetting');
                 void panel.offsetWidth;
-                panel.classList.add('overlay-date-range-updating');
+                panel.classList.add(activeClass);
                 overlayRangeTransitionTimer = setTimeout(() => {
-                    panel.classList.remove('overlay-date-range-updating');
+                    panel.classList.remove('overlay-date-range-updating', 'overlay-date-range-resetting');
                     overlayRangeTransitionTimer = null;
-                }, 520);
+                }, 540);
             }
 
             function setOverlayDateRange(range, options) {
@@ -10043,10 +10158,19 @@
                 if (isOverlayActive) {
                     renderOverlayAll();
                     if (nextSignature !== prevSignature || opts.forceTransition) {
-                        triggerOverlayDateRangeTransition();
+                        triggerOverlayDateRangeTransition(opts.transitionMode);
                     }
                 }
                 return true;
+            }
+
+            function resetOverlayDatesToDefault30d() {
+                const default30d = OVERLAY_PRESET_RANGES['30d'];
+                if (customStartInput && default30d) customStartInput.value = default30d.start;
+                if (customEndInput && default30d) customEndInput.value = default30d.end;
+                if (academicPresetSelect) academicPresetSelect.value = '';
+                pendingTodTableStaggerAnim = true;
+                setOverlayDateRange('30d', { forceTransition: true, transitionMode: 'scale-fade' });
             }
 
             toggleBtn.addEventListener('click', () => {
@@ -10247,7 +10371,10 @@
                 customApplyBtn.addEventListener('click', () => setOverlayDateRange('custom', { forceTransition: true, focusInvalid: true }));
             }
             if (customResetBtn) {
-                customResetBtn.addEventListener('click', () => setOverlayDateRange('30d', { forceTransition: true }));
+                customResetBtn.addEventListener('click', resetOverlayDatesToDefault30d);
+            }
+            if (headerResetBtn) {
+                headerResetBtn.addEventListener('click', resetOverlayDatesToDefault30d);
             }
             syncCustomDateBarUI('');
             if (viewDimToggleBtn) {
