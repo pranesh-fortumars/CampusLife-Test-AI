@@ -118,7 +118,8 @@
             #subjectOverlayPanel.overlay-date-range-resetting #overlayCustomDateModeBadge,
             #subjectOverlayPanel.overlay-date-range-resetting #subjectOverlayActivePresetBadge,
             #subjectOverlayPanel.overlay-date-range-resetting .overlay-reset-icon,
-            #subjectOverlayPanel #overlayCustomDateError {
+            #subjectOverlayPanel #overlayCustomDateError,
+            #subjectOverlayPanel .academic-preset-reveal {
                 transform: none !important;
                 animation: none !important;
                 transition: none !important;
@@ -419,6 +420,19 @@
         }
         #subjectOverlayPanel.overlay-date-range-resetting .overlay-reset-icon {
             animation: overlayResetIconSpin 420ms cubic-bezier(0.22, 1, 0.36, 1) both;
+        }
+        @keyframes overlayAcademicPresetReveal {
+            0% {
+                opacity: 0;
+                transform: translate3d(0, 4px, 0) scale(0.95);
+            }
+            100% {
+                opacity: 1;
+                transform: translate3d(0, 0, 0) scale(1);
+            }
+        }
+        #subjectOverlayPanel .academic-preset-reveal {
+            animation: overlayAcademicPresetReveal 190ms cubic-bezier(0.22, 1, 0.36, 1) both;
         }
         @keyframes overlayCustomDateErrorBadgeEnter {
             0% {
@@ -2366,53 +2380,148 @@
                                     <select id="overlayAcademicPresetSelect"
                                             name="overlayAcademicPresetSelect"
                                             aria-label="Academic date range presets"
-                                            title="Choose a popular academic period preset (Midterms, Reading Period, Finals Week)"
+                                            title="Choose a popular academic period preset filtered by category"
                                             class="px-2 py-0.5 rounded-md text-[10px] font-bold bg-slate-950/90 hover:bg-slate-800/90 text-violet-200 border border-violet-400/40 focus:border-violet-400 transition cursor-pointer focus:outline-none focus:ring-2 focus:ring-violet-400/50">
                                         <option value="">Academic Presets…</option>
-                                        <option value="early_term">Early Term (Sep 1 – Sep 21)</option>
-                                        <option value="midterms">Midterms (Oct 12 – Oct 23)</option>
-                                        <option value="reading_period">Reading Period (Nov 25 – Dec 2)</option>
-                                        <option value="finals_week">Finals Week (Dec 3 – Dec 11)</option>
+                                        <option value="add_drop" data-academic-category="semester">Add/Drop Period (Sep 1 – Sep 14)</option>
+                                        <option value="early_term" data-academic-category="semester">Early Term (Sep 1 – Sep 21)</option>
+                                        <option value="midterms" data-academic-category="exam">Midterms (Oct 12 – Oct 23)</option>
+                                        <option value="fall_break" data-academic-category="holiday">Fall Break (Oct 24 – Oct 27)</option>
+                                        <option value="thanksgiving_break" data-academic-category="holiday">Thanksgiving Break (Nov 23 – Nov 29)</option>
+                                        <option value="reading_period" data-academic-category="exam">Reading Period (Nov 25 – Dec 2)</option>
+                                        <option value="finals_week" data-academic-category="exam">Finals Week (Dec 3 – Dec 11)</option>
+                                        <option value="winter_break" data-academic-category="holiday">Winter Break (Dec 12 – Dec 23)</option>
                                     </select>
                                 </div>
                             </div>
                             <div id="overlayAcademicQuickPresets"
-                                 class="w-full flex flex-wrap items-center gap-1.5 pt-1.5 border-t border-slate-700/55"
-                                 role="group"
-                                 aria-label="Academic period quick-selection presets">
-                                <span class="text-[10px] font-bold uppercase tracking-wider text-violet-300/85 mr-0.5">Academic:</span>
-                                <button type="button"
-                                        id="overlayAcademicPresetEarlyTermBtn"
-                                        data-overlay-quick-preset="early_term"
-                                        aria-pressed="false"
-                                        title="Quick-select Early Term (Sep 1 – Sep 21)"
-                                        class="px-2 py-0.5 rounded-md text-[10px] font-bold bg-slate-900/85 hover:bg-violet-500/25 text-violet-200 hover:text-white border border-violet-400/30 hover:border-violet-400/55 transition cursor-pointer focus:outline-none focus:ring-2 focus:ring-violet-400">
-                                    Early Term
-                                </button>
-                                <button type="button"
-                                        id="overlayAcademicPresetMidtermsBtn"
-                                        data-overlay-quick-preset="midterms"
-                                        aria-pressed="false"
-                                        title="Quick-select Midterms (Oct 12 – Oct 23)"
-                                        class="px-2 py-0.5 rounded-md text-[10px] font-bold bg-slate-900/85 hover:bg-violet-500/25 text-violet-200 hover:text-white border border-violet-400/30 hover:border-violet-400/55 transition cursor-pointer focus:outline-none focus:ring-2 focus:ring-violet-400">
-                                    Midterms
-                                </button>
-                                <button type="button"
-                                        id="overlayAcademicPresetReadingPeriodBtn"
-                                        data-overlay-quick-preset="reading_period"
-                                        aria-pressed="false"
-                                        title="Quick-select Reading Period (Nov 25 – Dec 2)"
-                                        class="px-2 py-0.5 rounded-md text-[10px] font-bold bg-slate-900/85 hover:bg-violet-500/25 text-violet-200 hover:text-white border border-violet-400/30 hover:border-violet-400/55 transition cursor-pointer focus:outline-none focus:ring-2 focus:ring-violet-400">
-                                    Reading Period
-                                </button>
-                                <button type="button"
-                                        id="overlayAcademicPresetFinalsWeekBtn"
-                                        data-overlay-quick-preset="finals_week"
-                                        aria-pressed="false"
-                                        title="Quick-select Finals Week (Dec 3 – Dec 11)"
-                                        class="px-2 py-0.5 rounded-md text-[10px] font-bold bg-slate-900/85 hover:bg-violet-500/25 text-violet-200 hover:text-white border border-violet-400/30 hover:border-violet-400/55 transition cursor-pointer focus:outline-none focus:ring-2 focus:ring-violet-400">
-                                    Finals Week
-                                </button>
+                                 data-active-academic-category="all"
+                                 class="w-full flex flex-col gap-1.5 pt-1.5 border-t border-slate-700/55">
+                                <div class="flex flex-wrap items-center gap-1.5">
+                                    <span class="text-[10px] font-bold uppercase tracking-wider text-violet-300/85 mr-0.5">Filter:</span>
+                                    <div id="overlayAcademicCategoryFilters"
+                                         class="inline-flex flex-wrap items-center gap-1"
+                                         role="group"
+                                         aria-label="Filter academic presets by category">
+                                        <button type="button"
+                                                id="overlayAcademicCatAllBtn"
+                                                data-academic-category-filter="all"
+                                                aria-pressed="true"
+                                                title="Show all academic date range presets"
+                                                class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-violet-600/85 text-white border border-violet-300/70 shadow-sm transition cursor-pointer focus:outline-none focus:ring-2 focus:ring-violet-300">
+                                            All
+                                        </button>
+                                        <button type="button"
+                                                id="overlayAcademicCatExamBtn"
+                                                data-academic-category-filter="exam"
+                                                aria-pressed="false"
+                                                title="Filter to Exam Period presets (Midterms, Reading Period, Finals Week)"
+                                                class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-900/85 hover:bg-rose-500/20 text-rose-200 border border-rose-400/30 hover:border-rose-400/55 transition cursor-pointer focus:outline-none focus:ring-2 focus:ring-rose-400">
+                                            <span class="w-1.5 h-1.5 rounded-full bg-rose-400 shrink-0" aria-hidden="true"></span>
+                                            <span>Exam Period</span>
+                                        </button>
+                                        <button type="button"
+                                                id="overlayAcademicCatHolidayBtn"
+                                                data-academic-category-filter="holiday"
+                                                aria-pressed="false"
+                                                title="Filter to Holiday presets (Fall Break, Thanksgiving Break, Winter Break)"
+                                                class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-900/85 hover:bg-emerald-500/20 text-emerald-200 border border-emerald-400/30 hover:border-emerald-400/55 transition cursor-pointer focus:outline-none focus:ring-2 focus:ring-emerald-400">
+                                            <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 shrink-0" aria-hidden="true"></span>
+                                            <span>Holiday</span>
+                                        </button>
+                                        <button type="button"
+                                                id="overlayAcademicCatSemesterBtn"
+                                                data-academic-category-filter="semester"
+                                                aria-pressed="false"
+                                                title="Filter to Semester milestone presets (Add/Drop Period, Early Term)"
+                                                class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-900/85 hover:bg-amber-500/20 text-amber-200 border border-amber-400/30 hover:border-amber-400/55 transition cursor-pointer focus:outline-none focus:ring-2 focus:ring-amber-400">
+                                            <span class="w-1.5 h-1.5 rounded-full bg-amber-400 shrink-0" aria-hidden="true"></span>
+                                            <span>Semester</span>
+                                        </button>
+                                    </div>
+                                    <span id="overlayAcademicPresetCount"
+                                          aria-live="polite"
+                                          class="ml-auto px-2 py-0.5 rounded-full text-[10px] font-semibold bg-slate-900/80 text-slate-300 border border-slate-700">
+                                        8 presets
+                                    </span>
+                                </div>
+                                <div class="flex flex-wrap items-center gap-1.5"
+                                     role="group"
+                                     aria-label="Academic period quick-selection presets">
+                                    <span class="text-[10px] font-bold uppercase tracking-wider text-violet-300/85 mr-0.5">Academic:</span>
+                                    <button type="button"
+                                            id="overlayAcademicPresetAddDropBtn"
+                                            data-overlay-quick-preset="add_drop"
+                                            data-academic-category="semester"
+                                            aria-pressed="false"
+                                            title="Quick-select Add/Drop Period (Sep 1 – Sep 14)"
+                                            class="px-2 py-0.5 rounded-md text-[10px] font-bold bg-slate-900/85 hover:bg-violet-500/25 text-violet-200 hover:text-white border border-violet-400/30 hover:border-violet-400/55 transition cursor-pointer focus:outline-none focus:ring-2 focus:ring-violet-400">
+                                        Add/Drop Period
+                                    </button>
+                                    <button type="button"
+                                            id="overlayAcademicPresetEarlyTermBtn"
+                                            data-overlay-quick-preset="early_term"
+                                            data-academic-category="semester"
+                                            aria-pressed="false"
+                                            title="Quick-select Early Term (Sep 1 – Sep 21)"
+                                            class="px-2 py-0.5 rounded-md text-[10px] font-bold bg-slate-900/85 hover:bg-violet-500/25 text-violet-200 hover:text-white border border-violet-400/30 hover:border-violet-400/55 transition cursor-pointer focus:outline-none focus:ring-2 focus:ring-violet-400">
+                                        Early Term
+                                    </button>
+                                    <button type="button"
+                                            id="overlayAcademicPresetMidtermsBtn"
+                                            data-overlay-quick-preset="midterms"
+                                            data-academic-category="exam"
+                                            aria-pressed="false"
+                                            title="Quick-select Midterms (Oct 12 – Oct 23)"
+                                            class="px-2 py-0.5 rounded-md text-[10px] font-bold bg-slate-900/85 hover:bg-violet-500/25 text-violet-200 hover:text-white border border-violet-400/30 hover:border-violet-400/55 transition cursor-pointer focus:outline-none focus:ring-2 focus:ring-violet-400">
+                                        Midterms
+                                    </button>
+                                    <button type="button"
+                                            id="overlayAcademicPresetFallBreakBtn"
+                                            data-overlay-quick-preset="fall_break"
+                                            data-academic-category="holiday"
+                                            aria-pressed="false"
+                                            title="Quick-select Fall Break (Oct 24 – Oct 27)"
+                                            class="px-2 py-0.5 rounded-md text-[10px] font-bold bg-slate-900/85 hover:bg-violet-500/25 text-violet-200 hover:text-white border border-violet-400/30 hover:border-violet-400/55 transition cursor-pointer focus:outline-none focus:ring-2 focus:ring-violet-400">
+                                        Fall Break
+                                    </button>
+                                    <button type="button"
+                                            id="overlayAcademicPresetThanksgivingBtn"
+                                            data-overlay-quick-preset="thanksgiving_break"
+                                            data-academic-category="holiday"
+                                            aria-pressed="false"
+                                            title="Quick-select Thanksgiving Break (Nov 23 – Nov 29)"
+                                            class="px-2 py-0.5 rounded-md text-[10px] font-bold bg-slate-900/85 hover:bg-violet-500/25 text-violet-200 hover:text-white border border-violet-400/30 hover:border-violet-400/55 transition cursor-pointer focus:outline-none focus:ring-2 focus:ring-violet-400">
+                                        Thanksgiving Break
+                                    </button>
+                                    <button type="button"
+                                            id="overlayAcademicPresetReadingPeriodBtn"
+                                            data-overlay-quick-preset="reading_period"
+                                            data-academic-category="exam"
+                                            aria-pressed="false"
+                                            title="Quick-select Reading Period (Nov 25 – Dec 2)"
+                                            class="px-2 py-0.5 rounded-md text-[10px] font-bold bg-slate-900/85 hover:bg-violet-500/25 text-violet-200 hover:text-white border border-violet-400/30 hover:border-violet-400/55 transition cursor-pointer focus:outline-none focus:ring-2 focus:ring-violet-400">
+                                        Reading Period
+                                    </button>
+                                    <button type="button"
+                                            id="overlayAcademicPresetFinalsWeekBtn"
+                                            data-overlay-quick-preset="finals_week"
+                                            data-academic-category="exam"
+                                            aria-pressed="false"
+                                            title="Quick-select Finals Week (Dec 3 – Dec 11)"
+                                            class="px-2 py-0.5 rounded-md text-[10px] font-bold bg-slate-900/85 hover:bg-violet-500/25 text-violet-200 hover:text-white border border-violet-400/30 hover:border-violet-400/55 transition cursor-pointer focus:outline-none focus:ring-2 focus:ring-violet-400">
+                                        Finals Week
+                                    </button>
+                                    <button type="button"
+                                            id="overlayAcademicPresetWinterBreakBtn"
+                                            data-overlay-quick-preset="winter_break"
+                                            data-academic-category="holiday"
+                                            aria-pressed="false"
+                                            title="Quick-select Winter Break (Dec 12 – Dec 23)"
+                                            class="px-2 py-0.5 rounded-md text-[10px] font-bold bg-slate-900/85 hover:bg-violet-500/25 text-violet-200 hover:text-white border border-violet-400/30 hover:border-violet-400/55 transition cursor-pointer focus:outline-none focus:ring-2 focus:ring-violet-400">
+                                        Winter Break
+                                    </button>
+                                </div>
                             </div>
                             <div class="flex flex-wrap items-center gap-2">
                                 <label for="overlayCustomStartDate" class="inline-flex items-center gap-1.5 text-[11px] font-semibold text-slate-300">
@@ -6487,6 +6596,15 @@
                 ? Array.from(customDateBarEl.querySelectorAll('[data-overlay-quick-preset]'))
                 : (quickDatePresetsEl ? Array.from(quickDatePresetsEl.querySelectorAll('[data-overlay-quick-preset]')) : []);
             const academicPresetSelect = document.getElementById('overlayAcademicPresetSelect');
+            const academicQuickPresetsEl = document.getElementById('overlayAcademicQuickPresets');
+            const academicCategoryFiltersEl = document.getElementById('overlayAcademicCategoryFilters');
+            const academicCategoryFilterBtns = academicCategoryFiltersEl
+                ? Array.from(academicCategoryFiltersEl.querySelectorAll('[data-academic-category-filter]'))
+                : [];
+            const academicPresetCountEl = document.getElementById('overlayAcademicPresetCount');
+            const academicQuickPresetBtns = academicQuickPresetsEl
+                ? Array.from(academicQuickPresetsEl.querySelectorAll('[data-academic-category]'))
+                : [];
             const customStartInput = document.getElementById('overlayCustomStartDate');
             const customEndInput = document.getElementById('overlayCustomEndDate');
             const customApplyBtn = document.getElementById('overlayCustomDateApplyBtn');
@@ -6662,11 +6780,38 @@
                 '14d': { start: '2026-11-23', end: '2026-12-06', label: 'Last 14 Days', shortBadge: '14d Preset' },
                 '30d': { start: '2026-11-07', end: '2026-12-06', label: 'Last 30 Days', shortBadge: '30d Preset' },
                 'semester': { start: '2026-09-01', end: '2026-12-06', label: 'Semester', shortBadge: 'Semester Preset' },
-                'early_term': { start: '2026-09-01', end: '2026-09-21', label: 'Early Term', shortBadge: 'Early Term Preset', isAcademicPreset: true },
-                'midterms': { start: '2026-10-12', end: '2026-10-23', label: 'Midterms', shortBadge: 'Midterms Preset', isAcademicPreset: true },
-                'reading_period': { start: '2026-11-25', end: '2026-12-02', label: 'Reading Period', shortBadge: 'Reading Period Preset', isAcademicPreset: true },
-                'finals_week': { start: '2026-12-03', end: '2026-12-11', label: 'Finals Week', shortBadge: 'Finals Week Preset', isAcademicPreset: true }
+                'add_drop': { start: '2026-09-01', end: '2026-09-14', label: 'Add/Drop Period', shortBadge: 'Add/Drop Preset', isAcademicPreset: true, academicCategory: 'semester' },
+                'early_term': { start: '2026-09-01', end: '2026-09-21', label: 'Early Term', shortBadge: 'Early Term Preset', isAcademicPreset: true, academicCategory: 'semester' },
+                'midterms': { start: '2026-10-12', end: '2026-10-23', label: 'Midterms', shortBadge: 'Midterms Preset', isAcademicPreset: true, academicCategory: 'exam' },
+                'fall_break': { start: '2026-10-24', end: '2026-10-27', label: 'Fall Break', shortBadge: 'Fall Break Preset', isAcademicPreset: true, academicCategory: 'holiday' },
+                'thanksgiving_break': { start: '2026-11-23', end: '2026-11-29', label: 'Thanksgiving Break', shortBadge: 'Thanksgiving Preset', isAcademicPreset: true, academicCategory: 'holiday' },
+                'reading_period': { start: '2026-11-25', end: '2026-12-02', label: 'Reading Period', shortBadge: 'Reading Period Preset', isAcademicPreset: true, academicCategory: 'exam' },
+                'finals_week': { start: '2026-12-03', end: '2026-12-11', label: 'Finals Week', shortBadge: 'Finals Week Preset', isAcademicPreset: true, academicCategory: 'exam' },
+                'winter_break': { start: '2026-12-12', end: '2026-12-23', label: 'Winter Break', shortBadge: 'Winter Break Preset', isAcademicPreset: true, academicCategory: 'holiday' }
             };
+            const ACADEMIC_PRESET_CATEGORIES = {
+                all: {
+                    label: 'Academic Presets…',
+                    activeClass: 'px-2 py-0.5 rounded-full text-[10px] font-bold bg-violet-600/85 text-white border border-violet-300/70 shadow-sm transition cursor-pointer focus:outline-none focus:ring-2 focus:ring-violet-300',
+                    inactiveClass: 'px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-900/85 hover:bg-violet-500/20 text-violet-200 border border-violet-400/30 hover:border-violet-400/55 transition cursor-pointer focus:outline-none focus:ring-2 focus:ring-violet-400'
+                },
+                exam: {
+                    label: 'Exam Period Presets…',
+                    activeClass: 'inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-rose-600/80 text-white border border-rose-300/75 shadow-sm transition cursor-pointer focus:outline-none focus:ring-2 focus:ring-rose-300',
+                    inactiveClass: 'inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-900/85 hover:bg-rose-500/20 text-rose-200 border border-rose-400/30 hover:border-rose-400/55 transition cursor-pointer focus:outline-none focus:ring-2 focus:ring-rose-400'
+                },
+                holiday: {
+                    label: 'Holiday Presets…',
+                    activeClass: 'inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-600/80 text-white border border-emerald-300/75 shadow-sm transition cursor-pointer focus:outline-none focus:ring-2 focus:ring-emerald-300',
+                    inactiveClass: 'inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-900/85 hover:bg-emerald-500/20 text-emerald-200 border border-emerald-400/30 hover:border-emerald-400/55 transition cursor-pointer focus:outline-none focus:ring-2 focus:ring-emerald-400'
+                },
+                semester: {
+                    label: 'Semester Milestone Presets…',
+                    activeClass: 'inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-500 text-slate-950 border border-amber-200/80 shadow-sm transition cursor-pointer focus:outline-none focus:ring-2 focus:ring-amber-300',
+                    inactiveClass: 'inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-900/85 hover:bg-amber-500/20 text-amber-200 border border-amber-400/30 hover:border-amber-400/55 transition cursor-pointer focus:outline-none focus:ring-2 focus:ring-amber-400'
+                }
+            };
+            let activeAcademicCategory = 'all';
             const OVERLAY_ANCHOR_WEEKS = [
                 { start: '2026-11-09', end: '2026-11-15', totals: { CS201: 3.4, MATH204: 2.8, CS310: 3.1, PHY102: 1.6, ENG215: 2.6 } },
                 { start: '2026-11-16', end: '2026-11-22', totals: { CS201: 3.9, MATH204: 3.2, CS310: 4.0, PHY102: 2.2, ENG215: 2.1 } },
@@ -9960,10 +10105,11 @@
                     }
                 }
                 if (academicPresetSelect) {
-                    const selectedAcademicVal = isAcademicPreset && !hasError ? overlayDateRange : '';
+                    const hasMatchingOption = Array.from(academicPresetSelect.options).some((opt) => opt.value === overlayDateRange);
+                    const selectedAcademicVal = isAcademicPreset && !hasError && hasMatchingOption ? overlayDateRange : '';
                     academicPresetSelect.value = selectedAcademicVal;
-                    academicPresetSelect.setAttribute('data-academic-preset-active', String(Boolean(selectedAcademicVal)));
-                    academicPresetSelect.className = selectedAcademicVal
+                    academicPresetSelect.setAttribute('data-academic-preset-active', String(Boolean(isAcademicPreset && !hasError)));
+                    academicPresetSelect.className = isAcademicPreset && !hasError
                         ? 'px-2 py-0.5 rounded-md text-[10px] font-bold bg-violet-600/35 hover:bg-violet-600/50 text-white border border-violet-400/70 shadow-sm transition cursor-pointer focus:outline-none focus:ring-2 focus:ring-violet-400'
                         : 'px-2 py-0.5 rounded-md text-[10px] font-bold bg-slate-950/90 hover:bg-slate-800/90 text-violet-200 border border-violet-400/40 focus:border-violet-400 transition cursor-pointer focus:outline-none focus:ring-2 focus:ring-violet-400/50';
                 }
@@ -10339,6 +10485,77 @@
                     }
                 });
             });
+            function syncAcademicPresetCategoryUI(animateReveal) {
+                const catKey = ACADEMIC_PRESET_CATEGORIES[activeAcademicCategory] ? activeAcademicCategory : 'all';
+                activeAcademicCategory = catKey;
+                const prefersReducedMotion = typeof window.matchMedia === 'function' &&
+                    window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+                if (academicQuickPresetsEl) {
+                    academicQuickPresetsEl.setAttribute('data-active-academic-category', catKey);
+                }
+                academicCategoryFilterBtns.forEach((btn) => {
+                    const btnCat = btn.getAttribute('data-academic-category-filter') || 'all';
+                    const isSelected = btnCat === catKey;
+                    const cfg = ACADEMIC_PRESET_CATEGORIES[btnCat] || ACADEMIC_PRESET_CATEGORIES.all;
+                    btn.setAttribute('aria-pressed', String(isSelected));
+                    btn.className = isSelected ? cfg.activeClass : cfg.inactiveClass;
+                });
+
+                let visibleCount = 0;
+                academicQuickPresetBtns.forEach((btn) => {
+                    const itemCat = btn.getAttribute('data-academic-category') || '';
+                    const matches = catKey === 'all' || itemCat === catKey;
+                    btn.classList.toggle('hidden', !matches);
+                    btn.setAttribute('aria-hidden', String(!matches));
+                    if (matches) {
+                        visibleCount++;
+                        if (animateReveal && !prefersReducedMotion) {
+                            btn.classList.remove('academic-preset-reveal');
+                            void btn.offsetWidth;
+                            btn.classList.add('academic-preset-reveal');
+                        }
+                    } else {
+                        btn.classList.remove('academic-preset-reveal');
+                    }
+                });
+
+                if (academicPresetSelect) {
+                    const catCfg = ACADEMIC_PRESET_CATEGORIES[catKey] || ACADEMIC_PRESET_CATEGORIES.all;
+                    const matchingKeys = Object.keys(OVERLAY_PRESET_RANGES).filter((key) => {
+                        const meta = OVERLAY_PRESET_RANGES[key];
+                        return meta && meta.isAcademicPreset && (catKey === 'all' || meta.academicCategory === catKey);
+                    });
+                    academicPresetSelect.innerHTML = '';
+                    const placeholderOpt = document.createElement('option');
+                    placeholderOpt.value = '';
+                    placeholderOpt.textContent = catCfg.label;
+                    academicPresetSelect.appendChild(placeholderOpt);
+                    matchingKeys.forEach((key) => {
+                        const meta = OVERLAY_PRESET_RANGES[key];
+                        const opt = document.createElement('option');
+                        opt.value = key;
+                        opt.setAttribute('data-academic-category', meta.academicCategory || '');
+                        opt.textContent = meta.label + ' (' + formatOverlayDisplayRange(meta.start, meta.end, false) + ')';
+                        academicPresetSelect.appendChild(opt);
+                    });
+                    academicPresetSelect.value = matchingKeys.includes(overlayDateRange) ? overlayDateRange : '';
+                }
+
+                if (academicPresetCountEl) {
+                    academicPresetCountEl.textContent = visibleCount + (visibleCount === 1 ? ' preset' : ' presets');
+                }
+            }
+
+            academicCategoryFilterBtns.forEach((btn) => {
+                btn.addEventListener('click', () => {
+                    const nextCat = btn.getAttribute('data-academic-category-filter') || 'all';
+                    activeAcademicCategory = nextCat;
+                    syncAcademicPresetCategoryUI(true);
+                });
+            });
+            syncAcademicPresetCategoryUI(false);
+
             if (academicPresetSelect) {
                 academicPresetSelect.addEventListener('change', () => {
                     const selectedKey = academicPresetSelect.value;
