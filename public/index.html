@@ -107,6 +107,7 @@
             #subjectOverlayPanel #overlayTodComparisonTableBody .tod-comparison-table-row:focus-visible,
             #subjectOverlayPanel #overlayTodComparisonTableBody .tod-comparison-table-row:active,
             #subjectOverlayPanel #overlayTodComparisonTableBody .tod-comparison-table-row.tod-row-click-highlight,
+            #subjectOverlayPanel #overlayTodComparisonTableBody .tod-comparison-table-row .tod-row-dot,
             #subjectOverlayPanel .overlay-date-transition-target,
             #subjectOverlayPanel.overlay-date-range-updating .overlay-date-transition-target,
             #subjectOverlayPanel.overlay-date-range-updating #overlayCustomRangeSpanBadge,
@@ -588,11 +589,11 @@
         @keyframes todTableRowSlideFadeIn {
             0% {
                 opacity: 0;
-                transform: translate3d(-18px, 6px, 0) scale(0.992);
+                transform: translate3d(-12px, 10px, 0) scale(0.985);
             }
-            65% {
+            70% {
                 opacity: var(--row-target-opacity, 1);
-                transform: translate3d(2px, -0.5px, 0) scale(1.001);
+                transform: translate3d(1px, -1px, 0) scale(1.001);
             }
             100% {
                 opacity: var(--row-target-opacity, 1);
@@ -607,43 +608,54 @@
         }
         #subjectOverlayPanel #overlayTodComparisonTableBody .tod-comparison-table-row.tod-row-stagger-enter,
         #subjectOverlayPanel #overlayTodComparisonTableBody tr[data-role="tod-table-empty"].tod-row-stagger-enter {
-            animation: todTableRowSlideFadeIn 340ms cubic-bezier(0.16, 1, 0.3, 1) both;
-            animation-delay: calc(var(--tod-row-index, 0) * 50ms);
+            animation: todTableRowSlideFadeIn 380ms cubic-bezier(0.16, 1, 0.3, 1) both;
+            animation-delay: calc(var(--tod-row-index, 0) * 55ms);
             will-change: opacity, transform;
         }
-        #subjectOverlayPanel #overlayTodComparisonTableBody tr.tod-row-stagger-enter:nth-child(1) { animation-delay: calc(var(--tod-row-index, 0) * 50ms); }
-        #subjectOverlayPanel #overlayTodComparisonTableBody tr.tod-row-stagger-enter:nth-child(2) { animation-delay: calc(var(--tod-row-index, 1) * 50ms); }
-        #subjectOverlayPanel #overlayTodComparisonTableBody tr.tod-row-stagger-enter:nth-child(3) { animation-delay: calc(var(--tod-row-index, 2) * 50ms); }
-        #subjectOverlayPanel #overlayTodComparisonTableBody tr.tod-row-stagger-enter:nth-child(4) { animation-delay: calc(var(--tod-row-index, 3) * 50ms); }
-        #subjectOverlayPanel #overlayTodComparisonTableBody tr.tod-row-stagger-enter:nth-child(5) { animation-delay: calc(var(--tod-row-index, 4) * 50ms); }
-        #subjectOverlayPanel #overlayTodComparisonTableBody tr.tod-row-stagger-enter:nth-child(6) { animation-delay: calc(var(--tod-row-index, 5) * 50ms); }
+        #subjectOverlayPanel #overlayTodComparisonTableBody tr.tod-row-stagger-enter:nth-child(1) { animation-delay: calc(var(--tod-row-index, 0) * 55ms); }
+        #subjectOverlayPanel #overlayTodComparisonTableBody tr.tod-row-stagger-enter:nth-child(2) { animation-delay: calc(var(--tod-row-index, 1) * 55ms); }
+        #subjectOverlayPanel #overlayTodComparisonTableBody tr.tod-row-stagger-enter:nth-child(3) { animation-delay: calc(var(--tod-row-index, 2) * 55ms); }
+        #subjectOverlayPanel #overlayTodComparisonTableBody tr.tod-row-stagger-enter:nth-child(4) { animation-delay: calc(var(--tod-row-index, 3) * 55ms); }
+        #subjectOverlayPanel #overlayTodComparisonTableBody tr.tod-row-stagger-enter:nth-child(5) { animation-delay: calc(var(--tod-row-index, 4) * 55ms); }
+        #subjectOverlayPanel #overlayTodComparisonTableBody tr.tod-row-stagger-enter:nth-child(6) { animation-delay: calc(var(--tod-row-index, 5) * 55ms); }
+        #subjectOverlayPanel #overlayTodComparisonTableBody .tod-comparison-table-row.tod-row-stagger-enter:hover {
+            animation-fill-mode: none;
+        }
         #subjectOverlayPanel #overlayTodComparisonTableBody .tod-comparison-table-row {
             position: relative;
             z-index: 0;
             opacity: var(--row-target-opacity, 0.92);
             transform: translate3d(0, 0, 0) scale(1);
             transform-origin: center center;
-            transition: transform 240ms cubic-bezier(0.22, 1, 0.36, 1),
-                        opacity 220ms cubic-bezier(0.22, 1, 0.36, 1),
+            transition: transform 250ms cubic-bezier(0.16, 1, 0.3, 1),
+                        opacity 220ms cubic-bezier(0.16, 1, 0.3, 1),
                         background-color 200ms ease,
-                        box-shadow 240ms cubic-bezier(0.22, 1, 0.36, 1);
+                        box-shadow 250ms cubic-bezier(0.16, 1, 0.3, 1);
             will-change: transform, opacity, box-shadow;
         }
         #subjectOverlayPanel #overlayTodComparisonTableBody .tod-comparison-table-row > td {
             transition: background-color 200ms ease, color 180ms ease;
         }
+        #subjectOverlayPanel #overlayTodComparisonTableBody .tod-comparison-table-row .tod-row-dot {
+            transition: transform 220ms cubic-bezier(0.16, 1, 0.3, 1), box-shadow 220ms ease;
+        }
         #subjectOverlayPanel #overlayTodComparisonTableBody .tod-comparison-table-row:hover,
         #subjectOverlayPanel #overlayTodComparisonTableBody .tod-comparison-table-row:focus-visible {
             position: relative;
-            z-index: 3;
+            z-index: 4;
             opacity: 1;
-            transform: translate3d(2px, -2px, 0) scale(1.006);
-            background-color: rgba(30, 41, 59, 0.88);
-            box-shadow: inset 3px 0 0 0 rgba(251, 191, 36, 0.92),
-                        inset 0 1px 0 0 rgba(251, 191, 36, 0.24),
-                        inset 0 -1px 0 0 rgba(251, 191, 36, 0.18),
-                        0 10px 22px -6px rgba(2, 6, 23, 0.88),
-                        0 4px 10px -4px rgba(251, 191, 36, 0.18);
+            transform: translate3d(2px, -3px, 0) scale(1.008);
+            background-color: rgba(30, 41, 59, 0.92);
+            box-shadow: inset 3px 0 0 0 rgba(251, 191, 36, 0.95),
+                        inset 0 1px 0 0 rgba(251, 191, 36, 0.28),
+                        inset 0 -1px 0 0 rgba(251, 191, 36, 0.22),
+                        0 14px 26px -8px rgba(2, 6, 23, 0.92),
+                        0 4px 12px -4px rgba(251, 191, 36, 0.22);
+        }
+        #subjectOverlayPanel #overlayTodComparisonTableBody .tod-comparison-table-row:hover .tod-row-dot,
+        #subjectOverlayPanel #overlayTodComparisonTableBody .tod-comparison-table-row:focus-visible .tod-row-dot {
+            transform: scale(1.22);
+            box-shadow: 0 0 0 3px rgba(251, 191, 36, 0.2);
         }
         #subjectOverlayPanel #overlayTodComparisonTableBody .tod-comparison-table-row:focus-visible {
             outline: 2px solid rgba(251, 191, 36, 0.72);
@@ -651,16 +663,20 @@
         }
         #subjectOverlayPanel #overlayTodComparisonTableBody .tod-comparison-table-row[data-slot-conflict="true"]:hover,
         #subjectOverlayPanel #overlayTodComparisonTableBody .tod-comparison-table-row[data-slot-conflict="true"]:focus-visible {
-            box-shadow: inset 3px 0 0 0 rgba(251, 113, 133, 0.96),
-                        inset 0 1px 0 0 rgba(251, 113, 133, 0.28),
-                        inset 0 -1px 0 0 rgba(251, 113, 133, 0.22),
-                        0 10px 22px -6px rgba(2, 6, 23, 0.88),
-                        0 4px 12px -4px rgba(244, 63, 94, 0.34);
+            box-shadow: inset 3px 0 0 0 rgba(251, 113, 133, 0.98),
+                        inset 0 1px 0 0 rgba(251, 113, 133, 0.32),
+                        inset 0 -1px 0 0 rgba(251, 113, 133, 0.24),
+                        0 14px 26px -8px rgba(2, 6, 23, 0.92),
+                        0 4px 14px -4px rgba(244, 63, 94, 0.38);
+        }
+        #subjectOverlayPanel #overlayTodComparisonTableBody .tod-comparison-table-row[data-slot-conflict="true"]:hover .tod-row-dot,
+        #subjectOverlayPanel #overlayTodComparisonTableBody .tod-comparison-table-row[data-slot-conflict="true"]:focus-visible .tod-row-dot {
+            box-shadow: 0 0 0 3px rgba(251, 113, 133, 0.25);
         }
         #subjectOverlayPanel #overlayTodComparisonTableBody .tod-comparison-table-row[data-slot-active="false"]:hover,
         #subjectOverlayPanel #overlayTodComparisonTableBody .tod-comparison-table-row[data-slot-active="false"]:focus-visible {
-            opacity: 0.95;
-            transform: translate3d(2px, -1.5px, 0) scale(1.004);
+            opacity: 0.96;
+            transform: translate3d(2px, -2px, 0) scale(1.005);
         }
         @keyframes todTableRowJumpPulse {
             0% {
@@ -2829,7 +2845,7 @@
 
                             <!-- Searchable Time-of-Day Lecture Block Comparison Table -->
                             <div id="overlayTodComparisonTableCard" class="rounded-xl bg-slate-950/65 border border-slate-800 overflow-hidden">
-                                <div class="overflow-x-auto py-0.5">
+                                <div class="overflow-x-auto py-1 px-0.5">
                                     <table id="overlayTodComparisonTable" class="w-full text-left border-separate border-spacing-0 text-[11px]">
                                         <thead>
                                             <tr class="bg-slate-900/95 text-[10px] uppercase tracking-wider text-slate-400">
@@ -9470,7 +9486,9 @@
                     ':' +
                     overlayCustomStartDate +
                     ':' +
-                    overlayCustomEndDate;
+                    overlayCustomEndDate +
+                    '|' +
+                    overlayViewDimension;
                 const clickedRowKey = pendingTodClickedRowKey;
                 pendingTodClickedRowKey = null;
                 const shouldStaggerRows = pendingTodTableStaggerAnim || (filterSignature !== lastTodTableFilterSignature && !clickedRowKey);
@@ -9559,7 +9577,7 @@
                     tr.innerHTML =
                         '<td class="py-2 px-3 whitespace-nowrap">' +
                             '<div class="inline-flex items-center gap-2">' +
-                                '<span class="w-2 h-2 rounded-full ' + dotColor + ' shrink-0" aria-hidden="true"></span>' +
+                                '<span class="tod-row-dot w-2 h-2 rounded-full ' + dotColor + ' shrink-0" aria-hidden="true"></span>' +
                                 '<div>' +
                                     '<span class="font-bold text-white">' + slot.period + '</span>' +
                                     '<span class="ml-1.5 text-[10px] font-semibold text-slate-400">(' + slot.label + ')</span>' +
@@ -9573,11 +9591,16 @@
                         '<td class="py-2 px-3 whitespace-nowrap text-right">' + statusPill + '</td>';
 
                     if (shouldStaggerRows && !isClickedRow) {
+                        const clearEntranceAnim = () => {
+                            tr.classList.remove('tod-row-stagger-enter');
+                        };
                         tr.addEventListener('animationend', (evt) => {
                             if (evt.animationName === 'todTableRowSlideFadeIn') {
-                                tr.classList.remove('tod-row-stagger-enter');
+                                clearEntranceAnim();
                             }
                         }, { once: true });
+                        tr.addEventListener('pointerenter', clearEntranceAnim, { once: true });
+                        tr.addEventListener('focus', clearEntranceAnim, { once: true });
                     }
                     if (isClickedRow) {
                         tr.addEventListener('animationend', (evt) => {
