@@ -2123,7 +2123,7 @@
                          aria-hidden="true"
                          class="hidden relative mt-5 rounded-2xl bg-slate-900/90 border border-violet-500/40 p-4 sm:p-5 shadow-xl">
                         <div class="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-slate-800">
-                            <div class="space-y-1">
+                            <div class="space-y-1.5">
                                 <div class="flex flex-wrap items-center gap-2">
                                     <h4 class="text-sm font-extrabold text-white flex items-center gap-1.5">
                                         <span>🔀 Two-Subject Overlay Comparison</span>
@@ -2131,6 +2131,59 @@
                                     <span id="subjectOverlayDeltaPill" class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-violet-500/20 text-violet-200 border border-violet-500/35">
                                         CS201 +1.5h ahead of MATH204
                                     </span>
+                                </div>
+                                <div class="flex flex-wrap items-center gap-1.5">
+                                    <span class="text-[10px] font-bold uppercase tracking-wider text-violet-300/85">Filter Presets:</span>
+                                    <div id="overlayHeaderAcademicFilterGroup"
+                                         data-active-academic-category="all"
+                                         role="group"
+                                         aria-label="Filter academic presets by Exam Period, Holiday, and Semester milestones"
+                                         class="inline-flex flex-wrap items-center gap-0.5 rounded-lg bg-slate-950/85 p-0.5 border border-slate-700/85 shadow-inner">
+                                        <button type="button"
+                                                id="overlayHeaderCatAllBtn"
+                                                data-academic-category-filter="all"
+                                                aria-pressed="true"
+                                                title="Show all academic date range presets"
+                                                class="inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-[10px] font-bold bg-violet-600 text-white shadow-sm transition cursor-pointer focus:outline-none focus:ring-2 focus:ring-violet-300">
+                                            <span>All</span>
+                                            <span data-chip-count="all" class="px-1 rounded bg-white/15 text-[9px] leading-tight">8</span>
+                                        </button>
+                                        <button type="button"
+                                                id="overlayHeaderCatExamBtn"
+                                                data-academic-category-filter="exam"
+                                                aria-pressed="false"
+                                                aria-label="Filter academic presets by Exam Period"
+                                                title="Filter to Exam Period presets (Midterms, Reading Period, Finals Week)"
+                                                class="inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-[10px] font-bold text-rose-200 hover:text-white hover:bg-rose-500/15 transition cursor-pointer focus:outline-none focus:ring-2 focus:ring-rose-400">
+                                            <span class="w-1.5 h-1.5 rounded-full bg-rose-400 shrink-0" aria-hidden="true"></span>
+                                            <span>Exam Period</span>
+                                            <span data-chip-count="exam" class="px-1 rounded bg-rose-500/15 text-[9px] leading-tight">3</span>
+                                        </button>
+                                        <button type="button"
+                                                id="overlayHeaderCatHolidayBtn"
+                                                data-academic-category-filter="holiday"
+                                                aria-pressed="false"
+                                                aria-label="Filter academic presets by Holiday"
+                                                title="Filter to Holiday presets (Fall Break, Thanksgiving Break, Winter Break)"
+                                                class="inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-[10px] font-bold text-emerald-200 hover:text-white hover:bg-emerald-500/15 transition cursor-pointer focus:outline-none focus:ring-2 focus:ring-emerald-400">
+                                            <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 shrink-0" aria-hidden="true"></span>
+                                            <span>Holiday</span>
+                                            <span data-chip-count="holiday" class="px-1 rounded bg-emerald-500/15 text-[9px] leading-tight">3</span>
+                                        </button>
+                                        <button type="button"
+                                                id="overlayHeaderCatSemesterBtn"
+                                                data-academic-category-filter="semester"
+                                                aria-pressed="false"
+                                                aria-label="Filter academic presets by Semester milestones"
+                                                title="Filter to Semester milestone presets (Add/Drop Period, Early Term)"
+                                                class="inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-[10px] font-bold text-amber-200 hover:text-white hover:bg-amber-500/15 transition cursor-pointer focus:outline-none focus:ring-2 focus:ring-amber-400">
+                                            <span class="w-1.5 h-1.5 rounded-full bg-amber-400 shrink-0" aria-hidden="true"></span>
+                                            <span>Semester</span>
+                                            <span data-chip-count="semester" class="px-1 rounded bg-amber-500/15 text-[9px] leading-tight">2</span>
+                                        </button>
+                                    </div>
+                                </div>
+                                <div class="flex flex-wrap items-center gap-2">
                                     <span id="subjectOverlayActivePresetBadge"
                                           role="status"
                                           aria-live="polite"
@@ -6629,9 +6682,8 @@
             const academicPresetSelect = document.getElementById('overlayAcademicPresetSelect');
             const academicQuickPresetsEl = document.getElementById('overlayAcademicQuickPresets');
             const academicCategoryFiltersEl = document.getElementById('overlayAcademicCategoryFilters');
-            const academicCategoryFilterBtns = academicCategoryFiltersEl
-                ? Array.from(academicCategoryFiltersEl.querySelectorAll('[data-academic-category-filter]'))
-                : [];
+            const headerAcademicFilterGroupEl = document.getElementById('overlayHeaderAcademicFilterGroup');
+            const academicCategoryFilterBtns = Array.from(panel.querySelectorAll('[data-academic-category-filter]'));
             const academicPresetCountEl = document.getElementById('overlayAcademicPresetCount');
             const academicQuickPresetBtns = academicQuickPresetsEl
                 ? Array.from(academicQuickPresetsEl.querySelectorAll('[data-academic-category]'))
@@ -6825,25 +6877,33 @@
                     label: 'Academic Presets…',
                     chipLabel: 'All',
                     activeClass: 'inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-violet-600/85 text-white border border-violet-300/70 shadow-sm transition cursor-pointer focus:outline-none focus:ring-2 focus:ring-violet-300',
-                    inactiveClass: 'inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-slate-900/85 hover:bg-violet-500/20 text-violet-200 border border-violet-400/30 hover:border-violet-400/55 transition cursor-pointer focus:outline-none focus:ring-2 focus:ring-violet-400'
+                    inactiveClass: 'inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-slate-900/85 hover:bg-violet-500/20 text-violet-200 border border-violet-400/30 hover:border-violet-400/55 transition cursor-pointer focus:outline-none focus:ring-2 focus:ring-violet-400',
+                    segmentedActiveClass: 'inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-[10px] font-bold bg-violet-600 text-white shadow-sm transition cursor-pointer focus:outline-none focus:ring-2 focus:ring-violet-300',
+                    segmentedInactiveClass: 'inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-[10px] font-bold text-slate-300 hover:text-white hover:bg-violet-500/15 transition cursor-pointer focus:outline-none focus:ring-2 focus:ring-violet-400'
                 },
                 exam: {
                     label: 'Exam Presets…',
                     chipLabel: 'Exam',
                     activeClass: 'inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-rose-600/80 text-white border border-rose-300/75 shadow-sm transition cursor-pointer focus:outline-none focus:ring-2 focus:ring-rose-300',
-                    inactiveClass: 'inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-slate-900/85 hover:bg-rose-500/20 text-rose-200 border border-rose-400/30 hover:border-rose-400/55 transition cursor-pointer focus:outline-none focus:ring-2 focus:ring-rose-400'
+                    inactiveClass: 'inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-slate-900/85 hover:bg-rose-500/20 text-rose-200 border border-rose-400/30 hover:border-rose-400/55 transition cursor-pointer focus:outline-none focus:ring-2 focus:ring-rose-400',
+                    segmentedActiveClass: 'inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-[10px] font-bold bg-rose-600 text-white shadow-sm transition cursor-pointer focus:outline-none focus:ring-2 focus:ring-rose-300',
+                    segmentedInactiveClass: 'inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-[10px] font-bold text-rose-200 hover:text-white hover:bg-rose-500/15 transition cursor-pointer focus:outline-none focus:ring-2 focus:ring-rose-400'
                 },
                 holiday: {
                     label: 'Holiday Presets…',
                     chipLabel: 'Holiday',
                     activeClass: 'inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-600/80 text-white border border-emerald-300/75 shadow-sm transition cursor-pointer focus:outline-none focus:ring-2 focus:ring-emerald-300',
-                    inactiveClass: 'inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-slate-900/85 hover:bg-emerald-500/20 text-emerald-200 border border-emerald-400/30 hover:border-emerald-400/55 transition cursor-pointer focus:outline-none focus:ring-2 focus:ring-emerald-400'
+                    inactiveClass: 'inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-slate-900/85 hover:bg-emerald-500/20 text-emerald-200 border border-emerald-400/30 hover:border-emerald-400/55 transition cursor-pointer focus:outline-none focus:ring-2 focus:ring-emerald-400',
+                    segmentedActiveClass: 'inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-[10px] font-bold bg-emerald-600 text-white shadow-sm transition cursor-pointer focus:outline-none focus:ring-2 focus:ring-emerald-300',
+                    segmentedInactiveClass: 'inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-[10px] font-bold text-emerald-200 hover:text-white hover:bg-emerald-500/15 transition cursor-pointer focus:outline-none focus:ring-2 focus:ring-emerald-400'
                 },
                 semester: {
                     label: 'Semester Presets…',
                     chipLabel: 'Semester',
                     activeClass: 'inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-amber-500 text-slate-950 border border-amber-200/80 shadow-sm transition cursor-pointer focus:outline-none focus:ring-2 focus:ring-amber-300',
-                    inactiveClass: 'inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-slate-900/85 hover:bg-amber-500/20 text-amber-200 border border-amber-400/30 hover:border-amber-400/55 transition cursor-pointer focus:outline-none focus:ring-2 focus:ring-amber-400'
+                    inactiveClass: 'inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-slate-900/85 hover:bg-amber-500/20 text-amber-200 border border-amber-400/30 hover:border-amber-400/55 transition cursor-pointer focus:outline-none focus:ring-2 focus:ring-amber-400',
+                    segmentedActiveClass: 'inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-[10px] font-bold bg-amber-500 text-slate-950 shadow-sm transition cursor-pointer focus:outline-none focus:ring-2 focus:ring-amber-300',
+                    segmentedInactiveClass: 'inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-[10px] font-bold text-amber-200 hover:text-white hover:bg-amber-500/15 transition cursor-pointer focus:outline-none focus:ring-2 focus:ring-amber-400'
                 }
             };
             let activeAcademicCategory = 'all';
@@ -10552,12 +10612,18 @@
                 if (academicQuickPresetsEl) {
                     academicQuickPresetsEl.setAttribute('data-active-academic-category', catKey);
                 }
+                if (headerAcademicFilterGroupEl) {
+                    headerAcademicFilterGroupEl.setAttribute('data-active-academic-category', catKey);
+                }
                 academicCategoryFilterBtns.forEach((btn) => {
                     const btnCat = btn.getAttribute('data-academic-category-filter') || 'all';
                     const isSelected = btnCat === catKey;
                     const cfg = ACADEMIC_PRESET_CATEGORIES[btnCat] || ACADEMIC_PRESET_CATEGORIES.all;
+                    const isSegmented = Boolean(headerAcademicFilterGroupEl && headerAcademicFilterGroupEl.contains(btn));
                     btn.setAttribute('aria-pressed', String(isSelected));
-                    btn.className = isSelected ? cfg.activeClass : cfg.inactiveClass;
+                    btn.className = isSegmented
+                        ? (isSelected ? cfg.segmentedActiveClass : cfg.segmentedInactiveClass)
+                        : (isSelected ? cfg.activeClass : cfg.inactiveClass);
                     const countSpan = btn.querySelector('[data-chip-count]');
                     if (countSpan && typeof categoryTotals[btnCat] === 'number') {
                         countSpan.textContent = String(categoryTotals[btnCat]);
