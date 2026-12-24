@@ -121,7 +121,9 @@
             #subjectOverlayPanel.overlay-date-range-resetting #subjectOverlayActivePresetBadge,
             #subjectOverlayPanel.overlay-date-range-resetting .overlay-reset-icon,
             #subjectOverlayPanel #overlayCustomDateError,
-            #subjectOverlayPanel .academic-preset-reveal {
+            #subjectOverlayPanel .academic-preset-reveal,
+            #subjectOverlayPanel [data-chip-count],
+            #subjectOverlayPanel .chip-counter-pop {
                 transform: none !important;
                 animation: none !important;
                 transition: none !important;
@@ -435,6 +437,55 @@
         }
         #subjectOverlayPanel .academic-preset-reveal {
             animation: overlayAcademicPresetReveal 190ms cubic-bezier(0.22, 1, 0.36, 1) both;
+        }
+        @keyframes academicChipCounterPop {
+            0% {
+                transform: scale(0.82);
+            }
+            55% {
+                transform: scale(1.22);
+            }
+            100% {
+                transform: scale(1);
+            }
+        }
+        #subjectOverlayPanel [data-chip-count] {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            min-width: 1.05rem;
+            font-variant-numeric: tabular-nums;
+            transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1),
+                        background-color 180ms ease,
+                        color 180ms ease,
+                        box-shadow 180ms ease;
+        }
+        #subjectOverlayPanel [data-academic-category-filter]:hover [data-chip-count],
+        #subjectOverlayPanel [data-academic-category-filter]:focus-visible [data-chip-count] {
+            transform: scale(1.12);
+        }
+        #subjectOverlayPanel [data-chip-count][data-has-active-preset="true"] {
+            font-weight: 800;
+            box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.32), 0 0 8px -2px currentColor;
+        }
+        #subjectOverlayPanel [data-chip-count="all"][data-has-active-preset="true"] {
+            background-color: rgba(139, 92, 246, 0.42);
+            color: #ffffff;
+        }
+        #subjectOverlayPanel [data-chip-count="exam"][data-has-active-preset="true"] {
+            background-color: rgba(244, 63, 94, 0.38);
+            color: #ffe4e6;
+        }
+        #subjectOverlayPanel [data-chip-count="holiday"][data-has-active-preset="true"] {
+            background-color: rgba(16, 185, 129, 0.36);
+            color: #d1fae5;
+        }
+        #subjectOverlayPanel [data-chip-count="semester"][data-has-active-preset="true"] {
+            background-color: rgba(245, 158, 11, 0.4);
+            color: #fef3c7;
+        }
+        #subjectOverlayPanel [data-chip-count].chip-counter-pop {
+            animation: academicChipCounterPop 280ms cubic-bezier(0.22, 1, 0.36, 1) both;
         }
         @keyframes overlayCustomDateErrorBadgeEnter {
             0% {
@@ -2163,43 +2214,43 @@
                                                 id="overlayHeaderCatAllBtn"
                                                 data-academic-category-filter="all"
                                                 aria-pressed="true"
-                                                title="Show all academic date range presets"
+                                                title="Show all academic date range presets (0 active of 8)"
                                                 class="inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-[10px] font-bold bg-violet-600 text-white shadow-sm transition cursor-pointer focus:outline-none focus:ring-2 focus:ring-violet-300">
                                             <span>All</span>
-                                            <span data-chip-count="all" class="px-1 rounded bg-white/15 text-[9px] leading-tight">8</span>
+                                            <span data-chip-count="all" data-active-count="0" data-total-count="8" data-has-active-preset="false" aria-live="polite" title="0 active of 8 academic presets" class="px-1 rounded bg-white/15 text-[9px] leading-tight">8</span>
                                         </button>
                                         <button type="button"
                                                 id="overlayHeaderCatExamBtn"
                                                 data-academic-category-filter="exam"
                                                 aria-pressed="false"
                                                 aria-label="Filter academic presets by Exam Period"
-                                                title="Filter to Exam Period presets (Midterms, Reading Period, Finals Week)"
+                                                title="Filter to Exam Period presets (0 active of 3)"
                                                 class="inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-[10px] font-bold text-rose-200 hover:text-white hover:bg-rose-500/15 transition cursor-pointer focus:outline-none focus:ring-2 focus:ring-rose-400">
                                             <span class="w-1.5 h-1.5 rounded-full bg-rose-400 shrink-0" aria-hidden="true"></span>
                                             <span>Exam Period</span>
-                                            <span data-chip-count="exam" class="px-1 rounded bg-rose-500/15 text-[9px] leading-tight">3</span>
+                                            <span data-chip-count="exam" data-active-count="0" data-total-count="3" data-has-active-preset="false" aria-live="polite" title="0 active of 3 Exam presets" class="px-1 rounded bg-rose-500/15 text-[9px] leading-tight">3</span>
                                         </button>
                                         <button type="button"
                                                 id="overlayHeaderCatHolidayBtn"
                                                 data-academic-category-filter="holiday"
                                                 aria-pressed="false"
                                                 aria-label="Filter academic presets by Holiday"
-                                                title="Filter to Holiday presets (Fall Break, Thanksgiving Break, Winter Break)"
+                                                title="Filter to Holiday presets (0 active of 3)"
                                                 class="inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-[10px] font-bold text-emerald-200 hover:text-white hover:bg-emerald-500/15 transition cursor-pointer focus:outline-none focus:ring-2 focus:ring-emerald-400">
                                             <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 shrink-0" aria-hidden="true"></span>
                                             <span>Holiday</span>
-                                            <span data-chip-count="holiday" class="px-1 rounded bg-emerald-500/15 text-[9px] leading-tight">3</span>
+                                            <span data-chip-count="holiday" data-active-count="0" data-total-count="3" data-has-active-preset="false" aria-live="polite" title="0 active of 3 Holiday presets" class="px-1 rounded bg-emerald-500/15 text-[9px] leading-tight">3</span>
                                         </button>
                                         <button type="button"
                                                 id="overlayHeaderCatSemesterBtn"
                                                 data-academic-category-filter="semester"
                                                 aria-pressed="false"
                                                 aria-label="Filter academic presets by Semester milestones"
-                                                title="Filter to Semester milestone presets (Add/Drop Period, Early Term)"
+                                                title="Filter to Semester milestone presets (0 active of 2)"
                                                 class="inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-[10px] font-bold text-amber-200 hover:text-white hover:bg-amber-500/15 transition cursor-pointer focus:outline-none focus:ring-2 focus:ring-amber-400">
                                             <span class="w-1.5 h-1.5 rounded-full bg-amber-400 shrink-0" aria-hidden="true"></span>
                                             <span>Semester</span>
-                                            <span data-chip-count="semester" class="px-1 rounded bg-amber-500/15 text-[9px] leading-tight">2</span>
+                                            <span data-chip-count="semester" data-active-count="0" data-total-count="2" data-has-active-preset="false" aria-live="polite" title="0 active of 2 Semester presets" class="px-1 rounded bg-amber-500/15 text-[9px] leading-tight">2</span>
                                         </button>
                                     </div>
                                 </div>
@@ -2496,43 +2547,43 @@
                                                 id="overlayAcademicCatAllBtn"
                                                 data-academic-category-filter="all"
                                                 aria-pressed="true"
-                                                title="Show all academic date range presets"
+                                                title="Show all academic date range presets (0 active of 8)"
                                                 class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-violet-600/85 text-white border border-violet-300/70 shadow-sm transition cursor-pointer focus:outline-none focus:ring-2 focus:ring-violet-300">
                                             <span>All</span>
-                                            <span data-chip-count="all" class="px-1 rounded-full bg-white/15 text-[9px] leading-tight">8</span>
+                                            <span data-chip-count="all" data-active-count="0" data-total-count="8" data-has-active-preset="false" aria-live="polite" title="0 active of 8 academic presets" class="px-1 rounded-full bg-white/15 text-[9px] leading-tight">8</span>
                                         </button>
                                         <button type="button"
                                                 id="overlayAcademicCatExamBtn"
                                                 data-academic-category-filter="exam"
                                                 aria-pressed="false"
                                                 aria-label="Filter academic presets by Exam period"
-                                                title="Filter to Exam presets (Midterms, Reading Period, Finals Week)"
+                                                title="Filter to Exam presets (0 active of 3)"
                                                 class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-slate-900/85 hover:bg-rose-500/20 text-rose-200 border border-rose-400/30 hover:border-rose-400/55 transition cursor-pointer focus:outline-none focus:ring-2 focus:ring-rose-400">
                                             <span class="w-1.5 h-1.5 rounded-full bg-rose-400 shrink-0" aria-hidden="true"></span>
                                             <span>Exam</span>
-                                            <span data-chip-count="exam" class="px-1 rounded-full bg-rose-500/15 text-[9px] leading-tight">3</span>
+                                            <span data-chip-count="exam" data-active-count="0" data-total-count="3" data-has-active-preset="false" aria-live="polite" title="0 active of 3 Exam presets" class="px-1 rounded-full bg-rose-500/15 text-[9px] leading-tight">3</span>
                                         </button>
                                         <button type="button"
                                                 id="overlayAcademicCatHolidayBtn"
                                                 data-academic-category-filter="holiday"
                                                 aria-pressed="false"
                                                 aria-label="Filter academic presets by Holiday"
-                                                title="Filter to Holiday presets (Fall Break, Thanksgiving Break, Winter Break)"
+                                                title="Filter to Holiday presets (0 active of 3)"
                                                 class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-slate-900/85 hover:bg-emerald-500/20 text-emerald-200 border border-emerald-400/30 hover:border-emerald-400/55 transition cursor-pointer focus:outline-none focus:ring-2 focus:ring-emerald-400">
                                             <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 shrink-0" aria-hidden="true"></span>
                                             <span>Holiday</span>
-                                            <span data-chip-count="holiday" class="px-1 rounded-full bg-emerald-500/15 text-[9px] leading-tight">3</span>
+                                            <span data-chip-count="holiday" data-active-count="0" data-total-count="3" data-has-active-preset="false" aria-live="polite" title="0 active of 3 Holiday presets" class="px-1 rounded-full bg-emerald-500/15 text-[9px] leading-tight">3</span>
                                         </button>
                                         <button type="button"
                                                 id="overlayAcademicCatSemesterBtn"
                                                 data-academic-category-filter="semester"
                                                 aria-pressed="false"
                                                 aria-label="Filter academic presets by Semester milestones"
-                                                title="Filter to Semester milestone presets (Add/Drop Period, Early Term)"
+                                                title="Filter to Semester milestone presets (0 active of 2)"
                                                 class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-slate-900/85 hover:bg-amber-500/20 text-amber-200 border border-amber-400/30 hover:border-amber-400/55 transition cursor-pointer focus:outline-none focus:ring-2 focus:ring-amber-400">
                                             <span class="w-1.5 h-1.5 rounded-full bg-amber-400 shrink-0" aria-hidden="true"></span>
                                             <span>Semester</span>
-                                            <span data-chip-count="semester" class="px-1 rounded-full bg-amber-500/15 text-[9px] leading-tight">2</span>
+                                            <span data-chip-count="semester" data-active-count="0" data-total-count="2" data-has-active-preset="false" aria-live="polite" title="0 active of 2 Semester presets" class="px-1 rounded-full bg-amber-500/15 text-[9px] leading-tight">2</span>
                                         </button>
                                     </div>
                                     <span id="overlayAcademicPresetCount"
@@ -10301,6 +10352,7 @@
                         customDateErrorEl.classList.add('hidden');
                     }
                 }
+                syncAcademicCategoryCounters(true, hasError);
             }
 
             function setOverlayMode(mode) {
@@ -10614,21 +10666,101 @@
                     }
                 });
             });
+            let lastAcademicActivePresetKey = '';
+
+            function getAcademicCategoryStats(hasDateError) {
+                const totals = { all: 0, exam: 0, holiday: 0, semester: 0 };
+                const activeCounts = { all: 0, exam: 0, holiday: 0, semester: 0 };
+                let activePresetLabel = '';
+                let activePresetCategory = '';
+                const activeMeta = (!hasDateError && OVERLAY_PRESET_RANGES[overlayDateRange])
+                    ? OVERLAY_PRESET_RANGES[overlayDateRange]
+                    : null;
+
+                Object.keys(OVERLAY_PRESET_RANGES).forEach((key) => {
+                    const meta = OVERLAY_PRESET_RANGES[key];
+                    if (!meta || !meta.isAcademicPreset) return;
+                    totals.all++;
+                    if (meta.academicCategory && typeof totals[meta.academicCategory] === 'number') {
+                        totals[meta.academicCategory]++;
+                    }
+                    if (activeMeta && activeMeta.isAcademicPreset && key === overlayDateRange) {
+                        activeCounts.all++;
+                        activePresetLabel = meta.label;
+                        activePresetCategory = meta.academicCategory || '';
+                        if (meta.academicCategory && typeof activeCounts[meta.academicCategory] === 'number') {
+                            activeCounts[meta.academicCategory]++;
+                        }
+                    }
+                });
+                return { totals, activeCounts, activePresetLabel, activePresetCategory };
+            }
+
+            function triggerChipCounterPop(countSpan) {
+                if (!countSpan) return;
+                const prefersReducedMotion = typeof window.matchMedia === 'function' &&
+                    window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+                if (prefersReducedMotion) return;
+                countSpan.classList.remove('chip-counter-pop');
+                void countSpan.offsetWidth;
+                countSpan.classList.add('chip-counter-pop');
+            }
+
+            function syncAcademicCategoryCounters(animatePop, hasDateError) {
+                const stats = getAcademicCategoryStats(Boolean(hasDateError));
+                const currentActiveKey = stats.activePresetCategory ? overlayDateRange : '';
+                const activeChanged = currentActiveKey !== lastAcademicActivePresetKey;
+                lastAcademicActivePresetKey = currentActiveKey;
+
+                academicCategoryFilterBtns.forEach((btn) => {
+                    const btnCat = btn.getAttribute('data-academic-category-filter') || 'all';
+                    const cfg = ACADEMIC_PRESET_CATEGORIES[btnCat] || ACADEMIC_PRESET_CATEGORIES.all;
+                    const totalCount = typeof stats.totals[btnCat] === 'number' ? stats.totals[btnCat] : 0;
+                    const activeCount = typeof stats.activeCounts[btnCat] === 'number' ? stats.activeCounts[btnCat] : 0;
+                    const hasActive = activeCount > 0;
+                    const countSpan = btn.querySelector('[data-chip-count]');
+                    const prevActiveCount = countSpan ? countSpan.getAttribute('data-active-count') : null;
+                    const catDisplayName = btnCat === 'all' ? 'academic presets' : (cfg.chipLabel + ' presets');
+
+                    const statusTooltip = hasActive
+                        ? (activeCount + ' active of ' + totalCount + ' ' + catDisplayName + (stats.activePresetLabel ? ' (' + stats.activePresetLabel + ')' : '') + ' — click to filter')
+                        : ('0 active of ' + totalCount + ' ' + catDisplayName + ' — click to filter');
+                    btn.setAttribute('title', statusTooltip);
+                    btn.setAttribute('data-active-count', String(activeCount));
+                    btn.setAttribute('data-has-active-preset', String(hasActive));
+
+                    if (countSpan) {
+                        countSpan.textContent = hasActive ? (activeCount + '/' + totalCount) : String(totalCount);
+                        countSpan.setAttribute('data-active-count', String(activeCount));
+                        countSpan.setAttribute('data-total-count', String(totalCount));
+                        countSpan.setAttribute('data-has-active-preset', String(hasActive));
+                        countSpan.setAttribute('title', statusTooltip);
+                        if (animatePop && (activeChanged || prevActiveCount !== String(activeCount))) {
+                            triggerChipCounterPop(countSpan);
+                        }
+                    }
+                });
+
+                if (academicPresetCountEl) {
+                    const catKey = ACADEMIC_PRESET_CATEGORIES[activeAcademicCategory] ? activeAcademicCategory : 'all';
+                    const catCfg = ACADEMIC_PRESET_CATEGORIES[catKey] || ACADEMIC_PRESET_CATEGORIES.all;
+                    const visibleCount = stats.totals[catKey] || 0;
+                    const activeInVisible = stats.activeCounts[catKey] || 0;
+                    academicPresetCountEl.textContent = activeInVisible > 0
+                        ? (catKey === 'all'
+                            ? (activeInVisible + '/' + visibleCount + ' active')
+                            : (activeInVisible + '/' + visibleCount + ' · ' + catCfg.chipLabel))
+                        : (catKey === 'all'
+                            ? (visibleCount + (visibleCount === 1 ? ' preset' : ' presets'))
+                            : (visibleCount + ' · ' + catCfg.chipLabel));
+                }
+            }
+
             function syncAcademicPresetCategoryUI(animateReveal) {
                 const catKey = ACADEMIC_PRESET_CATEGORIES[activeAcademicCategory] ? activeAcademicCategory : 'all';
                 activeAcademicCategory = catKey;
                 const prefersReducedMotion = typeof window.matchMedia === 'function' &&
                     window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-                const categoryTotals = { all: 0, exam: 0, holiday: 0, semester: 0 };
-                Object.keys(OVERLAY_PRESET_RANGES).forEach((key) => {
-                    const meta = OVERLAY_PRESET_RANGES[key];
-                    if (!meta || !meta.isAcademicPreset) return;
-                    categoryTotals.all++;
-                    if (meta.academicCategory && typeof categoryTotals[meta.academicCategory] === 'number') {
-                        categoryTotals[meta.academicCategory]++;
-                    }
-                });
 
                 if (academicQuickPresetsEl) {
                     academicQuickPresetsEl.setAttribute('data-active-academic-category', catKey);
@@ -10645,20 +10777,14 @@
                     btn.className = isSegmented
                         ? (isSelected ? cfg.segmentedActiveClass : cfg.segmentedInactiveClass)
                         : (isSelected ? cfg.activeClass : cfg.inactiveClass);
-                    const countSpan = btn.querySelector('[data-chip-count]');
-                    if (countSpan && typeof categoryTotals[btnCat] === 'number') {
-                        countSpan.textContent = String(categoryTotals[btnCat]);
-                    }
                 });
 
-                let visibleCount = 0;
                 academicQuickPresetBtns.forEach((btn) => {
                     const itemCat = btn.getAttribute('data-academic-category') || '';
                     const matches = catKey === 'all' || itemCat === catKey;
                     btn.classList.toggle('hidden', !matches);
                     btn.setAttribute('aria-hidden', String(!matches));
                     if (matches) {
-                        visibleCount++;
                         if (animateReveal && !prefersReducedMotion) {
                             btn.classList.remove('academic-preset-reveal');
                             void btn.offsetWidth;
@@ -10691,21 +10817,20 @@
                     academicPresetSelect.value = matchingKeys.includes(overlayDateRange) ? overlayDateRange : '';
                 }
 
-                if (academicPresetCountEl) {
-                    const catCfg = ACADEMIC_PRESET_CATEGORIES[catKey] || ACADEMIC_PRESET_CATEGORIES.all;
-                    academicPresetCountEl.textContent = catKey === 'all'
-                        ? (visibleCount + (visibleCount === 1 ? ' preset' : ' presets'))
-                        : (visibleCount + ' · ' + catCfg.chipLabel);
-                }
+                syncAcademicCategoryCounters(false, false);
             }
 
             academicCategoryFilterBtns.forEach((btn) => {
-                btn.addEventListener('click', () => {
+                btn.addEventListener('click', (evt) => {
                     const clickedCat = btn.getAttribute('data-academic-category-filter') || 'all';
                     activeAcademicCategory = (clickedCat !== 'all' && activeAcademicCategory === clickedCat)
                         ? 'all'
                         : clickedCat;
                     syncAcademicPresetCategoryUI(true);
+                    const targetCounter = evt.target && evt.target.closest
+                        ? evt.target.closest('[data-chip-count]')
+                        : null;
+                    triggerChipCounterPop(targetCounter || btn.querySelector('[data-chip-count]'));
                 });
             });
             syncAcademicPresetCategoryUI(false);
