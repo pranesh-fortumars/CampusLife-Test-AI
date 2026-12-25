@@ -688,7 +688,7 @@
             will-change: transform, opacity, box-shadow;
         }
         #subjectOverlayPanel #overlayTodComparisonTableBody .tod-comparison-table-row > td {
-            transition: background-color 200ms ease, color 180ms ease, border-color 200ms ease, border-radius 200ms ease;
+            transition: background-color 200ms ease, color 180ms ease, border-color 200ms ease, border-radius 200ms ease, box-shadow 240ms cubic-bezier(0.16, 1, 0.3, 1);
         }
         #subjectOverlayPanel #overlayTodComparisonTableBody .tod-comparison-table-row > td:first-child {
             border-top-left-radius: 8px;
@@ -701,6 +701,9 @@
         #subjectOverlayPanel #overlayTodComparisonTableBody .tod-comparison-table-row .tod-row-dot {
             transition: transform 240ms cubic-bezier(0.16, 1, 0.3, 1), box-shadow 220ms ease;
         }
+        #subjectOverlayPanel #overlayTodComparisonTableBody .tod-comparison-table-row > td:last-child > span {
+            transition: transform 220ms cubic-bezier(0.16, 1, 0.3, 1), filter 200ms ease;
+        }
         #subjectOverlayPanel #overlayTodComparisonTableBody .tod-comparison-table-row:hover,
         #subjectOverlayPanel #overlayTodComparisonTableBody .tod-comparison-table-row:focus-visible {
             position: relative;
@@ -708,16 +711,27 @@
             opacity: 1;
             transform: translate3d(2px, -3px, 0) scale(1.006);
             background-color: rgba(30, 41, 59, 0.94);
-            box-shadow: inset 3px 0 0 0 rgba(251, 191, 36, 0.95),
-                        inset 0 1px 0 0 rgba(251, 191, 36, 0.30),
-                        inset 0 -1px 0 0 rgba(251, 191, 36, 0.24),
-                        0 14px 28px -8px rgba(2, 6, 23, 0.92),
-                        0 4px 12px -4px rgba(251, 191, 36, 0.24);
+            box-shadow: 0 14px 28px -8px rgba(2, 6, 23, 0.92),
+                        0 5px 14px -4px rgba(251, 191, 36, 0.26);
         }
         #subjectOverlayPanel #overlayTodComparisonTableBody .tod-comparison-table-row:hover > td,
         #subjectOverlayPanel #overlayTodComparisonTableBody .tod-comparison-table-row:focus-visible > td {
             border-top-color: transparent;
-            background-color: rgba(30, 41, 59, 0.94);
+            background-color: transparent;
+            box-shadow: inset 0 1px 0 0 rgba(251, 191, 36, 0.32),
+                        inset 0 -1px 0 0 rgba(251, 191, 36, 0.24);
+        }
+        #subjectOverlayPanel #overlayTodComparisonTableBody .tod-comparison-table-row:hover > td:first-child,
+        #subjectOverlayPanel #overlayTodComparisonTableBody .tod-comparison-table-row:focus-visible > td:first-child {
+            box-shadow: inset 3px 0 0 0 rgba(251, 191, 36, 0.96),
+                        inset 0 1px 0 0 rgba(251, 191, 36, 0.32),
+                        inset 0 -1px 0 0 rgba(251, 191, 36, 0.24);
+        }
+        #subjectOverlayPanel #overlayTodComparisonTableBody .tod-comparison-table-row:hover > td:last-child,
+        #subjectOverlayPanel #overlayTodComparisonTableBody .tod-comparison-table-row:focus-visible > td:last-child {
+            box-shadow: inset -1px 0 0 0 rgba(251, 191, 36, 0.28),
+                        inset 0 1px 0 0 rgba(251, 191, 36, 0.32),
+                        inset 0 -1px 0 0 rgba(251, 191, 36, 0.24);
         }
         #subjectOverlayPanel #overlayTodComparisonTableBody .tod-comparison-table-row:hover + tr > td,
         #subjectOverlayPanel #overlayTodComparisonTableBody .tod-comparison-table-row:focus-visible + tr > td {
@@ -728,17 +742,35 @@
             transform: scale(1.25);
             box-shadow: 0 0 0 3px rgba(251, 191, 36, 0.22);
         }
+        #subjectOverlayPanel #overlayTodComparisonTableBody .tod-comparison-table-row:hover > td:last-child > span,
+        #subjectOverlayPanel #overlayTodComparisonTableBody .tod-comparison-table-row:focus-visible > td:last-child > span {
+            filter: brightness(1.1);
+        }
         #subjectOverlayPanel #overlayTodComparisonTableBody .tod-comparison-table-row:focus-visible {
             outline: 2px solid rgba(251, 191, 36, 0.72);
             outline-offset: -2px;
         }
         #subjectOverlayPanel #overlayTodComparisonTableBody .tod-comparison-table-row[data-slot-conflict="true"]:hover,
         #subjectOverlayPanel #overlayTodComparisonTableBody .tod-comparison-table-row[data-slot-conflict="true"]:focus-visible {
+            box-shadow: 0 14px 28px -8px rgba(2, 6, 23, 0.92),
+                        0 5px 16px -4px rgba(244, 63, 94, 0.42);
+        }
+        #subjectOverlayPanel #overlayTodComparisonTableBody .tod-comparison-table-row[data-slot-conflict="true"]:hover > td,
+        #subjectOverlayPanel #overlayTodComparisonTableBody .tod-comparison-table-row[data-slot-conflict="true"]:focus-visible > td {
+            box-shadow: inset 0 1px 0 0 rgba(251, 113, 133, 0.36),
+                        inset 0 -1px 0 0 rgba(251, 113, 133, 0.26);
+        }
+        #subjectOverlayPanel #overlayTodComparisonTableBody .tod-comparison-table-row[data-slot-conflict="true"]:hover > td:first-child,
+        #subjectOverlayPanel #overlayTodComparisonTableBody .tod-comparison-table-row[data-slot-conflict="true"]:focus-visible > td:first-child {
             box-shadow: inset 3px 0 0 0 rgba(251, 113, 133, 0.98),
-                        inset 0 1px 0 0 rgba(251, 113, 133, 0.34),
-                        inset 0 -1px 0 0 rgba(251, 113, 133, 0.26),
-                        0 14px 28px -8px rgba(2, 6, 23, 0.92),
-                        0 4px 14px -4px rgba(244, 63, 94, 0.40);
+                        inset 0 1px 0 0 rgba(251, 113, 133, 0.36),
+                        inset 0 -1px 0 0 rgba(251, 113, 133, 0.26);
+        }
+        #subjectOverlayPanel #overlayTodComparisonTableBody .tod-comparison-table-row[data-slot-conflict="true"]:hover > td:last-child,
+        #subjectOverlayPanel #overlayTodComparisonTableBody .tod-comparison-table-row[data-slot-conflict="true"]:focus-visible > td:last-child {
+            box-shadow: inset -1px 0 0 0 rgba(251, 113, 133, 0.32),
+                        inset 0 1px 0 0 rgba(251, 113, 133, 0.36),
+                        inset 0 -1px 0 0 rgba(251, 113, 133, 0.26);
         }
         #subjectOverlayPanel #overlayTodComparisonTableBody .tod-comparison-table-row[data-slot-conflict="true"]:hover .tod-row-dot,
         #subjectOverlayPanel #overlayTodComparisonTableBody .tod-comparison-table-row[data-slot-conflict="true"]:focus-visible .tod-row-dot {
