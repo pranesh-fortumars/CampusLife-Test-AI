@@ -125,7 +125,9 @@
             #subjectOverlayPanel #overlayCustomDateError,
             #subjectOverlayPanel .academic-preset-reveal,
             #subjectOverlayPanel [data-chip-count],
-            #subjectOverlayPanel .chip-counter-pop {
+            #subjectOverlayPanel .chip-counter-pop,
+            #subjectOverlayPanel #overlayAcademicTabIndicator,
+            #subjectOverlayPanel .academic-preset-tab {
                 transform: none !important;
                 animation: none !important;
                 transition: none !important;
@@ -490,6 +492,26 @@
         }
         #subjectOverlayPanel [data-chip-count].chip-counter-pop {
             animation: academicChipCounterPop 280ms cubic-bezier(0.22, 1, 0.36, 1) both;
+        }
+        #subjectOverlayPanel #overlayAcademicCategoryTabs {
+            position: relative;
+        }
+        #subjectOverlayPanel #overlayAcademicTabIndicator {
+            position: absolute;
+            bottom: -1px;
+            left: 0;
+            height: 2px;
+            width: 0;
+            border-radius: 9999px;
+            pointer-events: none;
+            transition: transform 240ms cubic-bezier(0.22, 1, 0.36, 1),
+                        width 240ms cubic-bezier(0.22, 1, 0.36, 1),
+                        background-color 200ms ease,
+                        box-shadow 200ms ease;
+            will-change: transform, width;
+        }
+        #subjectOverlayPanel .academic-preset-tab {
+            transition: color 180ms ease, background-color 180ms ease;
         }
         @keyframes overlayCustomDateErrorBadgeEnter {
             0% {
@@ -2585,6 +2607,81 @@
                             <div id="overlayAcademicQuickPresets"
                                  data-active-academic-category="all"
                                  class="w-full flex flex-col gap-1.5 pt-1.5 border-t border-slate-700/55">
+                                <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-700/70">
+                                    <div id="overlayAcademicCategoryTabs"
+                                         role="tablist"
+                                         aria-label="Academic preset category filter tabs"
+                                         class="relative inline-flex flex-wrap items-center gap-0.5">
+                                        <button type="button"
+                                                role="tab"
+                                                id="overlayAcademicTabAll"
+                                                data-academic-category-filter="all"
+                                                data-academic-tab="true"
+                                                aria-selected="true"
+                                                aria-pressed="true"
+                                                aria-controls="overlayAcademicPresetsTabpanel"
+                                                tabindex="0"
+                                                title="Show all academic date range presets (0 active of 8)"
+                                                class="academic-preset-tab inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-t-md text-[10px] font-bold text-white bg-violet-500/12 cursor-pointer focus:outline-none focus:ring-2 focus:ring-violet-300">
+                                            <span>All</span>
+                                            <span data-chip-count="all" data-active-count="0" data-total-count="8" data-has-active-preset="false" aria-live="polite" title="0 active of 8 academic presets" class="px-1 rounded bg-white/15 text-[9px] leading-tight">8</span>
+                                        </button>
+                                        <button type="button"
+                                                role="tab"
+                                                id="overlayAcademicTabExam"
+                                                data-academic-category-filter="exam"
+                                                data-academic-tab="true"
+                                                aria-selected="false"
+                                                aria-pressed="false"
+                                                aria-controls="overlayAcademicPresetsTabpanel"
+                                                tabindex="-1"
+                                                aria-label="Exam Period presets tab"
+                                                title="Filter to Exam Period presets (0 active of 3)"
+                                                class="academic-preset-tab inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-t-md text-[10px] font-bold text-rose-200/80 hover:text-rose-100 hover:bg-rose-500/10 cursor-pointer focus:outline-none focus:ring-2 focus:ring-rose-400">
+                                            <span class="w-1.5 h-1.5 rounded-full bg-rose-400 shrink-0" aria-hidden="true"></span>
+                                            <span>Exam Period</span>
+                                            <span data-chip-count="exam" data-active-count="0" data-total-count="3" data-has-active-preset="false" aria-live="polite" title="0 active of 3 Exam presets" class="px-1 rounded bg-rose-500/15 text-[9px] leading-tight">3</span>
+                                        </button>
+                                        <button type="button"
+                                                role="tab"
+                                                id="overlayAcademicTabHoliday"
+                                                data-academic-category-filter="holiday"
+                                                data-academic-tab="true"
+                                                aria-selected="false"
+                                                aria-pressed="false"
+                                                aria-controls="overlayAcademicPresetsTabpanel"
+                                                tabindex="-1"
+                                                aria-label="Holiday presets tab"
+                                                title="Filter to Holiday presets (0 active of 3)"
+                                                class="academic-preset-tab inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-t-md text-[10px] font-bold text-emerald-200/80 hover:text-emerald-100 hover:bg-emerald-500/10 cursor-pointer focus:outline-none focus:ring-2 focus:ring-emerald-400">
+                                            <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 shrink-0" aria-hidden="true"></span>
+                                            <span>Holiday</span>
+                                            <span data-chip-count="holiday" data-active-count="0" data-total-count="3" data-has-active-preset="false" aria-live="polite" title="0 active of 3 Holiday presets" class="px-1 rounded bg-emerald-500/15 text-[9px] leading-tight">3</span>
+                                        </button>
+                                        <button type="button"
+                                                role="tab"
+                                                id="overlayAcademicTabSemester"
+                                                data-academic-category-filter="semester"
+                                                data-academic-tab="true"
+                                                aria-selected="false"
+                                                aria-pressed="false"
+                                                aria-controls="overlayAcademicPresetsTabpanel"
+                                                tabindex="-1"
+                                                aria-label="Semester milestones presets tab"
+                                                title="Filter to Semester milestone presets (0 active of 2)"
+                                                class="academic-preset-tab inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-t-md text-[10px] font-bold text-amber-200/80 hover:text-amber-100 hover:bg-amber-500/10 cursor-pointer focus:outline-none focus:ring-2 focus:ring-amber-400">
+                                            <span class="w-1.5 h-1.5 rounded-full bg-amber-400 shrink-0" aria-hidden="true"></span>
+                                            <span>Semester</span>
+                                            <span data-chip-count="semester" data-active-count="0" data-total-count="2" data-has-active-preset="false" aria-live="polite" title="0 active of 2 Semester presets" class="px-1 rounded bg-amber-500/15 text-[9px] leading-tight">2</span>
+                                        </button>
+                                        <span id="overlayAcademicTabIndicator" aria-hidden="true" class="bg-violet-400"></span>
+                                    </div>
+                                    <span id="overlayAcademicPresetCount"
+                                          aria-live="polite"
+                                          class="mb-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-slate-900/80 text-slate-300 border border-slate-700">
+                                        8 presets
+                                    </span>
+                                </div>
                                 <div class="flex flex-wrap items-center gap-1.5">
                                     <span class="text-[10px] font-bold uppercase tracking-wider text-violet-300/85 mr-0.5">Categories:</span>
                                     <div id="overlayAcademicCategoryFilters"
@@ -2634,15 +2731,11 @@
                                             <span data-chip-count="semester" data-active-count="0" data-total-count="2" data-has-active-preset="false" aria-live="polite" title="0 active of 2 Semester presets" class="px-1 rounded-full bg-amber-500/15 text-[9px] leading-tight">2</span>
                                         </button>
                                     </div>
-                                    <span id="overlayAcademicPresetCount"
-                                          aria-live="polite"
-                                          class="ml-auto px-2 py-0.5 rounded-full text-[10px] font-semibold bg-slate-900/80 text-slate-300 border border-slate-700">
-                                        8 presets
-                                    </span>
                                 </div>
-                                <div class="flex flex-wrap items-center gap-1.5"
-                                     role="group"
-                                     aria-label="Academic period quick-selection presets">
+                                <div id="overlayAcademicPresetsTabpanel"
+                                     class="flex flex-wrap items-center gap-1.5"
+                                     role="tabpanel"
+                                     aria-labelledby="overlayAcademicTabAll">
                                     <span class="text-[10px] font-bold uppercase tracking-wider text-violet-300/85 mr-0.5">Academic:</span>
                                     <button type="button"
                                             id="overlayAcademicPresetAddDropBtn"
@@ -6802,6 +6895,12 @@
             const academicQuickPresetsEl = document.getElementById('overlayAcademicQuickPresets');
             const academicCategoryFiltersEl = document.getElementById('overlayAcademicCategoryFilters');
             const headerAcademicFilterGroupEl = document.getElementById('overlayHeaderAcademicFilterGroup');
+            const academicCategoryTabsEl = document.getElementById('overlayAcademicCategoryTabs');
+            const academicTabIndicatorEl = document.getElementById('overlayAcademicTabIndicator');
+            const academicPresetsTabpanelEl = document.getElementById('overlayAcademicPresetsTabpanel');
+            const academicCategoryTabBtns = academicCategoryTabsEl
+                ? Array.from(academicCategoryTabsEl.querySelectorAll('[data-academic-tab="true"]'))
+                : [];
             const academicCategoryFilterBtns = Array.from(panel.querySelectorAll('[data-academic-category-filter]'));
             const academicPresetCountEl = document.getElementById('overlayAcademicPresetCount');
             const academicQuickPresetBtns = academicQuickPresetsEl
@@ -6997,34 +7096,54 @@
                 all: {
                     label: 'Academic Presets…',
                     chipLabel: 'All',
+                    tabId: 'overlayAcademicTabAll',
+                    indicatorColor: '#a78bfa',
+                    indicatorGlow: '0 0 8px rgba(167, 139, 250, 0.55)',
                     activeClass: 'inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-violet-600/85 text-white border border-violet-300/70 shadow-sm transition cursor-pointer focus:outline-none focus:ring-2 focus:ring-violet-300',
                     inactiveClass: 'inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-slate-900/85 hover:bg-violet-500/20 text-violet-200 border border-violet-400/30 hover:border-violet-400/55 transition cursor-pointer focus:outline-none focus:ring-2 focus:ring-violet-400',
                     segmentedActiveClass: 'inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-[10px] font-bold bg-violet-600 text-white shadow-sm transition cursor-pointer focus:outline-none focus:ring-2 focus:ring-violet-300',
-                    segmentedInactiveClass: 'inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-[10px] font-bold text-slate-300 hover:text-white hover:bg-violet-500/15 transition cursor-pointer focus:outline-none focus:ring-2 focus:ring-violet-400'
+                    segmentedInactiveClass: 'inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-[10px] font-bold text-slate-300 hover:text-white hover:bg-violet-500/15 transition cursor-pointer focus:outline-none focus:ring-2 focus:ring-violet-400',
+                    tabActiveClass: 'academic-preset-tab inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-t-md text-[10px] font-bold text-white bg-violet-500/15 cursor-pointer focus:outline-none focus:ring-2 focus:ring-violet-300',
+                    tabInactiveClass: 'academic-preset-tab inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-t-md text-[10px] font-bold text-slate-300/80 hover:text-white hover:bg-violet-500/10 cursor-pointer focus:outline-none focus:ring-2 focus:ring-violet-400'
                 },
                 exam: {
                     label: 'Exam Presets…',
                     chipLabel: 'Exam',
+                    tabId: 'overlayAcademicTabExam',
+                    indicatorColor: '#fb7185',
+                    indicatorGlow: '0 0 8px rgba(251, 113, 133, 0.55)',
                     activeClass: 'inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-rose-600/80 text-white border border-rose-300/75 shadow-sm transition cursor-pointer focus:outline-none focus:ring-2 focus:ring-rose-300',
                     inactiveClass: 'inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-slate-900/85 hover:bg-rose-500/20 text-rose-200 border border-rose-400/30 hover:border-rose-400/55 transition cursor-pointer focus:outline-none focus:ring-2 focus:ring-rose-400',
                     segmentedActiveClass: 'inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-[10px] font-bold bg-rose-600 text-white shadow-sm transition cursor-pointer focus:outline-none focus:ring-2 focus:ring-rose-300',
-                    segmentedInactiveClass: 'inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-[10px] font-bold text-rose-200 hover:text-white hover:bg-rose-500/15 transition cursor-pointer focus:outline-none focus:ring-2 focus:ring-rose-400'
+                    segmentedInactiveClass: 'inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-[10px] font-bold text-rose-200 hover:text-white hover:bg-rose-500/15 transition cursor-pointer focus:outline-none focus:ring-2 focus:ring-rose-400',
+                    tabActiveClass: 'academic-preset-tab inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-t-md text-[10px] font-bold text-rose-100 bg-rose-500/18 cursor-pointer focus:outline-none focus:ring-2 focus:ring-rose-300',
+                    tabInactiveClass: 'academic-preset-tab inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-t-md text-[10px] font-bold text-rose-200/80 hover:text-rose-100 hover:bg-rose-500/10 cursor-pointer focus:outline-none focus:ring-2 focus:ring-rose-400'
                 },
                 holiday: {
                     label: 'Holiday Presets…',
                     chipLabel: 'Holiday',
+                    tabId: 'overlayAcademicTabHoliday',
+                    indicatorColor: '#34d399',
+                    indicatorGlow: '0 0 8px rgba(52, 211, 153, 0.5)',
                     activeClass: 'inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-600/80 text-white border border-emerald-300/75 shadow-sm transition cursor-pointer focus:outline-none focus:ring-2 focus:ring-emerald-300',
                     inactiveClass: 'inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-slate-900/85 hover:bg-emerald-500/20 text-emerald-200 border border-emerald-400/30 hover:border-emerald-400/55 transition cursor-pointer focus:outline-none focus:ring-2 focus:ring-emerald-400',
                     segmentedActiveClass: 'inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-[10px] font-bold bg-emerald-600 text-white shadow-sm transition cursor-pointer focus:outline-none focus:ring-2 focus:ring-emerald-300',
-                    segmentedInactiveClass: 'inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-[10px] font-bold text-emerald-200 hover:text-white hover:bg-emerald-500/15 transition cursor-pointer focus:outline-none focus:ring-2 focus:ring-emerald-400'
+                    segmentedInactiveClass: 'inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-[10px] font-bold text-emerald-200 hover:text-white hover:bg-emerald-500/15 transition cursor-pointer focus:outline-none focus:ring-2 focus:ring-emerald-400',
+                    tabActiveClass: 'academic-preset-tab inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-t-md text-[10px] font-bold text-emerald-100 bg-emerald-500/18 cursor-pointer focus:outline-none focus:ring-2 focus:ring-emerald-300',
+                    tabInactiveClass: 'academic-preset-tab inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-t-md text-[10px] font-bold text-emerald-200/80 hover:text-emerald-100 hover:bg-emerald-500/10 cursor-pointer focus:outline-none focus:ring-2 focus:ring-emerald-400'
                 },
                 semester: {
                     label: 'Semester Presets…',
                     chipLabel: 'Semester',
+                    tabId: 'overlayAcademicTabSemester',
+                    indicatorColor: '#fbbf24',
+                    indicatorGlow: '0 0 8px rgba(251, 191, 36, 0.5)',
                     activeClass: 'inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-amber-500 text-slate-950 border border-amber-200/80 shadow-sm transition cursor-pointer focus:outline-none focus:ring-2 focus:ring-amber-300',
                     inactiveClass: 'inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-slate-900/85 hover:bg-amber-500/20 text-amber-200 border border-amber-400/30 hover:border-amber-400/55 transition cursor-pointer focus:outline-none focus:ring-2 focus:ring-amber-400',
                     segmentedActiveClass: 'inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-[10px] font-bold bg-amber-500 text-slate-950 shadow-sm transition cursor-pointer focus:outline-none focus:ring-2 focus:ring-amber-300',
-                    segmentedInactiveClass: 'inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-[10px] font-bold text-amber-200 hover:text-white hover:bg-amber-500/15 transition cursor-pointer focus:outline-none focus:ring-2 focus:ring-amber-400'
+                    segmentedInactiveClass: 'inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-[10px] font-bold text-amber-200 hover:text-white hover:bg-amber-500/15 transition cursor-pointer focus:outline-none focus:ring-2 focus:ring-amber-400',
+                    tabActiveClass: 'academic-preset-tab inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-t-md text-[10px] font-bold text-amber-100 bg-amber-500/18 cursor-pointer focus:outline-none focus:ring-2 focus:ring-amber-300',
+                    tabInactiveClass: 'academic-preset-tab inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-t-md text-[10px] font-bold text-amber-200/80 hover:text-amber-100 hover:bg-amber-500/10 cursor-pointer focus:outline-none focus:ring-2 focus:ring-amber-400'
                 }
             };
             let activeAcademicCategory = 'all';
@@ -10210,6 +10329,7 @@
                     void panel.offsetWidth;
                     panel.classList.remove('overlay-panel-anim-reset');
                     panel.classList.add('overlay-panel-entering');
+                    positionAcademicTabIndicator();
                     if (todLegendItemsEl) {
                         const staggerBtns = todLegendItemsEl.querySelectorAll('.tod-legend-stagger-init');
                         staggerBtns.forEach((btn) => {
@@ -10833,11 +10953,24 @@
                 }
             }
 
+            function positionAcademicTabIndicator() {
+                if (!academicTabIndicatorEl || !academicCategoryTabsEl) return;
+                const catKey = ACADEMIC_PRESET_CATEGORIES[activeAcademicCategory] ? activeAcademicCategory : 'all';
+                const activeTab = academicCategoryTabBtns.find((t) => t.getAttribute('data-academic-category-filter') === catKey);
+                if (!activeTab || activeTab.offsetWidth === 0) return;
+                const cfg = ACADEMIC_PRESET_CATEGORIES[catKey] || ACADEMIC_PRESET_CATEGORIES.all;
+                academicTabIndicatorEl.style.width = activeTab.offsetWidth + 'px';
+                academicTabIndicatorEl.style.transform = 'translate3d(' + activeTab.offsetLeft + 'px, 0, 0)';
+                academicTabIndicatorEl.style.backgroundColor = cfg.indicatorColor || '#a78bfa';
+                academicTabIndicatorEl.style.boxShadow = cfg.indicatorGlow || 'none';
+            }
+
             function syncAcademicPresetCategoryUI(animateReveal) {
                 const catKey = ACADEMIC_PRESET_CATEGORIES[activeAcademicCategory] ? activeAcademicCategory : 'all';
                 activeAcademicCategory = catKey;
                 const prefersReducedMotion = typeof window.matchMedia === 'function' &&
                     window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+                const activeCatCfg = ACADEMIC_PRESET_CATEGORIES[catKey] || ACADEMIC_PRESET_CATEGORIES.all;
 
                 if (academicQuickPresetsEl) {
                     academicQuickPresetsEl.setAttribute('data-active-academic-category', catKey);
@@ -10845,16 +10978,27 @@
                 if (headerAcademicFilterGroupEl) {
                     headerAcademicFilterGroupEl.setAttribute('data-active-academic-category', catKey);
                 }
+                if (academicPresetsTabpanelEl && activeCatCfg.tabId) {
+                    academicPresetsTabpanelEl.setAttribute('aria-labelledby', activeCatCfg.tabId);
+                }
                 academicCategoryFilterBtns.forEach((btn) => {
                     const btnCat = btn.getAttribute('data-academic-category-filter') || 'all';
                     const isSelected = btnCat === catKey;
                     const cfg = ACADEMIC_PRESET_CATEGORIES[btnCat] || ACADEMIC_PRESET_CATEGORIES.all;
                     const isSegmented = Boolean(headerAcademicFilterGroupEl && headerAcademicFilterGroupEl.contains(btn));
+                    const isTab = btn.getAttribute('data-academic-tab') === 'true';
                     btn.setAttribute('aria-pressed', String(isSelected));
-                    btn.className = isSegmented
-                        ? (isSelected ? cfg.segmentedActiveClass : cfg.segmentedInactiveClass)
-                        : (isSelected ? cfg.activeClass : cfg.inactiveClass);
+                    if (isTab) {
+                        btn.setAttribute('aria-selected', String(isSelected));
+                        btn.setAttribute('tabindex', isSelected ? '0' : '-1');
+                        btn.className = isSelected ? cfg.tabActiveClass : cfg.tabInactiveClass;
+                    } else if (isSegmented) {
+                        btn.className = isSelected ? cfg.segmentedActiveClass : cfg.segmentedInactiveClass;
+                    } else {
+                        btn.className = isSelected ? cfg.activeClass : cfg.inactiveClass;
+                    }
                 });
+                positionAcademicTabIndicator();
 
                 academicQuickPresetBtns.forEach((btn) => {
                     const itemCat = btn.getAttribute('data-academic-category') || '';
@@ -10900,7 +11044,8 @@
             academicCategoryFilterBtns.forEach((btn) => {
                 btn.addEventListener('click', (evt) => {
                     const clickedCat = btn.getAttribute('data-academic-category-filter') || 'all';
-                    activeAcademicCategory = (clickedCat !== 'all' && activeAcademicCategory === clickedCat)
+                    const isTab = btn.getAttribute('data-academic-tab') === 'true';
+                    activeAcademicCategory = (!isTab && clickedCat !== 'all' && activeAcademicCategory === clickedCat)
                         ? 'all'
                         : clickedCat;
                     syncAcademicPresetCategoryUI(true);
@@ -10910,6 +11055,28 @@
                     triggerChipCounterPop(targetCounter || btn.querySelector('[data-chip-count]'));
                 });
             });
+            academicCategoryTabBtns.forEach((tabBtn, idx) => {
+                tabBtn.addEventListener('keydown', (evt) => {
+                    let nextIdx = -1;
+                    if (evt.key === 'ArrowRight') {
+                        nextIdx = (idx + 1) % academicCategoryTabBtns.length;
+                    } else if (evt.key === 'ArrowLeft') {
+                        nextIdx = (idx - 1 + academicCategoryTabBtns.length) % academicCategoryTabBtns.length;
+                    } else if (evt.key === 'Home') {
+                        nextIdx = 0;
+                    } else if (evt.key === 'End') {
+                        nextIdx = academicCategoryTabBtns.length - 1;
+                    }
+                    if (nextIdx !== -1) {
+                        evt.preventDefault();
+                        const nextTab = academicCategoryTabBtns[nextIdx];
+                        activeAcademicCategory = nextTab.getAttribute('data-academic-category-filter') || 'all';
+                        syncAcademicPresetCategoryUI(true);
+                        nextTab.focus();
+                    }
+                });
+            });
+            window.addEventListener('resize', positionAcademicTabIndicator);
             syncAcademicPresetCategoryUI(false);
 
             if (academicPresetSelect) {
