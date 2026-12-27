@@ -103,6 +103,7 @@
                 transition: none !important;
                 filter: none !important;
             }
+            #subjectOverlayPanel #overlayTodComparisonTableBody:hover .tod-comparison-table-row:not(:hover):not(:focus-visible),
             #subjectOverlayPanel #overlayTodComparisonTableBody .tod-comparison-table-row:hover,
             #subjectOverlayPanel #overlayTodComparisonTableBody .tod-comparison-table-row:focus-visible,
             #subjectOverlayPanel #overlayTodComparisonTableBody .tod-comparison-table-row:active,
@@ -729,6 +730,9 @@
         }
         #subjectOverlayPanel #overlayTodComparisonTableBody .tod-comparison-table-row > td:last-child > span {
             transition: transform 220ms cubic-bezier(0.16, 1, 0.3, 1), filter 200ms ease;
+        }
+        #subjectOverlayPanel #overlayTodComparisonTableBody:hover .tod-comparison-table-row:not(:hover):not(:focus-visible) {
+            opacity: calc(var(--row-target-opacity, 0.92) * 0.72);
         }
         #subjectOverlayPanel #overlayTodComparisonTableBody .tod-comparison-table-row:hover,
         #subjectOverlayPanel #overlayTodComparisonTableBody .tod-comparison-table-row:focus-visible {
@@ -3125,7 +3129,7 @@
 
                             <!-- Searchable Time-of-Day Lecture Block Comparison Table -->
                             <div id="overlayTodComparisonTableCard" class="rounded-xl bg-slate-950/65 border border-slate-800 overflow-hidden">
-                                <div class="overflow-x-auto py-1.5 px-2">
+                                <div class="overflow-x-auto pt-2 pb-2.5 px-2.5">
                                     <table id="overlayTodComparisonTable" class="w-full text-left border-separate border-spacing-0 text-[11px]">
                                         <thead>
                                             <tr class="bg-slate-900/95 text-[10px] uppercase tracking-wider text-slate-400">
