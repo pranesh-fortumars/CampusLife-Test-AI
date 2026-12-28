@@ -2336,7 +2336,7 @@
                                         <svg class="w-3 h-3 shrink-0 opacity-85" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/>
                                         </svg>
-                                        <span id="subjectOverlayPresetDurationText">30 days</span>
+                                        <span id="subjectOverlayPresetDurationText">Duration: 30 days</span>
                                     </span>
                                     <span id="subjectOverlayCorrBadge"
                                           data-correlation="0.97"
@@ -10453,20 +10453,40 @@
                     }
                 }
                 if (presetDurationBadgeEl) {
+                    const hasValidPreviewInputs = Boolean(
+                        syncOpts.preserveInputs &&
+                        !hasError &&
+                        customStartInput && customEndInput &&
+                        customStartInput.value && customEndInput.value &&
+                        diffOverlayDaysInclusive(customStartInput.value, customEndInput.value) >= 1
+                    );
+                    const durationStart = hasValidPreviewInputs ? customStartInput.value : activeRange.start;
+                    const durationEnd = hasValidPreviewInputs ? customEndInput.value : activeRange.end;
+                    const durationDays = Math.max(1, diffOverlayDaysInclusive(durationStart, durationEnd));
+                    const durationRangeLabel = hasValidPreviewInputs
+                        ? formatOverlayDisplayRange(durationStart, durationEnd, false)
+                        : rangeLabel;
+                    const isCustomMode = overlayDateRange === 'custom' || (hasValidPreviewInputs && (durationStart !== activeRange.start || durationEnd !== activeRange.end));
+                    const weeksWhole = Math.floor(durationDays / 7);
+                    const remDays = durationDays % 7;
+                    const weeksBreakdown = durationDays >= 7
+                        ? (' (' + weeksWhole + (weeksWhole === 1 ? ' week' : ' weeks') + (remDays > 0 ? ', ' + remDays + (remDays === 1 ? ' day' : ' days') : '') + ')')
+                        : '';
+                    const durationLabel = durationDays + (durationDays === 1 ? ' day' : ' days');
                     const durationText = hasError
-                        ? 'Invalid days'
-                        : (spanDays + (spanDays === 1 ? ' day' : ' days'));
-                    presetDurationBadgeEl.setAttribute('data-duration-days', hasError ? '0' : String(spanDays));
-                    presetDurationBadgeEl.setAttribute('data-duration-mode', hasError ? 'invalid' : overlayDateRange);
+                        ? 'Duration: Invalid range'
+                        : ('Duration: ' + durationLabel);
+                    presetDurationBadgeEl.setAttribute('data-duration-days', hasError ? '0' : String(durationDays));
+                    presetDurationBadgeEl.setAttribute('data-duration-mode', hasError ? 'invalid' : (isCustomMode ? 'custom' : overlayDateRange));
                     presetDurationBadgeEl.setAttribute(
                         'title',
                         hasError
-                            ? 'Invalid date range selected: start date cannot be later than end date'
-                            : ('Active ' + (overlayDateRange === 'custom' ? 'custom range' : 'preset') + ' duration: ' + durationText + ' (' + rangeLabel + ')')
+                            ? ('Invalid date range: ' + errorMessage)
+                            : ('Active ' + (isCustomMode ? 'custom range' : 'preset') + ' duration: ' + durationLabel + weeksBreakdown + ' · ' + durationRangeLabel)
                     );
                     presetDurationBadgeEl.className = hasError
                         ? 'inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-rose-500/18 text-rose-200 border border-rose-400/50 tabular-nums'
-                        : (overlayDateRange === 'custom'
+                        : (isCustomMode
                             ? 'inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-500/12 text-emerald-200 border border-emerald-400/40 tabular-nums'
                             : (overlayDateRange === 'semester'
                                 ? 'inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-500/12 text-amber-200 border border-amber-400/40 tabular-nums'
