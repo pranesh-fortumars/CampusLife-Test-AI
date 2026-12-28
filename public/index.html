@@ -128,7 +128,9 @@
             #subjectOverlayPanel [data-chip-count],
             #subjectOverlayPanel .chip-counter-pop,
             #subjectOverlayPanel #overlayAcademicTabIndicator,
-            #subjectOverlayPanel .academic-preset-tab {
+            #subjectOverlayPanel .academic-preset-tab,
+            #subjectOverlayPanel #overlayAcademicPresetCount,
+            #subjectOverlayPanel .preset-count-pop {
                 transform: none !important;
                 animation: none !important;
                 transition: none !important;
@@ -513,6 +515,33 @@
         }
         #subjectOverlayPanel .academic-preset-tab {
             transition: color 180ms ease, background-color 180ms ease;
+        }
+        @keyframes presetCounterBadgePop {
+            0% {
+                transform: scale(0.84) translate3d(0, 1px, 0);
+            }
+            48% {
+                transform: scale(1.16) translate3d(0, -1px, 0);
+            }
+            78% {
+                transform: scale(0.97) translate3d(0, 0, 0);
+            }
+            100% {
+                transform: scale(1) translate3d(0, 0, 0);
+            }
+        }
+        #subjectOverlayPanel #overlayAcademicPresetCount {
+            display: inline-flex;
+            align-items: center;
+            font-variant-numeric: tabular-nums;
+            transform-origin: center center;
+            transition: background-color 180ms ease,
+                        color 180ms ease,
+                        border-color 180ms ease,
+                        box-shadow 180ms ease;
+        }
+        #subjectOverlayPanel #overlayAcademicPresetCount.preset-count-pop {
+            animation: presetCounterBadgePop 320ms cubic-bezier(0.22, 1, 0.36, 1) both;
         }
         @keyframes overlayCustomDateErrorBadgeEnter {
             0% {
@@ -10967,14 +10996,47 @@
                     const catCfg = ACADEMIC_PRESET_CATEGORIES[catKey] || ACADEMIC_PRESET_CATEGORIES.all;
                     const visibleCount = stats.totals[catKey] || 0;
                     const activeInVisible = stats.activeCounts[catKey] || 0;
-                    academicPresetCountEl.textContent = activeInVisible > 0
+                    const hasActiveInVisible = activeInVisible > 0;
+                    academicPresetCountEl.setAttribute('data-active-category', catKey);
+                    academicPresetCountEl.setAttribute('data-visible-count', String(visibleCount));
+                    academicPresetCountEl.setAttribute('data-active-count', String(activeInVisible));
+                    academicPresetCountEl.setAttribute('data-has-active-preset', String(hasActiveInVisible));
+                    academicPresetCountEl.className = hasActiveInVisible
+                        ? (catKey === 'exam'
+                            ? 'mb-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-rose-500/22 text-rose-100 border border-rose-400/55 shadow-sm'
+                            : (catKey === 'holiday'
+                                ? 'mb-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/22 text-emerald-100 border border-emerald-400/55 shadow-sm'
+                                : (catKey === 'semester'
+                                    ? 'mb-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-500/22 text-amber-100 border border-amber-400/55 shadow-sm'
+                                    : 'mb-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-violet-500/25 text-violet-100 border border-violet-400/55 shadow-sm')))
+                        : (catKey === 'exam'
+                            ? 'mb-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-rose-500/12 text-rose-200 border border-rose-400/35'
+                            : (catKey === 'holiday'
+                                ? 'mb-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-500/12 text-emerald-200 border border-emerald-400/35'
+                                : (catKey === 'semester'
+                                    ? 'mb-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-amber-500/12 text-amber-200 border border-amber-400/35'
+                                    : 'mb-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-slate-900/80 text-slate-300 border border-slate-700')));
+                    academicPresetCountEl.textContent = hasActiveInVisible
                         ? (catKey === 'all'
                             ? (activeInVisible + '/' + visibleCount + ' active')
                             : (activeInVisible + '/' + visibleCount + ' · ' + catCfg.chipLabel))
                         : (catKey === 'all'
                             ? (visibleCount + (visibleCount === 1 ? ' preset' : ' presets'))
                             : (visibleCount + ' · ' + catCfg.chipLabel));
+                    if (animatePop && activeChanged) {
+                        triggerPresetCountPop();
+                    }
                 }
+            }
+
+            function triggerPresetCountPop() {
+                if (!academicPresetCountEl) return;
+                const prefersReducedMotion = typeof window.matchMedia === 'function' &&
+                    window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+                if (prefersReducedMotion) return;
+                academicPresetCountEl.classList.remove('preset-count-pop');
+                void academicPresetCountEl.offsetWidth;
+                academicPresetCountEl.classList.add('preset-count-pop');
             }
 
             function positionAcademicTabIndicator() {
@@ -11063,6 +11125,9 @@
                 }
 
                 syncAcademicCategoryCounters(false, false);
+                if (animateReveal) {
+                    triggerPresetCountPop();
+                }
             }
 
             academicCategoryFilterBtns.forEach((btn) => {
@@ -11096,6 +11161,7 @@
                         const nextTab = academicCategoryTabBtns[nextIdx];
                         activeAcademicCategory = nextTab.getAttribute('data-academic-category-filter') || 'all';
                         syncAcademicPresetCategoryUI(true);
+                        triggerChipCounterPop(nextTab.querySelector('[data-chip-count]'));
                         nextTab.focus();
                     }
                 });
