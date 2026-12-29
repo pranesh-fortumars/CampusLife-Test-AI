@@ -130,7 +130,9 @@
             #subjectOverlayPanel #overlayAcademicTabIndicator,
             #subjectOverlayPanel .academic-preset-tab,
             #subjectOverlayPanel #overlayAcademicPresetCount,
-            #subjectOverlayPanel .preset-count-pop {
+            #subjectOverlayPanel .preset-count-pop,
+            #subjectOverlayPanel #subjectOverlayActivePresetBadge.active-preset-pulse-bounce,
+            #subjectOverlayPanel #subjectOverlayActivePresetBadge.active-preset-pulse-bounce > span:first-child {
                 transform: none !important;
                 animation: none !important;
                 transition: none !important;
@@ -542,6 +544,50 @@
         }
         #subjectOverlayPanel #overlayAcademicPresetCount.preset-count-pop {
             animation: presetCounterBadgePop 320ms cubic-bezier(0.22, 1, 0.36, 1) both;
+        }
+        @keyframes activePresetBadgePulseBounce {
+            0% {
+                transform: translate3d(0, 0, 0) scale(1);
+                box-shadow: 0 0 0 0 rgba(148, 163, 184, 0);
+            }
+            28% {
+                transform: translate3d(0, -3px, 0) scale(1.09);
+                box-shadow: 0 0 0 4px rgba(255, 255, 255, 0.18), 0 0 14px -2px currentColor;
+            }
+            56% {
+                transform: translate3d(0, 0.5px, 0) scale(0.98);
+                box-shadow: 0 0 0 6px rgba(255, 255, 255, 0.04), 0 0 8px -3px currentColor;
+            }
+            78% {
+                transform: translate3d(0, -1px, 0) scale(1.025);
+                box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.08), 0 0 4px -2px currentColor;
+            }
+            100% {
+                transform: translate3d(0, 0, 0) scale(1);
+                box-shadow: 0 0 0 0 rgba(148, 163, 184, 0);
+            }
+        }
+        @keyframes activePresetDotPulse {
+            0%, 100% {
+                transform: scale(1);
+                box-shadow: 0 0 0 0 transparent;
+            }
+            38% {
+                transform: scale(1.45);
+                box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.25);
+            }
+        }
+        #subjectOverlayPanel #subjectOverlayActivePresetBadge {
+            transform-origin: center center;
+            will-change: transform, box-shadow;
+        }
+        #subjectOverlayPanel #subjectOverlayActivePresetBadge.active-preset-pulse-bounce,
+        #subjectOverlayPanel.overlay-date-range-updating #subjectOverlayActivePresetBadge.active-preset-pulse-bounce,
+        #subjectOverlayPanel.overlay-date-range-resetting #subjectOverlayActivePresetBadge.active-preset-pulse-bounce {
+            animation: activePresetBadgePulseBounce 520ms cubic-bezier(0.22, 1, 0.36, 1) both;
+        }
+        #subjectOverlayPanel #subjectOverlayActivePresetBadge.active-preset-pulse-bounce > span:first-child {
+            animation: activePresetDotPulse 520ms cubic-bezier(0.22, 1, 0.36, 1) both;
         }
         @keyframes overlayCustomDateErrorBadgeEnter {
             0% {
@@ -10392,6 +10438,29 @@
                 return '30-Day Trend';
             }
 
+            let lastActivePresetBadgeSig = '';
+            let activePresetBadgeAnimTimer = null;
+
+            function triggerActivePresetBadgePulseBounce() {
+                if (!activePresetBadgeEl) return;
+                const prefersReducedMotion = typeof window.matchMedia === 'function' &&
+                    window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+                if (prefersReducedMotion) return;
+                if (activePresetBadgeAnimTimer) {
+                    clearTimeout(activePresetBadgeAnimTimer);
+                    activePresetBadgeAnimTimer = null;
+                }
+                activePresetBadgeEl.classList.remove('active-preset-pulse-bounce');
+                void activePresetBadgeEl.offsetWidth;
+                activePresetBadgeEl.classList.add('active-preset-pulse-bounce');
+                activePresetBadgeAnimTimer = setTimeout(() => {
+                    if (activePresetBadgeEl) {
+                        activePresetBadgeEl.classList.remove('active-preset-pulse-bounce');
+                    }
+                    activePresetBadgeAnimTimer = null;
+                }, 560);
+            }
+
             function syncCustomDateBarUI(errorMessage, options) {
                 const syncOpts = options || {};
                 const activeRange = overlayDateRange === 'custom'
@@ -10461,6 +10530,13 @@
                     const presetLabel = overlayDateRange === 'custom'
                         ? ('Custom Range (' + spanDays + 'd)')
                         : ('Preset: ' + (presetMeta ? presetMeta.label : 'Last 30 Days'));
+                    const nextPresetBadgeSig = overlayDateRange + '|' + activeRange.start + '|' + activeRange.end;
+                    const shouldPulsePresetBadge = Boolean(
+                        !hasError &&
+                        lastActivePresetBadgeSig &&
+                        nextPresetBadgeSig !== lastActivePresetBadgeSig
+                    );
+                    lastActivePresetBadgeSig = nextPresetBadgeSig;
                     activePresetBadgeEl.setAttribute('data-active-preset', overlayDateRange);
                     activePresetBadgeEl.setAttribute(
                         'title',
@@ -10479,6 +10555,9 @@
                         activePresetTextEl.textContent = presetLabel;
                     } else {
                         activePresetBadgeEl.textContent = presetLabel;
+                    }
+                    if (shouldPulsePresetBadge) {
+                        triggerActivePresetBadgePulseBounce();
                     }
                 }
                 if (presetDurationBadgeEl) {
