@@ -132,7 +132,8 @@
             #subjectOverlayPanel #overlayAcademicPresetCount,
             #subjectOverlayPanel .preset-count-pop,
             #subjectOverlayPanel #subjectOverlayActivePresetBadge.active-preset-pulse-bounce,
-            #subjectOverlayPanel #subjectOverlayActivePresetBadge.active-preset-pulse-bounce > span:first-child {
+            #subjectOverlayPanel #subjectOverlayActivePresetBadge.active-preset-pulse-bounce > span:first-child,
+            #subjectOverlayPanel .academic-tab-icon {
                 transform: none !important;
                 animation: none !important;
                 transition: none !important;
@@ -517,6 +518,17 @@
         }
         #subjectOverlayPanel .academic-preset-tab {
             transition: color 180ms ease, background-color 180ms ease;
+        }
+        #subjectOverlayPanel .academic-tab-icon {
+            transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1), filter 180ms ease, opacity 180ms ease;
+            opacity: 0.9;
+        }
+        #subjectOverlayPanel .academic-preset-tab:hover .academic-tab-icon,
+        #subjectOverlayPanel .academic-preset-tab:focus-visible .academic-tab-icon,
+        #subjectOverlayPanel .academic-preset-tab[aria-selected="true"] .academic-tab-icon {
+            transform: scale(1.12);
+            opacity: 1;
+            filter: drop-shadow(0 0 4px currentColor);
         }
         @keyframes presetCounterBadgePop {
             0% {
@@ -2701,7 +2713,10 @@
                                                 aria-controls="overlayAcademicPresetsTabpanel"
                                                 tabindex="0"
                                                 title="Show all academic date range presets (0 active of 8)"
-                                                class="academic-preset-tab inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-t-md text-[10px] font-bold text-white bg-violet-500/12 cursor-pointer focus:outline-none focus:ring-2 focus:ring-violet-300">
+                                            class="academic-preset-tab inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-t-md text-[10px] font-bold text-white bg-violet-500/12 cursor-pointer focus:outline-none focus:ring-2 focus:ring-violet-300">
+                                            <svg class="academic-tab-icon w-3 h-3 shrink-0 text-violet-300" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.1" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zm10 0a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zm10 0a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"/>
+                                            </svg>
                                             <span>All</span>
                                             <span data-chip-count="all" data-active-count="0" data-total-count="8" data-has-active-preset="false" aria-live="polite" title="0 active of 8 academic presets" class="px-1 rounded bg-white/15 text-[9px] leading-tight">8</span>
                                         </button>
@@ -2717,7 +2732,9 @@
                                                 aria-label="Exam Period presets tab"
                                                 title="Filter to Exam Period presets (0 active of 3)"
                                                 class="academic-preset-tab inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-t-md text-[10px] font-bold text-rose-200/80 hover:text-rose-100 hover:bg-rose-500/10 cursor-pointer focus:outline-none focus:ring-2 focus:ring-rose-400">
-                                            <span class="w-1.5 h-1.5 rounded-full bg-rose-400 shrink-0" aria-hidden="true"></span>
+                                            <svg class="academic-tab-icon w-3 h-3 shrink-0 text-rose-400" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.1" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"/>
+                                            </svg>
                                             <span>Exam Period</span>
                                             <span data-chip-count="exam" data-active-count="0" data-total-count="3" data-has-active-preset="false" aria-live="polite" title="0 active of 3 Exam presets" class="px-1 rounded bg-rose-500/15 text-[9px] leading-tight">3</span>
                                         </button>
@@ -2733,7 +2750,9 @@
                                                 aria-label="Holiday presets tab"
                                                 title="Filter to Holiday presets (0 active of 3)"
                                                 class="academic-preset-tab inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-t-md text-[10px] font-bold text-emerald-200/80 hover:text-emerald-100 hover:bg-emerald-500/10 cursor-pointer focus:outline-none focus:ring-2 focus:ring-emerald-400">
-                                            <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 shrink-0" aria-hidden="true"></span>
+                                            <svg class="academic-tab-icon w-3 h-3 shrink-0 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.1" d="M12 3v1m0 16v1m8.66-9h-1M4.34 12h-1m15.07-6.07l-.71.71M6.34 17.66l-.71.71m12.73 0l-.71-.71M6.34 6.34l-.71-.71M16 12a4 4 0 11-8 0 4 4 0 018 0z"/>
+                                            </svg>
                                             <span>Holiday</span>
                                             <span data-chip-count="holiday" data-active-count="0" data-total-count="3" data-has-active-preset="false" aria-live="polite" title="0 active of 3 Holiday presets" class="px-1 rounded bg-emerald-500/15 text-[9px] leading-tight">3</span>
                                         </button>
@@ -2749,7 +2768,9 @@
                                                 aria-label="Semester milestones presets tab"
                                                 title="Filter to Semester milestone presets (0 active of 2)"
                                                 class="academic-preset-tab inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-t-md text-[10px] font-bold text-amber-200/80 hover:text-amber-100 hover:bg-amber-500/10 cursor-pointer focus:outline-none focus:ring-2 focus:ring-amber-400">
-                                            <span class="w-1.5 h-1.5 rounded-full bg-amber-400 shrink-0" aria-hidden="true"></span>
+                                            <svg class="academic-tab-icon w-3 h-3 shrink-0 text-amber-400" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.1" d="M3 21V5a2 2 0 012-2h9.5l-1.5 4 1.5 4H5v10"/>
+                                            </svg>
                                             <span>Semester</span>
                                             <span data-chip-count="semester" data-active-count="0" data-total-count="2" data-has-active-preset="false" aria-live="polite" title="0 active of 2 Semester presets" class="px-1 rounded bg-amber-500/15 text-[9px] leading-tight">2</span>
                                         </button>
