@@ -134,7 +134,10 @@
             #subjectOverlayPanel #subjectOverlayActivePresetBadge.active-preset-pulse-bounce,
             #subjectOverlayPanel #subjectOverlayActivePresetBadge.active-preset-pulse-bounce > span:first-child,
             #subjectOverlayPanel .academic-tab-icon,
-            #subjectOverlayPanel .academic-chip-icon {
+            #subjectOverlayPanel .academic-chip-icon,
+            #subjectOverlayPanel #subjectOverlayPresetDurationBadge,
+            #subjectOverlayPanel #subjectOverlayPresetDurationBadge.preset-duration-slide-fade-right,
+            #subjectOverlayPanel #subjectOverlayPresetDurationBadge.preset-duration-slide-fade-left {
                 transform: none !important;
                 animation: none !important;
                 transition: none !important;
@@ -622,6 +625,52 @@
         }
         #subjectOverlayPanel #subjectOverlayActivePresetBadge.active-preset-pulse-bounce > span:first-child {
             animation: activePresetDotPulse 520ms cubic-bezier(0.22, 1, 0.36, 1) both;
+        }
+        @keyframes presetDurationBadgeSlideFadeRight {
+            0% {
+                opacity: 0;
+                transform: translate3d(10px, 0, 0) scale(0.96);
+            }
+            60% {
+                opacity: 1;
+                transform: translate3d(-1.5px, 0, 0) scale(1.015);
+            }
+            100% {
+                opacity: 1;
+                transform: translate3d(0, 0, 0) scale(1);
+            }
+        }
+        @keyframes presetDurationBadgeSlideFadeLeft {
+            0% {
+                opacity: 0;
+                transform: translate3d(-10px, 0, 0) scale(0.96);
+            }
+            60% {
+                opacity: 1;
+                transform: translate3d(1.5px, 0, 0) scale(1.015);
+            }
+            100% {
+                opacity: 1;
+                transform: translate3d(0, 0, 0) scale(1);
+            }
+        }
+        #subjectOverlayPanel #subjectOverlayPresetDurationBadge {
+            will-change: transform, opacity;
+            transform-origin: center center;
+            transition: background-color 200ms ease,
+                        color 200ms ease,
+                        border-color 200ms ease,
+                        box-shadow 200ms ease;
+        }
+        #subjectOverlayPanel #subjectOverlayPresetDurationBadge.preset-duration-slide-fade-right,
+        #subjectOverlayPanel.overlay-date-range-updating #subjectOverlayPresetDurationBadge.preset-duration-slide-fade-right,
+        #subjectOverlayPanel.overlay-date-range-resetting #subjectOverlayPresetDurationBadge.preset-duration-slide-fade-right {
+            animation: presetDurationBadgeSlideFadeRight 320ms cubic-bezier(0.22, 1, 0.36, 1) both;
+        }
+        #subjectOverlayPanel #subjectOverlayPresetDurationBadge.preset-duration-slide-fade-left,
+        #subjectOverlayPanel.overlay-date-range-updating #subjectOverlayPresetDurationBadge.preset-duration-slide-fade-left,
+        #subjectOverlayPanel.overlay-date-range-resetting #subjectOverlayPresetDurationBadge.preset-duration-slide-fade-left {
+            animation: presetDurationBadgeSlideFadeLeft 320ms cubic-bezier(0.22, 1, 0.36, 1) both;
         }
         @keyframes overlayCustomDateErrorBadgeEnter {
             0% {
@@ -11204,9 +11253,39 @@
                 academicTabIndicatorEl.style.boxShadow = cfg.indicatorGlow || 'none';
             }
 
+            const ACADEMIC_CATEGORY_ORDER = ['all', 'exam', 'holiday', 'semester'];
+            let lastAcademicCategoryForTransition = 'all';
+            let presetDurationSlideFadeTimer = null;
+
+            function triggerPresetDurationSlideFade(prevCat, nextCat) {
+                if (!presetDurationBadgeEl) return;
+                const prefersReducedMotion = typeof window.matchMedia === 'function' &&
+                    window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+                if (prefersReducedMotion) return;
+                const prevIdx = ACADEMIC_CATEGORY_ORDER.indexOf(prevCat);
+                const nextIdx = ACADEMIC_CATEGORY_ORDER.indexOf(nextCat);
+                const directionClass = (prevIdx !== -1 && nextIdx !== -1 && nextIdx < prevIdx)
+                    ? 'preset-duration-slide-fade-left'
+                    : 'preset-duration-slide-fade-right';
+                if (presetDurationSlideFadeTimer) {
+                    clearTimeout(presetDurationSlideFadeTimer);
+                    presetDurationSlideFadeTimer = null;
+                }
+                presetDurationBadgeEl.classList.remove('preset-duration-slide-fade-right', 'preset-duration-slide-fade-left');
+                void presetDurationBadgeEl.offsetWidth;
+                presetDurationBadgeEl.classList.add(directionClass);
+                presetDurationSlideFadeTimer = setTimeout(() => {
+                    presetDurationBadgeEl.classList.remove('preset-duration-slide-fade-right', 'preset-duration-slide-fade-left');
+                    presetDurationSlideFadeTimer = null;
+                }, 360);
+            }
+
             function syncAcademicPresetCategoryUI(animateReveal) {
+                const prevCatKey = lastAcademicCategoryForTransition;
                 const catKey = ACADEMIC_PRESET_CATEGORIES[activeAcademicCategory] ? activeAcademicCategory : 'all';
                 activeAcademicCategory = catKey;
+                lastAcademicCategoryForTransition = catKey;
+                const categoryChanged = prevCatKey !== catKey;
                 const prefersReducedMotion = typeof window.matchMedia === 'function' &&
                     window.matchMedia('(prefers-reduced-motion: reduce)').matches;
                 const activeCatCfg = ACADEMIC_PRESET_CATEGORIES[catKey] || ACADEMIC_PRESET_CATEGORIES.all;
@@ -11285,6 +11364,9 @@
                 syncAcademicCategoryCounters(false, false);
                 if (animateReveal) {
                     triggerPresetCountPop();
+                    if (categoryChanged) {
+                        triggerPresetDurationSlideFade(prevCatKey, catKey);
+                    }
                 }
             }
 
