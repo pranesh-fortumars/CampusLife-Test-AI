@@ -138,6 +138,7 @@
             #subjectOverlayPanel #subjectOverlayPresetDurationBadge,
             #subjectOverlayPanel #subjectOverlayPresetDurationBadge.preset-duration-slide-fade-right,
             #subjectOverlayPanel #subjectOverlayPresetDurationBadge.preset-duration-slide-fade-left,
+            #subjectOverlayPanel #subjectOverlayPresetDurationBadge.preset-duration-fade-bounce,
             #subjectOverlayPanel #subjectOverlayPresetProgressBadge,
             #subjectOverlayPanel #subjectOverlayPresetProgressFill {
                 transform: none !important;
@@ -673,6 +674,33 @@
         #subjectOverlayPanel.overlay-date-range-updating #subjectOverlayPresetDurationBadge.preset-duration-slide-fade-left,
         #subjectOverlayPanel.overlay-date-range-resetting #subjectOverlayPresetDurationBadge.preset-duration-slide-fade-left {
             animation: presetDurationBadgeSlideFadeLeft 320ms cubic-bezier(0.22, 1, 0.36, 1) both;
+        }
+        @keyframes presetDurationBadgeFadeBounce {
+            0% {
+                opacity: 0;
+                transform: translate3d(0, 5px, 0) scale(0.9);
+            }
+            42% {
+                opacity: 1;
+                transform: translate3d(0, -3px, 0) scale(1.08);
+            }
+            68% {
+                opacity: 1;
+                transform: translate3d(0, 1px, 0) scale(0.975);
+            }
+            84% {
+                opacity: 1;
+                transform: translate3d(0, -1px, 0) scale(1.02);
+            }
+            100% {
+                opacity: 1;
+                transform: translate3d(0, 0, 0) scale(1);
+            }
+        }
+        #subjectOverlayPanel #subjectOverlayPresetDurationBadge.preset-duration-fade-bounce,
+        #subjectOverlayPanel.overlay-date-range-updating #subjectOverlayPresetDurationBadge.preset-duration-fade-bounce,
+        #subjectOverlayPanel.overlay-date-range-resetting #subjectOverlayPresetDurationBadge.preset-duration-fade-bounce {
+            animation: presetDurationBadgeFadeBounce 460ms cubic-bezier(0.22, 1, 0.36, 1) both;
         }
         #subjectOverlayPanel #subjectOverlayPresetProgressBadge {
             transition: background-color 200ms ease,
@@ -10614,6 +10642,37 @@
 
             let lastActivePresetBadgeSig = '';
             let activePresetBadgeAnimTimer = null;
+            let lastDurationMilestoneKey = '';
+            let presetDurationFadeBounceTimer = null;
+            let presetDurationSlideFadeTimer = null;
+
+            function triggerPresetDurationFadeBounce() {
+                if (!presetDurationBadgeEl) return;
+                const prefersReducedMotion = typeof window.matchMedia === 'function' &&
+                    window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+                if (prefersReducedMotion) return;
+                if (presetDurationSlideFadeTimer) {
+                    clearTimeout(presetDurationSlideFadeTimer);
+                    presetDurationSlideFadeTimer = null;
+                }
+                if (presetDurationFadeBounceTimer) {
+                    clearTimeout(presetDurationFadeBounceTimer);
+                    presetDurationFadeBounceTimer = null;
+                }
+                presetDurationBadgeEl.classList.remove(
+                    'preset-duration-slide-fade-right',
+                    'preset-duration-slide-fade-left',
+                    'preset-duration-fade-bounce'
+                );
+                void presetDurationBadgeEl.offsetWidth;
+                presetDurationBadgeEl.classList.add('preset-duration-fade-bounce');
+                presetDurationFadeBounceTimer = setTimeout(() => {
+                    if (presetDurationBadgeEl) {
+                        presetDurationBadgeEl.classList.remove('preset-duration-fade-bounce');
+                    }
+                    presetDurationFadeBounceTimer = null;
+                }, 500);
+            }
 
             function triggerActivePresetBadgePulseBounce() {
                 if (!activePresetBadgeEl) return;
@@ -10779,6 +10838,18 @@
                         presetDurationTextEl.textContent = durationText;
                     } else {
                         presetDurationBadgeEl.textContent = durationText;
+                    }
+                    const nextDurationMilestoneKey = overlayDateRange + '|' + durationStart + '|' + durationEnd;
+                    const isAcademicMilestone = Boolean(isAcademicPreset || overlayDateRange === 'semester');
+                    const shouldFadeBounceDuration = Boolean(
+                        !hasError &&
+                        isAcademicMilestone &&
+                        lastDurationMilestoneKey &&
+                        nextDurationMilestoneKey !== lastDurationMilestoneKey
+                    );
+                    lastDurationMilestoneKey = nextDurationMilestoneKey;
+                    if (shouldFadeBounceDuration) {
+                        triggerPresetDurationFadeBounce();
                     }
                 }
                 if (presetProgressBadgeEl) {
@@ -11401,7 +11472,6 @@
 
             const ACADEMIC_CATEGORY_ORDER = ['all', 'exam', 'holiday', 'semester'];
             let lastAcademicCategoryForTransition = 'all';
-            let presetDurationSlideFadeTimer = null;
 
             function triggerPresetDurationSlideFade(prevCat, nextCat) {
                 if (!presetDurationBadgeEl) return;
@@ -11417,7 +11487,15 @@
                     clearTimeout(presetDurationSlideFadeTimer);
                     presetDurationSlideFadeTimer = null;
                 }
-                presetDurationBadgeEl.classList.remove('preset-duration-slide-fade-right', 'preset-duration-slide-fade-left');
+                if (presetDurationFadeBounceTimer) {
+                    clearTimeout(presetDurationFadeBounceTimer);
+                    presetDurationFadeBounceTimer = null;
+                }
+                presetDurationBadgeEl.classList.remove(
+                    'preset-duration-slide-fade-right',
+                    'preset-duration-slide-fade-left',
+                    'preset-duration-fade-bounce'
+                );
                 void presetDurationBadgeEl.offsetWidth;
                 presetDurationBadgeEl.classList.add(directionClass);
                 presetDurationSlideFadeTimer = setTimeout(() => {
