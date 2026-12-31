@@ -558,6 +558,12 @@
         #subjectOverlayPanel #overlayAcademicCatSemesterBtn[aria-pressed="false"] .academic-chip-icon {
             color: #fbbf24;
         }
+        #subjectOverlayPanel #overlayAcademicPresetSearch::-webkit-search-cancel-button,
+        #subjectOverlayPanel #overlayAcademicPresetSearch::-webkit-search-decoration {
+            -webkit-appearance: none;
+            appearance: none;
+            display: none;
+        }
         @keyframes presetCounterBadgePop {
             0% {
                 transform: scale(0.84) translate3d(0, 1px, 0);
@@ -2997,17 +3003,44 @@
                                             </button>
                                         </div>
                                     </div>
-                                    <button type="button"
-                                            id="overlayAcademicClearFilterChip"
-                                            aria-hidden="true"
-                                            aria-label="Clear academic category filter and show all presets"
-                                            title="Clear category filter and show all academic presets"
-                                            class="hidden inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold text-slate-300 hover:text-white bg-slate-800/80 hover:bg-slate-700/90 border border-slate-600/70 hover:border-slate-500 transition cursor-pointer focus:outline-none focus:ring-2 focus:ring-violet-400">
-                                        <svg class="w-2.5 h-2.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.4" d="M6 18L18 6M6 6l12 12"/>
-                                        </svg>
-                                        <span>Clear filter</span>
-                                    </button>
+                                    <div class="flex flex-wrap items-center gap-1.5 w-full sm:w-auto sm:ml-auto">
+                                        <div id="overlayAcademicSearchWrap"
+                                             class="relative inline-flex items-center flex-1 sm:flex-initial min-w-[165px] sm:w-[205px]">
+                                            <svg class="w-3 h-3 text-violet-300/75 absolute left-2 pointer-events-none shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M21 21l-4.35-4.35M10.5 18a7.5 7.5 0 100-15 7.5 7.5 0 000 15z"/>
+                                            </svg>
+                                            <input type="search"
+                                                   id="overlayAcademicPresetSearch"
+                                                   name="overlayAcademicPresetSearch"
+                                                   autocomplete="off"
+                                                   spellcheck="false"
+                                                   placeholder="Search presets or keywords…"
+                                                   aria-label="Search academic date range presets by name or keyword"
+                                                   aria-controls="overlayAcademicPresetsTabpanel"
+                                                   class="w-full pl-6 pr-6 py-0.5 rounded-full bg-slate-900/90 border border-slate-700/85 hover:border-violet-400/55 focus:border-violet-400 text-[10px] font-medium text-slate-100 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-violet-400/40 transition">
+                                            <button type="button"
+                                                    id="overlayAcademicPresetSearchClear"
+                                                    aria-hidden="true"
+                                                    aria-label="Clear preset search query"
+                                                    title="Clear search (Esc)"
+                                                    class="hidden absolute right-1.5 inline-flex items-center justify-center w-3.5 h-3.5 rounded-full text-slate-400 hover:text-white hover:bg-slate-700/90 transition cursor-pointer focus:outline-none focus:ring-1 focus:ring-violet-400">
+                                                <svg class="w-2.5 h-2.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.6" d="M6 18L18 6M6 6l12 12"/>
+                                                </svg>
+                                            </button>
+                                        </div>
+                                        <button type="button"
+                                                id="overlayAcademicClearFilterChip"
+                                                aria-hidden="true"
+                                                aria-label="Clear academic category and search filters"
+                                                title="Clear active filters and show all academic presets"
+                                                class="hidden inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold text-slate-300 hover:text-white bg-slate-800/80 hover:bg-slate-700/90 border border-slate-600/70 hover:border-slate-500 transition cursor-pointer focus:outline-none focus:ring-2 focus:ring-violet-400">
+                                            <svg class="w-2.5 h-2.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.4" d="M6 18L18 6M6 6l12 12"/>
+                                            </svg>
+                                            <span>Clear filter</span>
+                                        </button>
+                                    </div>
                                 </div>
                                 <div id="overlayAcademicPresetsTabpanel"
                                      class="flex flex-wrap items-center gap-1.5"
@@ -3094,6 +3127,17 @@
                                         <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 shrink-0" aria-hidden="true"></span>
                                         <span>Winter Break</span>
                                     </button>
+                                    <span id="overlayAcademicNoMatches"
+                                          role="status"
+                                          aria-live="polite"
+                                          class="hidden inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md text-[10px] font-medium text-slate-400 bg-slate-900/70 border border-dashed border-slate-700">
+                                        <span id="overlayAcademicNoMatchesText">No matching academic presets</span>
+                                        <button type="button"
+                                                id="overlayAcademicResetSearchBtn"
+                                                class="text-violet-300 hover:text-white underline underline-offset-2 font-semibold cursor-pointer focus:outline-none focus:ring-1 focus:ring-violet-400 rounded">
+                                            Reset
+                                        </button>
+                                    </span>
                                 </div>
                             </div>
                             <div class="flex flex-wrap items-center gap-2">
@@ -7172,6 +7216,11 @@
             const academicQuickPresetsEl = document.getElementById('overlayAcademicQuickPresets');
             const academicCategoryFiltersEl = document.getElementById('overlayAcademicCategoryFilters');
             const academicClearFilterChipEl = document.getElementById('overlayAcademicClearFilterChip');
+            const academicPresetSearchInput = document.getElementById('overlayAcademicPresetSearch');
+            const academicPresetSearchClearBtn = document.getElementById('overlayAcademicPresetSearchClear');
+            const academicNoMatchesEl = document.getElementById('overlayAcademicNoMatches');
+            const academicNoMatchesTextEl = document.getElementById('overlayAcademicNoMatchesText');
+            const academicResetSearchBtn = document.getElementById('overlayAcademicResetSearchBtn');
             const headerAcademicFilterGroupEl = document.getElementById('overlayHeaderAcademicFilterGroup');
             const academicCategoryTabsEl = document.getElementById('overlayAcademicCategoryTabs');
             const academicTabIndicatorEl = document.getElementById('overlayAcademicTabIndicator');
@@ -7428,6 +7477,43 @@
                 }
             };
             let activeAcademicCategory = 'all';
+            let activeAcademicSearchQuery = '';
+            const ACADEMIC_PRESET_KEYWORDS = {
+                add_drop: 'registration enrollment schedule courses classes deadline start semester milestone',
+                early_term: 'start beginning opening orientation intro semester milestone september',
+                midterms: 'midterm exam test quiz assessment evaluation period october',
+                fall_break: 'vacation recess pause rest holiday break october',
+                thanksgiving_break: 'turkey holiday vacation recess pause break november',
+                reading_period: 'study review prep preparation quiet exam period',
+                finals_week: 'final finals exam test assessment evaluation period december',
+                winter_break: 'christmas new year holiday vacation recess pause break december'
+            };
+
+            function matchesAcademicSearch(presetKey, rawQuery) {
+                const query = String(rawQuery || '').trim().toLowerCase();
+                if (!query) return true;
+                const meta = OVERLAY_PRESET_RANGES[presetKey];
+                if (!meta || !meta.isAcademicPreset) return false;
+                const catCfg = ACADEMIC_PRESET_CATEGORIES[meta.academicCategory] || {};
+                const haystack = [
+                    meta.label || '',
+                    meta.shortBadge || '',
+                    presetKey.replace(/_/g, ' '),
+                    meta.academicCategory || '',
+                    catCfg.chipLabel || '',
+                    catCfg.label || '',
+                    formatOverlayDisplayRange(meta.start, meta.end, false),
+                    ACADEMIC_PRESET_KEYWORDS[presetKey] || ''
+                ].join(' ').toLowerCase();
+                return query.split(/\s+/).every((tok) => haystack.includes(tok));
+            }
+
+            function doesAcademicPresetMatchFilters(presetKey) {
+                const meta = OVERLAY_PRESET_RANGES[presetKey];
+                if (!meta || !meta.isAcademicPreset) return false;
+                const matchesCategory = activeAcademicCategory === 'all' || meta.academicCategory === activeAcademicCategory;
+                return matchesCategory && matchesAcademicSearch(presetKey, activeAcademicSearchQuery);
+            }
             const OVERLAY_ANCHOR_WEEKS = [
                 { start: '2026-11-09', end: '2026-11-15', totals: { CS201: 3.4, MATH204: 2.8, CS310: 3.1, PHY102: 1.6, ENG215: 2.6 } },
                 { start: '2026-11-16', end: '2026-11-22', totals: { CS201: 3.9, MATH204: 3.2, CS310: 4.0, PHY102: 2.2, ENG215: 2.1 } },
@@ -10966,7 +11052,7 @@
                     const key = btn.getAttribute('data-overlay-quick-preset');
                     const isBtnAcademic = Boolean(OVERLAY_PRESET_RANGES[key] && OVERLAY_PRESET_RANGES[key].isAcademicPreset);
                     const btnCat = btn.getAttribute('data-academic-category') || '';
-                    const isFilteredHidden = isBtnAcademic && activeAcademicCategory !== 'all' && btnCat !== activeAcademicCategory;
+                    const isFilteredHidden = isBtnAcademic && !doesAcademicPresetMatchFilters(key);
                     const isActivePreset = overlayDateRange === key && !hasError;
                     btn.setAttribute('aria-pressed', String(isActivePreset));
                     if (isActivePreset) {
@@ -11523,8 +11609,13 @@
                 if (academicPresetsTabpanelEl && activeCatCfg.tabId) {
                     academicPresetsTabpanelEl.setAttribute('aria-labelledby', activeCatCfg.tabId);
                 }
+                const hasSearchQuery = activeAcademicSearchQuery.trim().length > 0;
+                if (academicPresetSearchClearBtn) {
+                    academicPresetSearchClearBtn.classList.toggle('hidden', !hasSearchQuery);
+                    academicPresetSearchClearBtn.setAttribute('aria-hidden', String(!hasSearchQuery));
+                }
                 if (academicClearFilterChipEl) {
-                    const isFiltered = catKey !== 'all';
+                    const isFiltered = catKey !== 'all' || hasSearchQuery;
                     academicClearFilterChipEl.classList.toggle('hidden', !isFiltered);
                     academicClearFilterChipEl.setAttribute('aria-hidden', String(!isFiltered));
                 }
@@ -11547,12 +11638,14 @@
                 });
                 positionAcademicTabIndicator();
 
+                let visibleAcademicCount = 0;
                 academicQuickPresetBtns.forEach((btn) => {
-                    const itemCat = btn.getAttribute('data-academic-category') || '';
-                    const matches = catKey === 'all' || itemCat === catKey;
+                    const presetKey = btn.getAttribute('data-overlay-quick-preset') || '';
+                    const matches = doesAcademicPresetMatchFilters(presetKey);
                     btn.classList.toggle('hidden', !matches);
                     btn.setAttribute('aria-hidden', String(!matches));
                     if (matches) {
+                        visibleAcademicCount += 1;
                         if (animateReveal && !prefersReducedMotion) {
                             btn.classList.remove('academic-preset-reveal');
                             void btn.offsetWidth;
@@ -11562,17 +11655,26 @@
                         btn.classList.remove('academic-preset-reveal');
                     }
                 });
+                if (academicNoMatchesEl) {
+                    const showEmpty = visibleAcademicCount === 0;
+                    academicNoMatchesEl.classList.toggle('hidden', !showEmpty);
+                    if (showEmpty && academicNoMatchesTextEl) {
+                        const trimmedQ = activeAcademicSearchQuery.trim();
+                        academicNoMatchesTextEl.textContent = trimmedQ
+                            ? ('No presets match "' + trimmedQ + '"')
+                            : 'No matching academic presets';
+                    }
+                }
 
                 if (academicPresetSelect) {
                     const catCfg = ACADEMIC_PRESET_CATEGORIES[catKey] || ACADEMIC_PRESET_CATEGORIES.all;
-                    const matchingKeys = Object.keys(OVERLAY_PRESET_RANGES).filter((key) => {
-                        const meta = OVERLAY_PRESET_RANGES[key];
-                        return meta && meta.isAcademicPreset && (catKey === 'all' || meta.academicCategory === catKey);
-                    });
+                    const matchingKeys = Object.keys(OVERLAY_PRESET_RANGES).filter((key) => doesAcademicPresetMatchFilters(key));
                     academicPresetSelect.innerHTML = '';
                     const placeholderOpt = document.createElement('option');
                     placeholderOpt.value = '';
-                    placeholderOpt.textContent = catCfg.label;
+                    placeholderOpt.textContent = hasSearchQuery
+                        ? (matchingKeys.length ? ('Matching Presets (' + matchingKeys.length + ')…') : 'No matching presets')
+                        : catCfg.label;
                     academicPresetSelect.appendChild(placeholderOpt);
                     matchingKeys.forEach((key) => {
                         const meta = OVERLAY_PRESET_RANGES[key];
@@ -11586,6 +11688,15 @@
                 }
 
                 syncAcademicCategoryCounters(false, false);
+                if (hasSearchQuery && academicPresetCountEl) {
+                    const catCfg = ACADEMIC_PRESET_CATEGORIES[catKey] || ACADEMIC_PRESET_CATEGORIES.all;
+                    const catTotal = Object.keys(OVERLAY_PRESET_RANGES).filter((key) => {
+                        const meta = OVERLAY_PRESET_RANGES[key];
+                        return meta && meta.isAcademicPreset && (catKey === 'all' || meta.academicCategory === catKey);
+                    }).length;
+                    academicPresetCountEl.setAttribute('data-visible-count', String(visibleAcademicCount));
+                    academicPresetCountEl.textContent = visibleAcademicCount + '/' + catTotal + ' match' + (catKey !== 'all' ? ' · ' + catCfg.chipLabel : '');
+                }
                 if (animateReveal) {
                     triggerPresetCountPop();
                     if (categoryChanged) {
@@ -11608,9 +11719,44 @@
                     triggerChipCounterPop(targetCounter || btn.querySelector('[data-chip-count]'));
                 });
             });
+            if (academicPresetSearchInput) {
+                academicPresetSearchInput.addEventListener('input', () => {
+                    activeAcademicSearchQuery = academicPresetSearchInput.value || '';
+                    syncAcademicPresetCategoryUI(true);
+                });
+                academicPresetSearchInput.addEventListener('keydown', (evt) => {
+                    if (evt.key === 'Escape' && academicPresetSearchInput.value) {
+                        evt.preventDefault();
+                        evt.stopPropagation();
+                        academicPresetSearchInput.value = '';
+                        activeAcademicSearchQuery = '';
+                        syncAcademicPresetCategoryUI(true);
+                    }
+                });
+            }
+            function clearAcademicPresetSearchAndFocus() {
+                if (academicPresetSearchInput) {
+                    academicPresetSearchInput.value = '';
+                }
+                activeAcademicSearchQuery = '';
+                syncAcademicPresetCategoryUI(true);
+                if (academicPresetSearchInput) {
+                    academicPresetSearchInput.focus();
+                }
+            }
+            if (academicPresetSearchClearBtn) {
+                academicPresetSearchClearBtn.addEventListener('click', clearAcademicPresetSearchAndFocus);
+            }
+            if (academicResetSearchBtn) {
+                academicResetSearchBtn.addEventListener('click', clearAcademicPresetSearchAndFocus);
+            }
             if (academicClearFilterChipEl) {
                 academicClearFilterChipEl.addEventListener('click', () => {
                     activeAcademicCategory = 'all';
+                    activeAcademicSearchQuery = '';
+                    if (academicPresetSearchInput) {
+                        academicPresetSearchInput.value = '';
+                    }
                     syncAcademicPresetCategoryUI(true);
                     const allChipCount = academicCategoryFiltersEl
                         ? academicCategoryFiltersEl.querySelector('[data-chip-count="all"]')
