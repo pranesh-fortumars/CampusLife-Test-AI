@@ -564,6 +564,9 @@
             appearance: none;
             display: none;
         }
+        #subjectOverlayPanel [data-pinned-quick-preset="true"][aria-pressed="true"] > span:first-child {
+            background-color: currentColor;
+        }
         @keyframes presetCounterBadgePop {
             0% {
                 transform: scale(0.84) translate3d(0, 1px, 0);
@@ -2820,13 +2823,36 @@
                                             class="px-2 py-0.5 rounded-md text-[10px] font-bold bg-sky-600 text-white border border-sky-400/60 shadow-sm transition cursor-pointer focus:outline-none focus:ring-2 focus:ring-sky-400">
                                         Last 30 Days
                                     </button>
+                                    <span class="h-3.5 w-px bg-slate-700/80 mx-0.5 hidden sm:inline-block" aria-hidden="true"></span>
+                                    <button type="button"
+                                            id="overlayQuickPresetMidtermsBtn"
+                                            data-overlay-quick-preset="midterms"
+                                            data-pinned-quick-preset="true"
+                                            aria-pressed="false"
+                                            title="Quick-select Midterms (Oct 12 – Oct 23)"
+                                            class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-bold bg-slate-900/85 hover:bg-rose-500/20 text-rose-200 hover:text-white border border-rose-400/35 hover:border-rose-400/60 transition cursor-pointer focus:outline-none focus:ring-2 focus:ring-rose-400">
+                                        <span class="w-1.5 h-1.5 rounded-full bg-rose-400 shrink-0" aria-hidden="true"></span>
+                                        <span>Midterms</span>
+                                    </button>
+                                    <button type="button"
+                                            id="overlayQuickPresetFinalsBtn"
+                                            data-overlay-quick-preset="finals_week"
+                                            data-pinned-quick-preset="true"
+                                            aria-pressed="false"
+                                            title="Quick-select Finals Week (Dec 3 – Dec 11)"
+                                            class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-bold bg-slate-900/85 hover:bg-rose-500/20 text-rose-200 hover:text-white border border-rose-400/35 hover:border-rose-400/60 transition cursor-pointer focus:outline-none focus:ring-2 focus:ring-rose-400">
+                                        <span class="w-1.5 h-1.5 rounded-full bg-rose-400 shrink-0" aria-hidden="true"></span>
+                                        <span>Finals</span>
+                                    </button>
                                     <button type="button"
                                             id="overlayQuickPresetSemesterBtn"
                                             data-overlay-quick-preset="semester"
+                                            data-pinned-quick-preset="true"
                                             aria-pressed="false"
                                             title="Populate start and end dates for the Semester (Sep 1 – Dec 6)"
-                                            class="px-2 py-0.5 rounded-md text-[10px] font-bold bg-slate-900/85 hover:bg-slate-700/85 text-slate-300 hover:text-white border border-slate-700 transition cursor-pointer focus:outline-none focus:ring-2 focus:ring-sky-400">
-                                        Semester
+                                            class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-bold bg-slate-900/85 hover:bg-amber-500/20 text-amber-200 hover:text-white border border-amber-400/35 hover:border-amber-400/60 transition cursor-pointer focus:outline-none focus:ring-2 focus:ring-amber-400">
+                                        <span class="w-1.5 h-1.5 rounded-full bg-amber-400 shrink-0" aria-hidden="true"></span>
+                                        <span>Semester</span>
                                     </button>
                                 </div>
                                 <div class="inline-flex items-center gap-1.5">
@@ -11131,22 +11157,29 @@
                 quickPresetBtns.forEach((btn) => {
                     const key = btn.getAttribute('data-overlay-quick-preset');
                     const isBtnAcademic = Boolean(OVERLAY_PRESET_RANGES[key] && OVERLAY_PRESET_RANGES[key].isAcademicPreset);
+                    const isPinnedQuick = btn.getAttribute('data-pinned-quick-preset') === 'true';
                     const btnCat = btn.getAttribute('data-academic-category') || '';
-                    const isFilteredHidden = isBtnAcademic && !doesAcademicPresetMatchFilters(key);
+                    const isFilteredHidden = isBtnAcademic && !isPinnedQuick && !doesAcademicPresetMatchFilters(key);
                     const isActivePreset = overlayDateRange === key && !hasError;
                     btn.setAttribute('aria-pressed', String(isActivePreset));
                     if (isActivePreset) {
                         btn.className = key === 'semester'
-                            ? 'px-2 py-0.5 rounded-md text-[10px] font-bold bg-amber-500 text-slate-950 border border-amber-300 shadow-sm transition cursor-pointer focus:outline-none focus:ring-2 focus:ring-amber-300'
-                            : (isBtnAcademic
-                                ? 'inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md text-[10px] font-bold bg-violet-600 text-white border border-violet-300/70 shadow-sm transition cursor-pointer focus:outline-none focus:ring-2 focus:ring-violet-300'
-                                : 'px-2 py-0.5 rounded-md text-[10px] font-bold bg-sky-600 text-white border border-sky-400/60 shadow-sm transition cursor-pointer focus:outline-none focus:ring-2 focus:ring-sky-400');
+                            ? 'inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-bold bg-amber-500 text-slate-950 border border-amber-300 shadow-sm transition cursor-pointer focus:outline-none focus:ring-2 focus:ring-amber-300'
+                            : (isPinnedQuick && isBtnAcademic
+                                ? 'inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-bold bg-rose-600 text-white border border-rose-300/75 shadow-sm transition cursor-pointer focus:outline-none focus:ring-2 focus:ring-rose-300'
+                                : (isBtnAcademic
+                                    ? 'inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md text-[10px] font-bold bg-violet-600 text-white border border-violet-300/70 shadow-sm transition cursor-pointer focus:outline-none focus:ring-2 focus:ring-violet-300'
+                                    : 'px-2 py-0.5 rounded-md text-[10px] font-bold bg-sky-600 text-white border border-sky-400/60 shadow-sm transition cursor-pointer focus:outline-none focus:ring-2 focus:ring-sky-400'));
                     } else {
-                        btn.className = isBtnAcademic
-                            ? 'inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md text-[10px] font-bold bg-slate-900/85 hover:bg-violet-500/25 text-violet-200 hover:text-white border border-violet-400/30 hover:border-violet-400/55 transition cursor-pointer focus:outline-none focus:ring-2 focus:ring-violet-400'
-                            : 'px-2 py-0.5 rounded-md text-[10px] font-bold bg-slate-900/85 hover:bg-slate-700/85 text-slate-300 hover:text-white border border-slate-700 transition cursor-pointer focus:outline-none focus:ring-2 focus:ring-sky-400';
+                        btn.className = key === 'semester'
+                            ? 'inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-bold bg-slate-900/85 hover:bg-amber-500/20 text-amber-200 hover:text-white border border-amber-400/35 hover:border-amber-400/60 transition cursor-pointer focus:outline-none focus:ring-2 focus:ring-amber-400'
+                            : (isPinnedQuick && isBtnAcademic
+                                ? 'inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-bold bg-slate-900/85 hover:bg-rose-500/20 text-rose-200 hover:text-white border border-rose-400/35 hover:border-rose-400/60 transition cursor-pointer focus:outline-none focus:ring-2 focus:ring-rose-400'
+                                : (isBtnAcademic
+                                    ? 'inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md text-[10px] font-bold bg-slate-900/85 hover:bg-violet-500/25 text-violet-200 hover:text-white border border-violet-400/30 hover:border-violet-400/55 transition cursor-pointer focus:outline-none focus:ring-2 focus:ring-violet-400'
+                                    : 'px-2 py-0.5 rounded-md text-[10px] font-bold bg-slate-900/85 hover:bg-slate-700/85 text-slate-300 hover:text-white border border-slate-700 transition cursor-pointer focus:outline-none focus:ring-2 focus:ring-sky-400'));
                     }
-                    if (isBtnAcademic) {
+                    if (isBtnAcademic && !isPinnedQuick) {
                         btn.classList.toggle('hidden', isFilteredHidden);
                         btn.setAttribute('aria-hidden', String(isFilteredHidden));
                     }
