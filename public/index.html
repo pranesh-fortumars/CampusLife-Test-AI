@@ -140,7 +140,10 @@
             #subjectOverlayPanel #subjectOverlayPresetDurationBadge.preset-duration-slide-fade-left,
             #subjectOverlayPanel #subjectOverlayPresetDurationBadge.preset-duration-fade-bounce,
             #subjectOverlayPanel #subjectOverlayPresetProgressBadge,
-            #subjectOverlayPanel #subjectOverlayPresetProgressFill {
+            #subjectOverlayPanel #subjectOverlayPresetProgressFill,
+            #subjectOverlayPanel #subjectOverlayPresetCountdownBadge,
+            #subjectOverlayPanel #subjectOverlayPresetCountdownBadge .countdown-live-dot,
+            #subjectOverlayPanel #subjectOverlayPresetCountdownBadge.countdown-badge-pop {
                 transform: none !important;
                 animation: none !important;
                 transition: none !important;
@@ -733,6 +736,45 @@
         }
         #subjectOverlayPanel #subjectOverlayPresetProgressBadge[data-progress-state="in-progress"] #subjectOverlayPresetProgressFill {
             animation: presetProgressInProgressGlow 2.4s ease-in-out infinite;
+        }
+        @keyframes presetCountdownLiveBeacon {
+            0%, 100% {
+                opacity: 1;
+                transform: scale(1);
+                box-shadow: 0 0 0 0 currentColor;
+            }
+            50% {
+                opacity: 0.72;
+                transform: scale(1.22);
+                box-shadow: 0 0 6px 0 currentColor;
+            }
+        }
+        @keyframes presetCountdownBadgePop {
+            0% {
+                transform: scale(0.92);
+                opacity: 0.7;
+            }
+            55% {
+                transform: scale(1.06);
+                opacity: 1;
+            }
+            100% {
+                transform: scale(1);
+                opacity: 1;
+            }
+        }
+        #subjectOverlayPanel #subjectOverlayPresetCountdownBadge {
+            transition: background-color 200ms ease,
+                        color 200ms ease,
+                        border-color 200ms ease,
+                        box-shadow 200ms ease;
+        }
+        #subjectOverlayPanel #subjectOverlayPresetCountdownBadge.countdown-badge-pop {
+            animation: presetCountdownBadgePop 320ms cubic-bezier(0.22, 1, 0.36, 1) both;
+        }
+        #subjectOverlayPanel #subjectOverlayPresetCountdownBadge[data-countdown-state="in-progress"] .countdown-live-dot,
+        #subjectOverlayPanel #subjectOverlayPresetCountdownBadge[data-countdown-state="ending-today"] .countdown-live-dot {
+            animation: presetCountdownLiveBeacon 1.9s ease-in-out infinite;
         }
         @keyframes overlayCustomDateErrorBadgeEnter {
             0% {
@@ -2580,6 +2622,20 @@
                                                   style="width: 100%;"></span>
                                         </span>
                                         <span id="subjectOverlayPresetProgressPct" class="text-[10px] font-extrabold leading-none">100%</span>
+                                    </span>
+                                    <span id="subjectOverlayPresetCountdownBadge"
+                                          role="status"
+                                          aria-live="polite"
+                                          data-countdown-state="ending-today"
+                                          data-days-remaining="0"
+                                          data-end-date="2026-12-06"
+                                          title="Final day of active range: Dec 6 (as of Dec 6)"
+                                          class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-sky-500/15 text-sky-200 border border-sky-400/40 tabular-nums">
+                                        <span class="countdown-live-dot w-1.5 h-1.5 rounded-full bg-current shrink-0" aria-hidden="true"></span>
+                                        <svg class="w-3 h-3 shrink-0 opacity-85" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M12 8v4l3 2m6-2a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                                        </svg>
+                                        <span id="subjectOverlayPresetCountdownText">Ends today</span>
                                     </span>
                                     <span id="subjectOverlayCorrBadge"
                                           data-correlation="0.97"
@@ -7321,6 +7377,8 @@
             const presetProgressBadgeEl = document.getElementById('subjectOverlayPresetProgressBadge');
             const presetProgressFillEl = document.getElementById('subjectOverlayPresetProgressFill');
             const presetProgressPctEl = document.getElementById('subjectOverlayPresetProgressPct');
+            const presetCountdownBadgeEl = document.getElementById('subjectOverlayPresetCountdownBadge');
+            const presetCountdownTextEl = document.getElementById('subjectOverlayPresetCountdownText');
             const timeframeControlsEl = document.getElementById('overlayTimeframeControls');
             const modeHistoryBtn = document.getElementById('overlayModeHistoryBtn');
             const modeDailyBtn = document.getElementById('overlayModeDailyBtn');
@@ -10803,6 +10861,28 @@
             let lastDurationMilestoneKey = '';
             let presetDurationFadeBounceTimer = null;
             let presetDurationSlideFadeTimer = null;
+            let lastCountdownBadgeSig = '';
+            let presetCountdownPopTimer = null;
+
+            function triggerPresetCountdownPop() {
+                if (!presetCountdownBadgeEl) return;
+                const prefersReducedMotion = typeof window.matchMedia === 'function' &&
+                    window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+                if (prefersReducedMotion) return;
+                if (presetCountdownPopTimer) {
+                    clearTimeout(presetCountdownPopTimer);
+                    presetCountdownPopTimer = null;
+                }
+                presetCountdownBadgeEl.classList.remove('countdown-badge-pop');
+                void presetCountdownBadgeEl.offsetWidth;
+                presetCountdownBadgeEl.classList.add('countdown-badge-pop');
+                presetCountdownPopTimer = setTimeout(() => {
+                    if (presetCountdownBadgeEl) {
+                        presetCountdownBadgeEl.classList.remove('countdown-badge-pop');
+                    }
+                    presetCountdownPopTimer = null;
+                }, 360);
+            }
 
             function triggerPresetDurationFadeBounce() {
                 if (!presetDurationBadgeEl) return;
@@ -11103,6 +11183,96 @@
                     }
                     if (presetProgressPctEl) {
                         presetProgressPctEl.textContent = hasError ? '—' : (pct + '%');
+                    }
+                }
+                if (presetCountdownBadgeEl) {
+                    const hasValidPreviewForCd = Boolean(
+                        syncOpts.preserveInputs &&
+                        !hasError &&
+                        customStartInput && customEndInput &&
+                        customStartInput.value && customEndInput.value &&
+                        diffOverlayDaysInclusive(customStartInput.value, customEndInput.value) >= 1
+                    );
+                    const cdStart = hasValidPreviewForCd ? customStartInput.value : activeRange.start;
+                    const cdEnd = hasValidPreviewForCd ? customEndInput.value : activeRange.end;
+                    const refIso = (OVERLAY_PRESET_RANGES['30d'] && OVERLAY_PRESET_RANGES['30d'].end) || '2026-12-06';
+                    const startDt = parseOverlayIsoDate(cdStart);
+                    const endDt = parseOverlayIsoDate(cdEnd);
+                    const refDt = parseOverlayIsoDate(refIso);
+                    const msPerDay = 86400000;
+                    const refLabel = formatOverlayShortDate(refIso);
+                    const endLabel = formatOverlayShortDate(cdEnd);
+                    const startLabel = formatOverlayShortDate(cdStart);
+                    const academicCat = presetMeta && presetMeta.academicCategory ? presetMeta.academicCategory : '';
+                    const isCustomCd = overlayDateRange === 'custom' || (hasValidPreviewForCd && (cdStart !== activeRange.start || cdEnd !== activeRange.end));
+
+                    let daysRemaining = 0;
+                    let cdState = 'ended';
+                    let cdLabel = 'Ended';
+                    let cdTooltip = '';
+
+                    if (hasError || !startDt || !endDt || !refDt) {
+                        daysRemaining = 0;
+                        cdState = 'invalid';
+                        cdLabel = 'Countdown: —';
+                        cdTooltip = 'Invalid date range: ' + (errorMessage || 'Enter valid start and end dates');
+                    } else {
+                        daysRemaining = Math.round((endDt.getTime() - refDt.getTime()) / msPerDay);
+                        const daysUntilStart = Math.round((startDt.getTime() - refDt.getTime()) / msPerDay);
+                        if (daysRemaining === 0) {
+                            cdState = 'ending-today';
+                            cdLabel = 'Ends today';
+                            cdTooltip = 'Final day of active range (' + endLabel + ', as of ' + refLabel + ')';
+                        } else if (daysRemaining > 0 && daysUntilStart <= 0) {
+                            cdState = 'in-progress';
+                            cdLabel = daysRemaining + (daysRemaining === 1 ? ' day left' : ' days left');
+                            cdTooltip = daysRemaining + (daysRemaining === 1 ? ' day' : ' days') + ' remaining until ' + endLabel + ' (as of ' + refLabel + ')';
+                        } else if (daysRemaining > 0 && daysUntilStart > 0) {
+                            cdState = 'upcoming';
+                            cdLabel = daysRemaining + (daysRemaining === 1 ? ' day to end' : ' days to end');
+                            cdTooltip = 'Starts in ' + daysUntilStart + (daysUntilStart === 1 ? ' day' : ' days') + ' (' + startLabel + ') · Ends in ' + daysRemaining + (daysRemaining === 1 ? ' day' : ' days') + ' (' + endLabel + ')';
+                        } else {
+                            const daysAgo = Math.abs(daysRemaining);
+                            cdState = 'ended';
+                            cdLabel = 'Ended ' + daysAgo + 'd ago';
+                            cdTooltip = 'Ended ' + daysAgo + (daysAgo === 1 ? ' day' : ' days') + ' ago on ' + endLabel + ' (as of ' + refLabel + ')';
+                        }
+                    }
+
+                    const cdToneClass = hasError
+                        ? 'bg-rose-500/18 text-rose-200 border border-rose-400/50'
+                        : (cdState === 'ended'
+                            ? 'bg-slate-800/80 text-slate-300 border border-slate-600/60'
+                            : (cdState === 'upcoming'
+                                ? 'bg-indigo-500/15 text-indigo-200 border border-indigo-400/40'
+                                : (isCustomCd
+                                    ? 'bg-emerald-500/15 text-emerald-200 border border-emerald-400/45'
+                                    : (academicCat === 'exam'
+                                        ? 'bg-rose-500/18 text-rose-100 border border-rose-400/50'
+                                        : (academicCat === 'holiday'
+                                            ? 'bg-emerald-500/15 text-emerald-200 border border-emerald-400/45'
+                                            : ((overlayDateRange === 'semester' || academicCat === 'semester')
+                                                ? 'bg-amber-500/18 text-amber-100 border border-amber-400/50'
+                                                : (isAcademicPreset
+                                                    ? 'bg-violet-500/18 text-violet-200 border border-violet-400/45'
+                                                    : 'bg-sky-500/15 text-sky-200 border border-sky-400/40')))))));
+
+                    const nextCountdownSig = cdState + '|' + daysRemaining + '|' + cdEnd;
+                    const shouldPopCountdown = Boolean(!hasError && lastCountdownBadgeSig && nextCountdownSig !== lastCountdownBadgeSig);
+                    lastCountdownBadgeSig = nextCountdownSig;
+
+                    presetCountdownBadgeEl.className = 'inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold tabular-nums ' + cdToneClass;
+                    presetCountdownBadgeEl.setAttribute('data-countdown-state', cdState);
+                    presetCountdownBadgeEl.setAttribute('data-days-remaining', String(daysRemaining));
+                    presetCountdownBadgeEl.setAttribute('data-end-date', hasError ? '' : cdEnd);
+                    presetCountdownBadgeEl.setAttribute('title', cdTooltip);
+                    if (presetCountdownTextEl) {
+                        presetCountdownTextEl.textContent = cdLabel;
+                    } else {
+                        presetCountdownBadgeEl.textContent = cdLabel;
+                    }
+                    if (shouldPopCountdown) {
+                        triggerPresetCountdownPop();
                     }
                 }
                 if (academicPresetSelect) {
