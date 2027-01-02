@@ -3313,11 +3313,22 @@
                                      role="alert"
                                      aria-live="assertive"
                                      data-validation-state="valid"
-                                     class="hidden inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold bg-rose-500/20 text-rose-100 border border-rose-400/65 shadow-sm">
-                                    <svg class="w-3.5 h-3.5 text-rose-300 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M12 9v2m0 4h.01M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/>
-                                    </svg>
-                                    <span id="overlayCustomDateErrorText">Invalid range: Start date cannot be later than end date.</span>
+                                     class="hidden inline-flex flex-wrap items-center gap-2 px-3 py-1 rounded-full text-[11px] font-bold bg-rose-500/20 text-rose-100 border border-rose-400/65 shadow-sm">
+                                    <span class="inline-flex items-center gap-1.5">
+                                        <svg class="w-3.5 h-3.5 text-rose-300 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M12 9v2m0 4h.01M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/>
+                                        </svg>
+                                        <span id="overlayCustomDateErrorText">Invalid range: Start date cannot be later than end date.</span>
+                                    </span>
+                                    <button type="button"
+                                            id="overlayCustomErrorSwapBtn"
+                                            aria-label="Swap reversed start and end dates to fix invalid range"
+                                            class="hidden inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-rose-500/30 hover:bg-rose-500/50 text-white border border-rose-300/60 transition cursor-pointer focus:outline-none focus:ring-2 focus:ring-rose-300">
+                                        <svg class="w-3 h-3 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M8 7h12m0 0l-4-4m4 4l-4 4M16 17H4m0 0l4-4m-4 4l4 4"/>
+                                        </svg>
+                                        <span>Swap dates to fix</span>
+                                    </button>
                                 </div>
                             </div>
                         </div>
@@ -7357,6 +7368,7 @@
             const academicQuickPresetBtns = academicQuickPresetsEl
                 ? Array.from(academicQuickPresetsEl.querySelectorAll('[data-academic-category]'))
                 : [];
+            const customDatePickerEl = document.getElementById('overlayCustomDatePicker');
             const customStartInput = document.getElementById('overlayCustomStartDate');
             const customEndInput = document.getElementById('overlayCustomEndDate');
             const customSwapDatesBtn = document.getElementById('overlayCustomSwapDatesBtn');
@@ -7370,6 +7382,7 @@
             const customModeBadgeEl = document.getElementById('overlayCustomDateModeBadge');
             const customDateErrorEl = document.getElementById('overlayCustomDateError');
             const customDateErrorTextEl = document.getElementById('overlayCustomDateErrorText');
+            const customErrorSwapBtn = document.getElementById('overlayCustomErrorSwapBtn');
             const activePresetBadgeEl = document.getElementById('subjectOverlayActivePresetBadge');
             const activePresetTextEl = document.getElementById('subjectOverlayActivePresetText');
             const presetDurationBadgeEl = document.getElementById('subjectOverlayPresetDurationBadge');
@@ -7699,12 +7712,13 @@
                     };
                 }
                 if (parsedStart.getTime() > parsedEnd.getTime() || startIso > endIso) {
+                    const invertedDays = Math.max(1, Math.round((parsedStart.getTime() - parsedEnd.getTime()) / 86400000));
                     return {
                         valid: false,
                         reason: 'inverted',
                         startIso: startIso,
                         endIso: endIso,
-                        message: 'Invalid range: Start date (' + formatOverlayShortDate(startIso, false) + ') cannot be later than end date (' + formatOverlayShortDate(endIso, false) + ').'
+                        message: 'Invalid range: Start date (' + formatOverlayShortDate(startIso, false) + ') is ' + invertedDays + (invertedDays === 1 ? ' day' : ' days') + ' later than end date (' + formatOverlayShortDate(endIso, false) + ').'
                     };
                 }
                 return {
@@ -10964,12 +10978,18 @@
                 if (customEndInput && !hasError && !syncOpts.preserveInputs) {
                     customEndInput.value = activeRange.end;
                 }
+                if (customDatePickerEl) {
+                    customDatePickerEl.setAttribute('data-validation-state', hasError ? 'invalid' : 'valid');
+                    customDatePickerEl.className = hasError
+                        ? 'w-full flex flex-wrap items-center justify-between gap-2 px-2.5 py-2 rounded-lg bg-rose-950/30 border border-rose-400/65 shadow-inner transition-colors'
+                        : 'w-full flex flex-wrap items-center justify-between gap-2 px-2.5 py-2 rounded-lg bg-slate-950/65 border border-sky-500/25 shadow-inner transition-colors';
+                }
                 [customStartInput, customEndInput].forEach((inputEl) => {
                     if (!inputEl) return;
                     inputEl.setAttribute('aria-invalid', String(hasError));
                     inputEl.className = hasError
-                        ? 'px-2 py-1 rounded-lg bg-slate-950/90 border border-rose-400/75 text-[11px] font-semibold text-rose-100 focus:outline-none focus:ring-2 focus:ring-rose-400/50 transition'
-                        : 'px-2 py-1 rounded-lg bg-slate-950/90 border border-slate-700 hover:border-sky-400/60 focus:border-sky-400 text-[11px] font-semibold text-slate-100 focus:outline-none focus:ring-2 focus:ring-sky-400/40 transition';
+                        ? 'px-2 py-1 rounded-lg bg-slate-900/95 border border-rose-400/80 ring-1 ring-rose-400/40 text-[11px] font-semibold text-rose-100 focus:outline-none focus:ring-2 focus:ring-rose-400/55 transition'
+                        : 'px-2 py-1 rounded-lg bg-slate-900/95 border border-slate-700 hover:border-sky-400/60 focus:border-sky-400 text-[11px] font-semibold text-slate-100 focus:outline-none focus:ring-2 focus:ring-sky-400/40 transition';
                 });
                 if (customSpanBadgeEl) {
                     customSpanBadgeEl.textContent = rangeLabel + ' · ' + spanDays + (spanDays === 1 ? ' day' : ' days');
@@ -11378,10 +11398,16 @@
                 }
                 if (customDateErrorEl) {
                     customDateErrorEl.setAttribute('data-validation-state', hasError ? 'invalid' : 'valid');
+                    customDateErrorEl.setAttribute('data-validation-reason', hasError ? (liveValidation.reason || 'invalid') : '');
                     if (customDateErrorTextEl) {
                         customDateErrorTextEl.textContent = errorMessage || '';
                     } else {
                         customDateErrorEl.textContent = errorMessage || '';
+                    }
+                    if (customErrorSwapBtn) {
+                        const showErrorSwap = hasError && isInvertedDates;
+                        customErrorSwapBtn.classList.toggle('hidden', !showErrorSwap);
+                        customErrorSwapBtn.setAttribute('aria-hidden', String(!showErrorSwap));
                     }
                     if (hasError) {
                         customDateErrorEl.classList.remove('hidden');
@@ -12120,15 +12146,19 @@
             if (customShiftForwardBtn) {
                 customShiftForwardBtn.addEventListener('click', () => shiftOverlayCustomWindow(7));
             }
+            function swapCustomDateInputs() {
+                const startVal = customStartInput ? customStartInput.value : overlayCustomStartDate;
+                const endVal = customEndInput ? customEndInput.value : overlayCustomEndDate;
+                if (!parseOverlayIsoDate(startVal) || !parseOverlayIsoDate(endVal) || startVal === endVal) return;
+                if (customStartInput) customStartInput.value = endVal;
+                if (customEndInput) customEndInput.value = startVal;
+                setOverlayDateRange('custom', { start: endVal, end: startVal, forceTransition: true });
+            }
             if (customSwapDatesBtn) {
-                customSwapDatesBtn.addEventListener('click', () => {
-                    const startVal = customStartInput ? customStartInput.value : overlayCustomStartDate;
-                    const endVal = customEndInput ? customEndInput.value : overlayCustomEndDate;
-                    if (!parseOverlayIsoDate(startVal) || !parseOverlayIsoDate(endVal) || startVal === endVal) return;
-                    if (customStartInput) customStartInput.value = endVal;
-                    if (customEndInput) customEndInput.value = startVal;
-                    setOverlayDateRange('custom', { start: endVal, end: startVal, forceTransition: true });
-                });
+                customSwapDatesBtn.addEventListener('click', swapCustomDateInputs);
+            }
+            if (customErrorSwapBtn) {
+                customErrorSwapBtn.addEventListener('click', swapCustomDateInputs);
             }
             if (customApplyBtn) {
                 customApplyBtn.addEventListener('click', () => setOverlayDateRange('custom', { forceTransition: true, focusInvalid: true }));
